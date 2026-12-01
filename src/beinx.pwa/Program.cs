@@ -25,7 +25,7 @@ var baseUri = builder.Services
 
 builder.Services.AddChartJs(o =>
 {
-    o.ChartJsLocation = $"{baseUri}_content/beinx.web/js/chart.umd.min.js?v=4.5.1";
+    o.ChartJsLocation = $"{baseUri}_content/beinx.web/js/chart.umd.min.js?v=4.6.2";
     o.ChartJsPluginDatalabelsLocation = $"{baseUri}_content/beinx.web/js/chartjs-plugin-datalabels.js?v=2.2.0";
 });
 

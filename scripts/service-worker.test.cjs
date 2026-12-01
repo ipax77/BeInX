@@ -42,7 +42,7 @@ for (const base of ['/', '/BeInX/']) {
         }
         for (const asset of assets.slice(1)) {
             assert.equal((await request(asset)).url, new URL(asset, scope).href);
-            assert.equal((await request(`${asset}?v=0.6.0`)).url, new URL(asset, scope).href);
+            assert.equal((await request(`${asset}?v=0.6.1`)).url, new URL(asset, scope).href);
         }
         assert.equal((await request('invoices', 'navigate')).url, `${scope}index.html`);
         for (const path of ['missing.js?v=1', `${assets[1]}?lang=en`, `${assets[1]}?v=1&lang=en`,
