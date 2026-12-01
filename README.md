@@ -52,7 +52,16 @@ and generated `JsModule.g.cs` files together. Run
 
 # Change Log
 
-<details open="open"><summary>v0.6.0</summary>
+<details open="open"><summary>v0.6.1</summary>
+
+>- Update pax.XRechnung.NET to v0.3.4 and pax.BlazorChartJs to v0.9.2
+>- Update bundled Chart.js to v4.6.2 while preserving offline chart loading
+>- Update ZUGFeRD-csharp, CsvHelper, MSTest, and Playwright; adapt localization generation and chart configuration to the updated APIs
+>- Keep .NET 10 and use the MSTest 4-compatible Playwright integration
+
+</details>
+
+<details><summary>v0.6.0</summary>
 
 >- Add a tax-exclusive toggle for dashboard statistics
 >- Version db and PDF JavaScript bundles from their npm packages and preserve offline loading of versioned scripts

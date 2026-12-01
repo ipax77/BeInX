@@ -1,7 +1,4 @@
 ﻿using CsvHelper;
-using CsvHelper.Configuration;
-using CsvHelper.Configuration.Attributes;
-using System.Globalization;
 using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -17,20 +14,19 @@ partial class Program
         var assembly = Assembly.GetExecutingAssembly();
         var resources = assembly.GetManifestResourceNames();
 
-        var csvConfig = new CsvConfiguration(CultureInfo.InvariantCulture)
+        var csvOptions = new CsvReaderOptions
         {
-            HasHeaderRecord = true,
-            NewLine = Environment.NewLine,
-            Delimiter = ";"
+            HasHeader = true,
+            Separator = ';'
         };
 
         foreach (var resource in resources)
         {
-            CreateResxFiles(resource, assembly, csvConfig);
+            CreateResxFiles(resource, assembly, csvOptions);
         }
     }
 
-    private static void CreateResxFiles(string resourceName, Assembly assembly, CsvConfiguration csvConfig)
+    private static void CreateResxFiles(string resourceName, Assembly assembly, CsvReaderOptions csvOptions)
     {
         var match = CsvRegex().Match(resourceName);
         if (!match.Success)
@@ -42,7 +38,7 @@ partial class Program
         using var stream = assembly.GetManifestResourceStream(resourceName);
         ArgumentNullException.ThrowIfNull(stream);
         using var reader = new StreamReader(stream);
-        using var csv = new CsvReader(reader, csvConfig);
+        using var csv = CsvReader.Create(reader, csvOptions);
         var records = csv.GetRecords<InvoiceLocalizations>().ToList();
 
         foreach (var property in typeof(InvoiceLocalizations).GetProperties())
@@ -162,16 +158,17 @@ partial class Program
     private static partial Regex CsvRegex();
 }
 
-public record InvoiceLocalizations
+[CsvRecord]
+public partial record InvoiceLocalizations
 {
-    [Index(0)]
+    [CsvColumn(Index = 0)]
     public string Name { get; set; } = string.Empty;
-    [Index(1)]
+    [CsvColumn(Index = 1)]
     public string Valueen { get; set; } = string.Empty;
-    [Index(2)]
+    [CsvColumn(Index = 2)]
     public string Valuede { get; set; } = string.Empty;
-    [Index(3)]
+    [CsvColumn(Index = 3)]
     public string Valuees { get; set; } = string.Empty;
-    [Index(4)]
+    [CsvColumn(Index = 4)]
     public string Valuefr { get; set; } = string.Empty;
 }
