@@ -9,6 +9,9 @@
 	<BlazorWebAssemblyLoadAllGlobalizationData>true</BlazorWebAssemblyLoadAllGlobalizationData>
     <!-- Match ConfigService.GetSupportedCultures; exclude dependency satellites for other languages. -->
     <SatelliteResourceLanguages>en;de;es;fr</SatelliteResourceLanguages>
+    <!-- SqliteWasmBlazor runs queries in its worker. The PWA never calls SQLitePCLRaw's
+         unsupported sqlite3_config or sqlite3_db_config imports (ericsink/SQLitePCL.raw#644). -->
+    <MSBuildWarningsAsMessages Condition="'$(RuntimeIdentifier)' == 'browser-wasm'">$(MSBuildWarningsAsMessages);WASM0001</MSBuildWarningsAsMessages>
   </PropertyGroup>
 
   <ItemGroup>
