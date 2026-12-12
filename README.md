@@ -59,7 +59,18 @@ When bumping the PDF package version, run `npm run build` in `src/BlazorInvoice.
 
 # Change Log
 
-<details open="open"><summary>v0.6.1</summary>
+<details open="open"><summary>v0.7.0</summary>
+
+>- Move local storage to SQLite with [SqliteWasmBlazor v0.9.5-pre](https://github.com/b-straub/SqliteWasmBlazor). BeInX copies and verifies IndexedDB data on first launch and keeps the original unencrypted copy until you confirm deletion.
+>- Search invoice numbers, parties, references and line items. Filter by issue date, amount, currency, origin and finalization status, and sort by amount.
+>- Add optional passkey encryption with manual locking and automatic locking on reload or after 30 minutes of inactivity.
+>- Add encrypted `.eds` backups and optional plaintext recovery copies. Preview record counts before replacing data from a complete IndexedDB backup.
+>- Save the XML and hash when finalizing invoices and include all invoices in dashboard statistics, even for years with more than 10,000 invoices.
+>- Fix offline loading on GitHub Pages and update MessagePack to v3.1.9.
+
+</details>
+
+<details><summary>v0.6.1</summary>
 
 >- Update pax.XRechnung.NET to v0.3.4 and pax.BlazorChartJs to v0.9.2
 >- Update bundled Chart.js to v4.6.2 while preserving offline chart loading
