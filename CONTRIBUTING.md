@@ -17,8 +17,8 @@ To get an overview of the project, read the [README](README.md). Here are some r
 
 ## Getting started
 
-### Prerequisits
-* .NET SDK (version 10.0 or higher)
+### Prerequisites
+* Install the exact .NET SDK version specified in [global.json](global.json). Run `dotnet --version` from the repository root to verify it.
 
 ### Project Structure
 * src with beinx.pwa as startup project
@@ -26,7 +26,7 @@ To get an overview of the project, read the [README](README.md). Here are some r
 
 ### SQLite and browser tests
 
-Use the .NET 10 SDK with `dotnet workload install wasm-tools`. For newer SDKs install the workload targeting .NET 10. Run `dotnet run --project src/beinx.pwa --launch-profile http`. Use localhost or HTTPS for OPFS and WebAuthn.
+From the repository root, run `dotnet workload install wasm-tools` and then `dotnet run --project src/beinx.pwa --launch-profile http`. Use localhost or HTTPS for OPFS and WebAuthn.
 
 `beinx.db` uses SqliteWasmBlazor and its Crypto package at 0.9.5-pre. Keep schema changes in EF migrations and use asynchronous SQL. Preserve the PRF salt and derivation context across releases. The worker shares a storage pool per origin, so use a dedicated origin for deployments. The only remaining IndexedDB code reads the old stores and handles user-confirmed deletion.
 
