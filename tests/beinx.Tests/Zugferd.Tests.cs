@@ -15,7 +15,7 @@ public sealed class ZugferdTests
         {
             GlobalTaxCategory = "S",
             GlobalTaxScheme = "VAT",
-            GlobalTax = 19.0,
+            GlobalTax = 19.0m,
             Id = "1",
             IssueDate = DateTime.UtcNow,
             InvoiceTypeCode = "380",
@@ -55,16 +55,16 @@ public sealed class ZugferdTests
                 PaymentMeansTypeCode = "30",
             },
             PaymentTermsNote = "Zahlbar innerhalb von 14 Tagen nach Erhalt der Rechnung.",
-            PayableAmount = 119.0,
+            PayableAmount = 119.0m,
             InvoiceLines = [
                 new()
                 {
                     Id = "1",
                     StartDate = new(DateTime.Today.Year, DateTime.Today.Month, DateTime.Today.Day, 0, 0, 0),
                     EndDate = new(DateTime.Today.Year, DateTime.Today.Month, DateTime.Today.Day, 0, 0, 0),
-                    Quantity = 1.0,
+                    Quantity = 1.0m,
                     QuantityCode = "HUR",
-                    UnitPrice = 100.0,
+                    UnitPrice = 100.0m,
                     Name = "Test Job"
                 }
             ]
@@ -110,7 +110,7 @@ public sealed class ZugferdTests
     public void CanMapNoTaxDto()
     {
         var invoice = GetInvoiceAnnDto();
-        invoice.GlobalTax = 0.0; // Set tax to 0 for testing
+        invoice.GlobalTax = 0.0m; // Set tax to 0 for testing
         var xmlText = ZugferdMapper.MapToZugferd(invoice);
         Assert.IsNotNull(xmlText, "Mapping to XML failed.");
         Assert.Contains("Test Job", xmlText, "Invoice line description not found in XML.");
@@ -125,26 +125,26 @@ public sealed class ZugferdTests
     {
         var invoice = GetInvoiceAnnDto();
         invoice.InvoiceLines.Clear();
-        invoice.InvoiceLines.Add(new() { Id = "1", Name = "Test 1", QuantityCode = "HUR", UnitPrice = 60.0, Quantity = 3 });
-        invoice.InvoiceLines.Add(new() { Id = "2", Name = "Test 2", QuantityCode = "HUR", UnitPrice = 60.0, Quantity = 2.5 });
-        invoice.InvoiceLines.Add(new() { Id = "3", Name = "Test 3", QuantityCode = "HUR", UnitPrice = 60.0, Quantity = 2.75 });
-        invoice.InvoiceLines.Add(new() { Id = "4", Name = "Test 4", QuantityCode = "HUR", UnitPrice = 60.0, Quantity = 2 });
-        invoice.InvoiceLines.Add(new() { Id = "5", Name = "Test 5", QuantityCode = "HUR", UnitPrice = 60.0, Quantity = 2 });
-        invoice.InvoiceLines.Add(new() { Id = "6", Name = "Test 6", QuantityCode = "HUR", UnitPrice = 60.0, Quantity = 2 });
-        invoice.InvoiceLines.Add(new() { Id = "7", Name = "Test 7", QuantityCode = "HUR", UnitPrice = 60.0, Quantity = 1.66666666666667 });
-        invoice.InvoiceLines.Add(new() { Id = "8", Name = "Test 8", QuantityCode = "HUR", UnitPrice = 60.0, Quantity = 0.833333333333333 });
-        invoice.InvoiceLines.Add(new() { Id = "9", Name = "Test 9", QuantityCode = "HUR", UnitPrice = 60.0, Quantity = 0.416666666666667 });
-        invoice.InvoiceLines.Add(new() { Id = "10", Name = "Test 10", QuantityCode = "HUR", UnitPrice = 60.0, Quantity = 3 });
-        invoice.InvoiceLines.Add(new() { Id = "11", Name = "Test 11", QuantityCode = "HUR", UnitPrice = 60.0, Quantity = 3.5 });
-        invoice.InvoiceLines.Add(new() { Id = "12", Name = "Test 12", QuantityCode = "HUR", UnitPrice = 60.0, Quantity = 0.583333333333333 });
-        invoice.InvoiceLines.Add(new() { Id = "13", Name = "Test 13", QuantityCode = "HUR", UnitPrice = 60.0, Quantity = 1.5 });
-        invoice.InvoiceLines.Add(new() { Id = "14", Name = "Test 14", QuantityCode = "HUR", UnitPrice = 60.0, Quantity = 1.5 });
-        invoice.InvoiceLines.Add(new() { Id = "15", Name = "Test 15", QuantityCode = "HUR", UnitPrice = 60.0, Quantity = 1.5 });
-        invoice.InvoiceLines.Add(new() { Id = "16", Name = "Test 16", QuantityCode = "HUR", UnitPrice = 60.0, Quantity = 0.75 });
-        invoice.InvoiceLines.Add(new() { Id = "17", Name = "Test 17", QuantityCode = "HUR", UnitPrice = 60.0, Quantity = 2.33333333333333 });
-        invoice.InvoiceLines.Add(new() { Id = "18", Name = "Test 18", QuantityCode = "HUR", UnitPrice = 60.0, Quantity = 4.5 });
-        invoice.InvoiceLines.Add(new() { Id = "19", Name = "Test 19", QuantityCode = "HUR", UnitPrice = 60.0, Quantity = 3.58333333333333 });
-        invoice.InvoiceLines.Add(new() { Id = "20", Name = "Test 20", QuantityCode = "HUR", UnitPrice = 60.0, Quantity = 3.75 });
+        invoice.InvoiceLines.Add(new() { Id = "1", Name = "Test 1", QuantityCode = "HUR", UnitPrice = 60.0m, Quantity = 3 });
+        invoice.InvoiceLines.Add(new() { Id = "2", Name = "Test 2", QuantityCode = "HUR", UnitPrice = 60.0m, Quantity = 2.5m });
+        invoice.InvoiceLines.Add(new() { Id = "3", Name = "Test 3", QuantityCode = "HUR", UnitPrice = 60.0m, Quantity = 2.75m });
+        invoice.InvoiceLines.Add(new() { Id = "4", Name = "Test 4", QuantityCode = "HUR", UnitPrice = 60.0m, Quantity = 2 });
+        invoice.InvoiceLines.Add(new() { Id = "5", Name = "Test 5", QuantityCode = "HUR", UnitPrice = 60.0m, Quantity = 2 });
+        invoice.InvoiceLines.Add(new() { Id = "6", Name = "Test 6", QuantityCode = "HUR", UnitPrice = 60.0m, Quantity = 2 });
+        invoice.InvoiceLines.Add(new() { Id = "7", Name = "Test 7", QuantityCode = "HUR", UnitPrice = 60.0m, Quantity = 1.66666666666667m });
+        invoice.InvoiceLines.Add(new() { Id = "8", Name = "Test 8", QuantityCode = "HUR", UnitPrice = 60.0m, Quantity = 0.833333333333333m });
+        invoice.InvoiceLines.Add(new() { Id = "9", Name = "Test 9", QuantityCode = "HUR", UnitPrice = 60.0m, Quantity = 0.416666666666667m });
+        invoice.InvoiceLines.Add(new() { Id = "10", Name = "Test 10", QuantityCode = "HUR", UnitPrice = 60.0m, Quantity = 3 });
+        invoice.InvoiceLines.Add(new() { Id = "11", Name = "Test 11", QuantityCode = "HUR", UnitPrice = 60.0m, Quantity = 3.5m });
+        invoice.InvoiceLines.Add(new() { Id = "12", Name = "Test 12", QuantityCode = "HUR", UnitPrice = 60.0m, Quantity = 0.583333333333333m });
+        invoice.InvoiceLines.Add(new() { Id = "13", Name = "Test 13", QuantityCode = "HUR", UnitPrice = 60.0m, Quantity = 1.5m });
+        invoice.InvoiceLines.Add(new() { Id = "14", Name = "Test 14", QuantityCode = "HUR", UnitPrice = 60.0m, Quantity = 1.5m });
+        invoice.InvoiceLines.Add(new() { Id = "15", Name = "Test 15", QuantityCode = "HUR", UnitPrice = 60.0m, Quantity = 1.5m });
+        invoice.InvoiceLines.Add(new() { Id = "16", Name = "Test 16", QuantityCode = "HUR", UnitPrice = 60.0m, Quantity = 0.75m });
+        invoice.InvoiceLines.Add(new() { Id = "17", Name = "Test 17", QuantityCode = "HUR", UnitPrice = 60.0m, Quantity = 2.33333333333333m });
+        invoice.InvoiceLines.Add(new() { Id = "18", Name = "Test 18", QuantityCode = "HUR", UnitPrice = 60.0m, Quantity = 4.5m });
+        invoice.InvoiceLines.Add(new() { Id = "19", Name = "Test 19", QuantityCode = "HUR", UnitPrice = 60.0m, Quantity = 3.58333333333333m });
+        invoice.InvoiceLines.Add(new() { Id = "20", Name = "Test 20", QuantityCode = "HUR", UnitPrice = 60.0m, Quantity = 3.75m });
 
 
         var xmlText = ZugferdMapper.MapToZugferd(invoice);
@@ -202,7 +202,7 @@ public sealed class ZugferdTests
         Assert.AreEqual("000/000/0000 0", dto.SellerParty.LocalTaxNumber());
         Assert.AreEqual("Seller Account", dto.PaymentMeans.Name);
         Assert.AreEqual(1.25m, dto.InvoiceLines[1].ExactQuantity);
-        Assert.AreEqual((double)rate, dto.GlobalTax);
+        Assert.AreEqual((decimal)rate, dto.GlobalTax);
         var output = ZugferdXmlReader.Read(ZugferdMapper.MapToZugferd(dto));
         Assert.IsTrue(output.IsSuccess);
         Assert.AreEqual(decimal.Parse(due, System.Globalization.CultureInfo.InvariantCulture),

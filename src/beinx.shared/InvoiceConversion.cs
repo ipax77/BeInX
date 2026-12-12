@@ -40,7 +40,7 @@ public sealed record InvoiceConversion(decimal Net, decimal Vat, decimal Gross, 
         var vat = tax.TaxAmount.Value;
         if (group.TaxableAmount.Value != net || group.TaxAmount.Value != vat || net + vat != gross ||
             tax.TaxAmount.CurrencyID != invoice.DocumentCurrencyCode ||
-            category.Percent != (decimal)invoice.GlobalTax || category.TaxScheme.Id.Content != invoice.GlobalTaxScheme ||
+            category.Percent != invoice.GlobalTax || category.TaxScheme.Id.Content != invoice.GlobalTaxScheme ||
             xml.InvoiceLines.Any(l => l.Item.ClassifiedTaxCategory.Id.Content != category.Id.Content ||
                 l.Item.ClassifiedTaxCategory.Percent != category.Percent ||
                 l.Item.ClassifiedTaxCategory.TaxScheme.Id.Content != category.TaxScheme.Id.Content)) return false;

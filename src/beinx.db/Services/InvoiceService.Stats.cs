@@ -30,8 +30,8 @@ public partial class InvoiceService
         DateTime start = new(year, 1, 1);
         DateTime end = new(year + 1, 1, 1);
         var periods = GetPeriods(year, monthStep, monthEndDay);
-        var totalsWithVat = new double[periods.Count];
-        var totalsWithoutVat = new double[periods.Count];
+        var totalsWithVat = new decimal[periods.Count];
+        var totalsWithoutVat = new decimal[periods.Count];
         List<InvoiceListItem> unpaidInvoices = [];
 
         foreach (var invoice in invoices)

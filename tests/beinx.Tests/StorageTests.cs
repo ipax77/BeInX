@@ -149,6 +149,28 @@ public sealed class StorageTests
     }
 
     [TestMethod]
+    public async Task LargeInvoiceKeepsEveryCentFromCalculationThroughDashboard()
+    {
+        const decimal amount = 1000000000000000.01m;
+        var dto = ZugferdTests.GetInvoiceAnnDto();
+        dto.InvoiceLines.Single().UnitPrice = amount;
+        dto.GlobalTax = 0m;
+        dto.UpdateAmount();
+        Assert.AreEqual(amount, dto.PayableAmount);
+
+        var id = await invoices.CreateAsync(new() { InvoiceDto = dto });
+        await invoices.SetPaidAsync(id, true);
+        var rows = await invoices.GetListAsync();
+        var row = rows.Single();
+        Assert.AreEqual(amount, row.PayableAmount);
+        Assert.AreEqual(amount, row.GrossAmount);
+        Assert.AreEqual(amount, row.TaxExclusiveAmount);
+        var stats = InvoiceService.AggregateStats(rows, row.Year, 1, 1);
+        Assert.AreEqual(amount, stats.Steps.Sum(step => step.TotalAmountWithVat));
+        Assert.AreEqual(amount, stats.Steps.Sum(step => step.TotalAmountWithoutVat));
+    }
+
+    [TestMethod]
     [DataRow(true)]
     [DataRow(false)]
     public async Task PreserveDeclarationsAcrossEditsAndRestores(bool prepaid)
@@ -166,6 +188,7 @@ public sealed class StorageTests
         int id = await invoices.CreateAsync(info, true);
         var reopened = (await invoices.GetByIdAsync(id))!.Info;
         reopened.InvoiceDto.BuyerParty.BuyerReference = "New reference";
+        reopened.InvoiceDto.GlobalTax = 19.00m; // Same rate with a different decimal scale.
         reopened.InvoiceDto.UpdateAmount();
         await invoices.UpdateAsync(id, reopened);
         await invoices.SaveDraftAsync(new(id, reopened));
@@ -189,13 +212,13 @@ public sealed class StorageTests
         {
             Minimum = total.PayableAmount.Value, Maximum = total.PayableAmount.Value, Search = "Seller Name"
         })).Single();
-        Assert.AreEqual(119d, row.GrossAmount);
-        Assert.AreEqual(100d, row.TaxExclusiveAmount);
-        Assert.AreEqual((double)total.PayableAmount.Value, row.PayableAmount);
+        Assert.AreEqual(119m, row.GrossAmount);
+        Assert.AreEqual(100m, row.TaxExclusiveAmount);
+        Assert.AreEqual(total.PayableAmount.Value, row.PayableAmount);
         Assert.AreEqual("Seller Name", row.SellerName);
         saved.InvoiceDto.GlobalTax = 7;
         await Assert.ThrowsAsync<InvalidOperationException>(() => invoices.UpdateAsync(id, saved));
-        Assert.AreEqual(19d, (await invoices.GetByIdAsync(id))!.Info.InvoiceDto.GlobalTax);
+        Assert.AreEqual(19m, (await invoices.GetByIdAsync(id))!.Info.InvoiceDto.GlobalTax);
         saved.InvoiceDto.InvoiceLines[0].Quantity = 2;
         Assert.Throws<InvalidOperationException>(saved.InvoiceDto.UpdateAmount);
     }
@@ -235,8 +258,8 @@ public sealed class StorageTests
         var declared = mapper.FromXml(mapper.ToXml(dto));
         await invoices.CreateAsync(new() { InvoiceDto = declared }, true);
         var item = (await invoices.GetListAsync()).Single();
-        Assert.AreEqual(90d, item.TaxExclusiveAmount);
-        Assert.AreEqual(107.10d, item.GrossAmount);
+        Assert.AreEqual(90m, item.TaxExclusiveAmount);
+        Assert.AreEqual(107.10m, item.GrossAmount);
         Assert.IsFalse(InvoiceConversion.TryGet(declared, false, out _));
     }
 

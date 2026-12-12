@@ -61,9 +61,9 @@ public sealed class ZugferdValidationTests
     }
 
     [TestMethod]
-    [DataRow(19.0)]
-    [DataRow(0.0)]
-    public void GeneratedInvoicePassesFullValidation(double tax)
+    [DataRow(19)]
+    [DataRow(0)]
+    public void GeneratedInvoicePassesFullValidation(int tax)
     {
         var invoice = ZugferdTests.GetInvoiceAnnDto();
         invoice.GlobalTax = tax;
@@ -72,15 +72,16 @@ public sealed class ZugferdValidationTests
     }
 
     [TestMethod]
-    [DataRow(0.335)]
-    [DataRow(0.345)]
-    public void MultipleRoundingSensitiveLinesPassAndTotalsMatch(double price)
+    [DataRow("0.335")]
+    [DataRow("0.345")]
+    public void MultipleRoundingSensitiveLinesPassAndTotalsMatch(string price)
     {
         var invoice = ZugferdTests.GetInvoiceAnnDto();
+        var unitPrice = decimal.Parse(price, CultureInfo.InvariantCulture);
         invoice.InvoiceLines = Enumerable.Range(1, 30).Select(i => new InvoiceLineAnnotationDto
         {
             Id = i.ToString(CultureInfo.InvariantCulture), Name = "Service", QuantityCode = "HUR",
-            UnitPrice = price, Quantity = 1.0
+            UnitPrice = unitPrice, Quantity = 1m
         }).ToList();
         var text = ZugferdMapper.MapToZugferd(invoice);
         var result = ZugferdMapper.ValidateZugferdXml(text);
@@ -90,7 +91,7 @@ public sealed class ZugferdValidationTests
         var sum = xml.Descendants(ram + "SpecifiedTradeSettlementLineMonetarySummation")
             .Sum(e => decimal.Parse(e.Element(ram + "LineTotalAmount")!.Value, CultureInfo.InvariantCulture));
         var total = xml.Descendants(ram + "SpecifiedTradeSettlementHeaderMonetarySummation").Single();
-        Assert.AreEqual(invoice.InvoiceLines.Sum(line => (decimal)line.LineTotal), sum);
+        Assert.AreEqual(invoice.InvoiceLines.Sum(line => line.LineTotal), sum);
         Assert.AreEqual(sum, decimal.Parse(total.Element(ram + "LineTotalAmount")!.Value, CultureInfo.InvariantCulture));
     }
 
@@ -151,7 +152,7 @@ public sealed class ZugferdValidationTests
         Assert.IsNull(result.FinalizeResult);
         Assert.IsNull(entity.FinalizeResult);
         Assert.AreEqual(0, repository.Updates);
-        Assert.AreEqual(0d, dto.PayableAmount);
+        Assert.AreEqual(0m, dto.PayableAmount);
     }
 
     private sealed class Pdf : IPdfJsInterop

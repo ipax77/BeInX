@@ -32,10 +32,10 @@ public sealed class InvoiceRepository(InvoiceStore store)
             VALUES(@p0,@p1,@p2,@p3,@p4,@p5,@p6,@p7,@p8,@p9,@p10,@p11,@p12,@p13)
             """, id, original ?? JsonSerializer.Serialize(item, Json), dto.Id,
             Date(DateOnly.FromDateTime(dto.IssueDate)), item.Year, seller, buyer, dto.DocumentCurrencyCode ?? "",
-            Cents(dto.LegalMonetaryTotal?.PayableAmount.Value ?? (decimal)dto.PayableAmount),
+            Cents(dto.PayableAmount),
             Cents(dto.LegalMonetaryTotal?.TaxExclusiveAmount.Value ?? dto.InvoiceLines.Sum(line => line.NetAmount)),
             item.IsPaid ? 1 : 0, item.IsImported ? 1 : 0, item.FinalizeResult is null ? 0 : 1,
-            Cents(dto.LegalMonetaryTotal?.TaxInclusiveAmount.Value ?? (decimal)dto.PayableAmount));
+            Cents(dto.LegalMonetaryTotal?.TaxInclusiveAmount.Value ?? dto.PayableAmount));
 
         await db.Execute("INSERT OR REPLACE INTO InvoiceSearch(rowid,Content) VALUES(@p0,@p1)",
             id, string.Join('\n', terms).Normalize().ToLowerInvariant());
@@ -186,9 +186,9 @@ public sealed class InvoiceRepository(InvoiceStore store)
             {
                 Id = Convert.ToInt32(row.GetValue(0)), InvoiceId = row.GetString(1), IssueDate = issue, Year = issue.Year,
                 SellerName = row.GetString(3), BuyerName = row.GetString(4), Currency = row.GetString(5),
-                PayableAmount = Convert.ToDouble(row.GetValue(6)) / 100, TaxExclusiveAmount = Convert.ToDouble(row.GetValue(7)) / 100,
+                PayableAmount = row.GetInt64(6) / 100m, TaxExclusiveAmount = row.GetInt64(7) / 100m,
                 IsPaid = Convert.ToBoolean(row.GetValue(8)), IsImported = Convert.ToBoolean(row.GetValue(9)),
-                IsFinalized = Convert.ToBoolean(row.GetValue(10)), GrossAmount = Convert.ToDouble(row.GetValue(11)) / 100
+                IsFinalized = Convert.ToBoolean(row.GetValue(10)), GrossAmount = row.GetInt64(11) / 100m
             };
         }
     }

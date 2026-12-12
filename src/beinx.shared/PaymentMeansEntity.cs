@@ -56,10 +56,10 @@ public class InvoiceListItem
     public string Currency { get; set; } = "";
     public bool IsImported { get; set; }
     public bool IsFinalized { get; set; }
-    public double PayableAmount { get; set; }
-    private double? grossAmount;
-    public double GrossAmount { get => grossAmount ?? PayableAmount; set => grossAmount = value; }
-    public double TaxExclusiveAmount { get; set; }
+    public decimal PayableAmount { get; set; }
+    private decimal? grossAmount;
+    public decimal GrossAmount { get => grossAmount ?? PayableAmount; set => grossAmount = value; }
+    public decimal TaxExclusiveAmount { get; set; }
 }
 
 public sealed record InvoicePage(List<InvoiceListItem> Items, int TotalCount);

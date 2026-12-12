@@ -21,15 +21,17 @@ Use the [README limitations](../README.md#limitations) to choose between editing
 
 ## Local development package
 
-Place `pax.XRechnung.NET.0.5.0.nupkg` in a local feed or pack the matching source in the adjacent repository. Run these commands from the BeInX root. Skip the pack step if the package already exists in the Release directory.
+BeInX requires the build of `pax.XRechnung.NET.0.5.0.nupkg` with decimal DTO properties. Earlier local builds used the same version. If `beinx.shared` reports `decimal` and `double` type errors, run `dotnet nuget locals global-packages --list` to locate the cache. Move only the stale `pax.xrechnung.net/0.5.0` directory to a backup location outside the cache before restoring. Repacking alone leaves the cached copy in place.
+
+Run these commands from the BeInX root to populate the same cache used by plain `dotnet build`.
 
 ```powershell
-$feed = "../pax.XRechnung.NET/src/pax.XRechnung.NET/bin/Release"
+$feed = [IO.Path]::GetFullPath("../pax.XRechnung.NET/src/pax.XRechnung.NET/bin/Release", $PWD.Path)
 dotnet pack ../pax.XRechnung.NET/src/pax.XRechnung.NET -c Release -o $feed
-dotnet restore src/src2.sln --source $feed --source https://api.nuget.org/v3/index.json
-dotnet build src/src2.sln --no-restore
+dotnet restore src/src2.sln --force "-p:RestoreAdditionalProjectSources=$feed"
+dotnet build src/src2.sln
 $env:BEINX_UBL_SAMPLES = (Resolve-Path ../pax.XRechnung.NET/src/pax.XRechnung.NET.tests/Resources/standard).Path
-dotnet test tests/beinx.Tests --no-restore
+dotnet test tests/beinx.Tests
 ```
 
-NuGet can reuse an older local build with the same version. Compare the package hash with the restored copy if you repack. The optional sample directory enables the standard UBL round-trip and preview checks. Browser tests use the PWA address in `BEINX_URL`. The PDF test suite uses `VERAPDF_URL` for optional PDF/A-3b integration checks.
+The optional sample directory enables the standard UBL round-trip and preview checks. Browser tests use the PWA address in `BEINX_URL`. The PDF test suite uses `VERAPDF_URL` for optional PDF/A-3b integration checks.

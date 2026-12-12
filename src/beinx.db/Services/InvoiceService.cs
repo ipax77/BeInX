@@ -34,8 +34,7 @@ public partial class InvoiceService(IConfigService configService,
             if (config.ExportType == ExportType.PdfA3) invoiceDto.EmbedPdf(null);
             var mapper = new BlazorInvoiceMapper();
             var xmlInvoice = mapper.ToXml(invoiceDto);
-            if (xmlInvoice.LegalMonetaryTotal.PayableAmount.Value != (invoiceDto.LegalMonetaryTotal?.PayableAmount.Value
-                ?? (decimal)invoiceDto.PayableAmount))
+            if (xmlInvoice.LegalMonetaryTotal.PayableAmount.Value != invoiceDto.PayableAmount)
                 return new(null, "", "BalanceMismatch");
 
             var xmlText = GetXmlText(xmlInvoice, invoiceDto, config.ExportType);

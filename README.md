@@ -69,6 +69,7 @@ When bumping the PDF package version, run `npm run build` in `src/BlazorInvoice.
 
 ### Unreleased
 
+- **Breaking change** — Invoice quantities, prices, VAT rates, balances, invoice list amounts and dashboard totals now use `decimal` instead of `double`. Use the decimal build of pax.XRechnung.NET 0.5.0 and decimal literals such as `19.0m` in custom code. SQLite continues to store amounts in cents.
 - Use pax.XRechnung.NET 0.5.0 for native ZUGFeRD XML import, export and offline validation. The existing editing and PDF conversion limits still apply.
 
 <details open="open"><summary>v0.7.0</summary>

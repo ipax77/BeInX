@@ -75,19 +75,19 @@ public static class BlazorInvoiceDtoExtensions
         // ToXml checks declarations and calculates undeclared totals in decimal, per VAT category.
         var total = new BlazorInvoiceMapper().ToXml(invoice).LegalMonetaryTotal;
         if (!invoice.HasDeclaredAmounts())
-            invoice.PayableAmount = (double)total.PayableAmount.Value;
+            invoice.PayableAmount = total.PayableAmount.Value;
     }
 
     public static bool CanReplaceWith(this BlazorInvoiceDto invoice, BlazorInvoiceDto edited)
     {
         // Also protect against stale drafts and edits that leave the sum of lines unchanged.
-        static string FinancialFields(BlazorInvoiceDto dto) => JsonSerializer.Serialize(new
+        static JsonElement FinancialFields(BlazorInvoiceDto dto) => JsonSerializer.SerializeToElement(new
         {
             dto.InvoiceTypeCode, dto.DocumentCurrencyCode, dto.TaxCurrencyCode,
             dto.GlobalTax, dto.GlobalTaxScheme, dto.GlobalTaxCategory, dto.InvoiceLines,
             dto.AllowanceCharges, dto.LegalMonetaryTotal, dto.TaxTotals
         });
-        return !invoice.HasDeclaredAmounts() || FinancialFields(invoice) == FinancialFields(edited);
+        return !invoice.HasDeclaredAmounts() || JsonElement.DeepEquals(FinancialFields(invoice), FinancialFields(edited));
     }
 
     public static InvoiceDtoInfo NewCopy(this InvoiceDtoInfo source)

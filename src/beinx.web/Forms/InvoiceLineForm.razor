@@ -141,7 +141,7 @@
         }
 
         TimeSpan diff = (Line.EndDate.Value - Line.StartDate.Value);
-        Line.Quantity = Math.Round(diff.TotalHours, 2);
+        Line.Quantity = Math.Round((decimal)diff.Ticks / TimeSpan.TicksPerHour, 2);
         invoiceEditContext.NotifyFieldChanged(new FieldIdentifier(Line, nameof(InvoiceLineAnnotationDto.Quantity)));
     }
 

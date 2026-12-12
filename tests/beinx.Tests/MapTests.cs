@@ -15,7 +15,7 @@ public sealed class MapTests
         {
             GlobalTaxCategory = "S",
             GlobalTaxScheme = "VAT",
-            GlobalTax = 19.0,
+            GlobalTax = 19.0m,
             Id = "1",
             IssueDate = DateTime.UtcNow,
             InvoiceTypeCode = "380",
@@ -55,16 +55,16 @@ public sealed class MapTests
                 PaymentMeansTypeCode = "30",
             },
             PaymentTermsNote = "Zahlbar innerhalb von 14 Tagen nach Erhalt der Rechnung.",
-            PayableAmount = 119.0,
+            PayableAmount = 119.0m,
             InvoiceLines = [
                 new()
                 {
                     Id = "1",
                     StartDate = new(DateTime.Today.Year, DateTime.Today.Month, DateTime.Today.Day, 0, 0, 0),
                     EndDate = new(DateTime.Today.Year, DateTime.Today.Month, DateTime.Today.Day, 0, 0, 0),
-                    Quantity = 1.0,
+                    Quantity = 1.0m,
                     QuantityCode = "HUR",
-                    UnitPrice = 100.0,
+                    UnitPrice = 100.0m,
                     Name = "Test Job"
                 }
             ]
@@ -163,19 +163,19 @@ public sealed class MapTests
         Assert.IsEmpty(draft.InvoiceLines);
         Assert.IsEmpty(draft.AllowanceCharges);
         Assert.IsFalse(draft.HasDeclaredAmounts());
-        Assert.AreEqual(0d, draft.PayableAmount);
+        Assert.AreEqual(0m, draft.PayableAmount);
         Assert.AreEqual("old-logo", dto.SellerParty.LogoReferenceId);
-        Assert.AreEqual(119d, dto.PayableAmount);
+        Assert.AreEqual(119m, dto.PayableAmount);
     }
 
     [TestMethod]
     public void NewInvoiceUsesDecimalVatAndEndpointFallback()
     {
         var dto = GetInvoiceAnnDto();
-        dto.InvoiceLines[0].UnitPrice = 0.50;
+        dto.InvoiceLines[0].UnitPrice = 0.50m;
         dto.GlobalTax = 1;
         dto.UpdateAmount();
-        Assert.AreEqual(0.51d, dto.PayableAmount);
+        Assert.AreEqual(0.51m, dto.PayableAmount);
         Assert.IsFalse(dto.HasDeclaredAmounts());
         var xml = new BlazorInvoiceMapper().ToXml(dto);
         Assert.AreEqual("EM", xml.BuyerParty.Party.EndpointId.SchemeId);

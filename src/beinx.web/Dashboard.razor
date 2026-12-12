@@ -259,15 +259,15 @@
 		}
 	}
 
-	private double GetInvoiceAmount(InvoiceListItem invoice)
+	private decimal GetInvoiceAmount(InvoiceListItem invoice)
 		=> amountsIncludeTax ? invoice.GrossAmount : invoice.TaxExclusiveAmount;
 
-	private double GetStepAmount(StatsStepResponse step)
+	private decimal GetStepAmount(StatsStepResponse step)
 		=> amountsIncludeTax ? step.TotalAmountWithVat : step.TotalAmountWithoutVat;
 
-	private double GetTotalAmount(StatsResponse response)
+	private decimal GetTotalAmount(StatsResponse response)
 	{
-		double total = 0;
+		decimal total = 0;
 		foreach (var step in response.Steps)
 		{
 			total += GetStepAmount(step);

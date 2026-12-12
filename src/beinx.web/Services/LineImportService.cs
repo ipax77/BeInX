@@ -74,9 +74,9 @@ public static class LineImportService
                     Id = i.ToString(),
                     Name = description,
                     // Description = date,
-                    Quantity = (double)hours,
+                    Quantity = hours,
                     QuantityCode = "HUR",
-                    UnitPrice = (double)rate,
+                    UnitPrice = rate,
                     StartDate = startDate,
                     EndDate = endDate,
                 };
