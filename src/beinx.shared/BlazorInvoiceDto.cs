@@ -1,4 +1,6 @@
 ﻿using System.Text.Json;
+using System.Text.Json.Serialization;
+using pax.XRechnung.NET;
 using pax.XRechnung.NET.AnnotatedDtos;
 using pax.XRechnung.NET.BaseDtos;
 
@@ -7,6 +9,10 @@ namespace beinx.shared;
 public class BlazorInvoiceDto : InvoiceAnnotationDto
 {
     public BlazorInvoiceDto() => BuyerParty = new();
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public InvoiceSource? Source { get; set; }
+    internal (InvoiceSource Source, InvoiceForm<BlazorInvoiceDto> Form)? OriginalForm { get; set; }
 
     public new BlazorBuyerAnnotationDto BuyerParty
     {
@@ -68,26 +74,30 @@ public static class BlazorInvoiceDtoExtensions
     }
 
     public static bool HasDeclaredAmounts(this BlazorInvoiceDto invoice) =>
-        invoice.LegalMonetaryTotal != null || invoice.TaxTotals.Count != 0;
+        invoice.Source != null || invoice.LegalMonetaryTotal != null || invoice.TaxTotals.Count != 0 ||
+        invoice.InvoiceLines.Any(l => l.LineExtensionAmount != null);
 
     public static void UpdateAmount(this BlazorInvoiceDto invoice)
     {
-        // ToXml checks declarations and calculates undeclared totals in decimal, per VAT category.
-        var total = new BlazorInvoiceMapper().ToXml(invoice).LegalMonetaryTotal;
-        if (!invoice.HasDeclaredAmounts())
-            invoice.PayableAmount = total.PayableAmount.Value;
+        var snapshot = invoice.Snapshot();
+        if (!invoice.HasDeclaredAmounts()) invoice.PayableAmount = snapshot.Totals.PayableAmount.Value;
+        else if (snapshot.Totals.PayableAmount.Value != invoice.PayableAmount)
+            throw new InvalidOperationException("BalanceMismatch");
     }
 
-    public static bool CanReplaceWith(this BlazorInvoiceDto invoice, BlazorInvoiceDto edited)
+    public static bool CanReplaceWith(this BlazorInvoiceDto invoice, BlazorInvoiceDto edited) =>
+        invoice.Source == edited.Source && (!invoice.HasDeclaredAmounts() || invoice.SameFinancialFields(edited));
+
+    internal static bool SameFinancialFields(this BlazorInvoiceDto invoice, BlazorInvoiceDto edited)
     {
         // Also protect against stale drafts and edits that leave the sum of lines unchanged.
         static JsonElement FinancialFields(BlazorInvoiceDto dto) => JsonSerializer.SerializeToElement(new
         {
             dto.InvoiceTypeCode, dto.DocumentCurrencyCode, dto.TaxCurrencyCode,
             dto.GlobalTax, dto.GlobalTaxScheme, dto.GlobalTaxCategory, dto.InvoiceLines,
-            dto.AllowanceCharges, dto.LegalMonetaryTotal, dto.TaxTotals
+            dto.AllowanceCharges, dto.LegalMonetaryTotal, dto.TaxTotals, dto.AdvancePayments, dto.ExemptionReason
         });
-        return !invoice.HasDeclaredAmounts() || JsonElement.DeepEquals(FinancialFields(invoice), FinancialFields(edited));
+        return JsonElement.DeepEquals(FinancialFields(invoice), FinancialFields(edited));
     }
 
     public static InvoiceDtoInfo NewCopy(this InvoiceDtoInfo source)
@@ -113,7 +123,9 @@ public static class BlazorInvoiceDtoExtensions
                 BuyerParty = buyer,
                 GlobalTax = original.GlobalTax,
                 GlobalTaxScheme = original.GlobalTaxScheme,
-                GlobalTaxCategory = original.GlobalTaxCategory
+                GlobalTaxCategory = original.GlobalTaxCategory,
+                ExemptionReason = original.ExemptionReason ?? original.TaxTotals.SelectMany(t => t.TaxSubTotal)
+                    .FirstOrDefault(t => t.TaxCategory.Id.Content == "E")?.TaxCategory.ExemptionReason
             }
         };
     }

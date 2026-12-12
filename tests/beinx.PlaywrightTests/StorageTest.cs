@@ -314,12 +314,31 @@ public sealed class StorageTest : BeInXPageTest
         await Page.GotoAsync(AppUrl + "invoice");
         await Encrypt();
         await Button("Create Sample Invoice").ClickAsync();
-        // The invoice editor can persist an unset issue date, which cannot
-        // pass the backup contract. Export through the real encrypted provider.
+        // The draft calculator now rejects incomplete saves. Reproduce the older
+        // invalid record at the storage boundary in this isolated browser context.
         await Page.FillAsync("#bt2", "0001-01-01");
         await Page.FillAsync("#bt1", "INVALID-DATE");
         await Button("Save").ClickAsync();
+        await Expect(Page.GetByText("INV-REQUIRED", new() { Exact = false }).First).ToBeVisibleAsync();
+        await Page.FillAsync("#bt2", "2026-03-16");
+        await Page.EvaluateAsync("""
+            () => {
+                const post = Worker.prototype.postMessage;
+                Worker.prototype.postMessage = function(message, ...args) {
+                    if (!message.binaryPayload) {
+                        const json = JSON.stringify(message);
+                        if (json.includes('INVALID-DATE') && json.includes('2026-03-16') && json.includes('Invoices')) {
+                            message = JSON.parse(json.replaceAll('2026-03-16','0001-01-01'));
+                            window.seededOldInvoice = true;
+                        }
+                    }
+                    return post.call(this, message, ...args);
+                };
+            }
+            """);
+        await Button("Save").ClickAsync();
         await Expect(Page.GetByText("Invoice saved successfully.")).ToBeVisibleAsync();
+        Assert.IsTrue(await Page.EvaluateAsync<bool>("window.seededOldInvoice === true"));
         await Page.ClickAsync("a[href='config']");
         var backup = await EncryptedBackup();
         await Page.ClickAsync("a[href='invoice']");

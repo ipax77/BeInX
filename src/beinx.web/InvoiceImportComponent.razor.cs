@@ -5,8 +5,6 @@ using pax.XRechnung.NET;
 using pax.XRechnung.NET.XmlModels;
 using System.Text;
 using System.Text.Json;
-using System.Xml;
-using System.Xml.Serialization;
 
 namespace beinx.web;
 
@@ -28,17 +26,26 @@ public partial class InvoiceImportComponent
     private InputFile? inputFile;
 
     private bool isLoading = false;
+    private string? pendingXml;
+    private InvoiceTarget[] candidates = [];
+
+    private void ClearResult()
+    {
+        importResult = null;
+        pendingXml = null;
+        candidates = [];
+    }
 
     private void Reset()
     {
         xmlTextInput = string.Empty;
-        importResult = null;
+        ClearResult();
         isLoading = false;
     }
 
     private async Task LoadFile(InputFileChangeEventArgs e)
     {
-        importResult = null;
+        ClearResult();
         isLoading = true;
         await InvokeAsync(StateHasChanged);
         try
@@ -91,7 +98,7 @@ public partial class InvoiceImportComponent
 
     private async Task ValidateText()
     {
-        importResult = null;
+        ClearResult();
         if (string.IsNullOrEmpty(xmlTextInput))
         {
             return;
@@ -129,74 +136,64 @@ public partial class InvoiceImportComponent
             return;
         }
 
-        var mapper = new BlazorInvoiceMapper();
-        var xmlInvoice = mapper.ToXml(dto);
-        if (xmlInvoice is null)
-        {
-            ToastService.ShowError(Loc["Failed mapping json to xml"]);
-            importResult = new InvoiceImportResult { Message = Loc["Failed mapping json to xml"] };
-            return;
-        }
-
+        var xmlInvoice = dto.Source == null ? new BlazorInvoiceMapper().ToXml(dto) : dto.Snapshot().ForUbl();
         var result = await XmlInvoiceValidator.ValidateSchematron(xmlInvoice);
         if (SetValidationResult(result))
-            CompleteValidation(xmlInvoice);
+            CompleteValidation(dto.Source == null ? new BlazorInvoiceMapper().FromXml(xmlInvoice) : dto);
     }
 
-    private async Task ValidateXml(string? xml)
+    private Task ValidateXml(string? xml)
     {
-        importResult = null;
-        if (string.IsNullOrEmpty(xml))
+        ClearResult();
+        if (string.IsNullOrWhiteSpace(xml))
         {
-            ToastService.ShowError(Loc["Failed getting xml data"]);
-            importResult = new InvoiceImportResult { Message = Loc["Failed getting xml data"] };
-            return;
+            importResult = new() { Message = Loc["Failed getting xml data"] };
+            return Task.CompletedTask;
         }
-
-        using var reader = XmlReader.Create(new StringReader(xml.TrimStart('\uFEFF')),
-            new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null });
-        reader.MoveToContent();
-        var ns = reader.NamespaceURI;
-
-        if (ns.Contains("CrossIndustryInvoice") || ns.Contains("ferd"))
+        var read = InvoiceReader.ReadModel(xml);
+        if (read.Diagnostics.Any(d => d.Code == "INV-AMBIGUOUS"))
         {
-            try { HandleZugferd(xml); }
-            catch (NotSupportedException)
+            candidates = read.Candidates.Where(t => t.Format == InvoiceFormat.ZugferdEn16931).ToArray();
+            if (candidates.Length > 0)
             {
-                importResult!.Message = Loc["ConversionUnavailable"];
+                pendingXml = xml;
+                return Task.CompletedTask;
             }
         }
-        else if (ns.Contains("xrechnung") || ns.Contains("ubl") || ns.Contains("cii"))
-        {
-            await HandleXRechnung(xml);
-        }
-        else
-        {
-            importResult = new InvoiceImportResult { Message = Loc["Unknown xml format."] };
-        }
+        AcceptSource(xml, read);
+        return Task.CompletedTask;
     }
 
-    private void HandleZugferd(string xml)
+    private Task SelectSource(InvoiceTarget target)
     {
-        var result = ZugferdXmlReader.Read(xml);
-        if (!SetValidationResult(result.Validation))
-            return;
-
-        var dto = InvoiceService.GetDtoFromZugferd(result);
-        var mapper = new BlazorInvoiceMapper();
-        var xmlInvoice = mapper.ToXml(dto);
-        CompleteValidation(xmlInvoice);
+        if (pendingXml is { } xml && candidates.Contains(target))
+            AcceptSource(xml, InvoiceReader.ReadModel(xml, target));
+        return Task.CompletedTask;
     }
 
-    private async Task HandleXRechnung(string xml)
+    private void AcceptSource(string xml, InvoiceModelResult read)
     {
-        if (!SetValidationResult(await XmlInvoiceValidator.ValidateSchematron(xml)))
+        importResult = null;
+        if (read.Validation == null)
+        {
+            importResult = new() { Message = Loc["Unknown xml format."] };
             return;
-
-        var serializer = new XmlSerializer(typeof(XmlInvoice));
-        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(xml));
-        var xmlInvoice = (XmlInvoice?)serializer.Deserialize(stream);
-        CompleteValidation(xmlInvoice);
+        }
+        if (!SetValidationResult(read.Validation)) return;
+        if (!read.IsSuccess || read.Source?.Format is not (InvoiceFormat.XRechnungUbl or InvoiceFormat.ZugferdEn16931))
+        {
+            importResult!.Message = Loc["MappingFailed"] + " " +
+                string.Join(" ", read.Diagnostics.Select(d => $"{d.Code} {d.Path} {d.Message}"));
+            return;
+        }
+        try
+        {
+            CompleteValidation(InvoiceSnapshots.OpenSource(xml, read));
+        }
+        catch (Exception ex) when (ex is NotSupportedException or InvalidOperationException or ArgumentException)
+        {
+            importResult = new() { SchemaResult = read.Validation, Message = Loc["ConversionUnavailable"] };
+        }
     }
 
     private bool SetValidationResult(InvoiceValidationResult result)
@@ -211,35 +208,21 @@ public partial class InvoiceImportComponent
         return true;
     }
 
-    private void CompleteValidation(XmlInvoice? invoice)
+    private void CompleteValidation(BlazorInvoiceDto dto)
     {
-        if (invoice is null)
-        {
-            importResult = new InvoiceImportResult { Message = Loc["Failed mapping to final xml"] };
-            ToastService.ShowError(Loc["Failed mapping to final xml"]);
-            return;
-        }
-
-        importResult!.XmlInvoice = invoice;
-        var mapper = new BlazorInvoiceMapper();
-        importResult.InvoiceDto = mapper.FromXml(invoice);
-        importResult.XmlText = XmlInvoiceWriter.Serialize(invoice);
-        if (importResult.InvoiceDto != null)
-        {
-            try
-            {
-                var preview = InvoiceService.GetZugferdXmlString(importResult.InvoiceDto);
-                if (ZugferdXmlValidator.Validate(preview).IsValid) importResult.ZXmlText = preview;
-            }
-            catch (Exception ex) when (ex is NotSupportedException or ArgumentException or InvalidOperationException)
-            {
-                // An unsupported alternate preview must not prevent importing valid UBL.
-                importResult.ZXmlText = "";
-            }
-            importResult.JsonText = JsonSerializer.Serialize(importResult.InvoiceDto, new JsonSerializerOptions() { WriteIndented = true });
-        }
-
+        var model = dto.Snapshot();
+        importResult!.XmlInvoice = model.ForUbl();
+        importResult.XmlText = XmlInvoiceWriter.Serialize(importResult.XmlInvoice);
+        importResult.JsonText = JsonSerializer.Serialize(dto, new JsonSerializerOptions(InvoiceJson.Options) { WriteIndented = true });
+        importResult.InvoiceDto = dto;
         importResult.Message = Loc["XML parsed and validated successfully."];
+        // An unavailable alternate preview must not block a valid UBL import.
+        if (InvoiceConversion.TryGet(dto, model, false, out _) &&
+            dto.SellerParty.HasEndpoint() && dto.BuyerParty.HasEndpoint())
+        {
+            var target = dto.Source?.Target is { IsUbl: false } source ? source : InvoiceTargets.Zugferd.V233.En16931;
+            importResult.ZXmlText = InvoiceWriter.Export(model, target).Xml ?? "";
+        }
     }
 
     private async Task Import()

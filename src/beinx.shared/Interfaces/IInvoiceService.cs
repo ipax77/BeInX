@@ -13,5 +13,6 @@ public interface IInvoiceService
     BlazorInvoiceDto? GetDtoFromZugferdXmlString(string xml);
     BlazorInvoiceDto GetDtoFromZugferd(pax.XRechnung.NET.ZugferdReadResult result);
     string GetZugferdXmlString(BlazorInvoiceDto dto);
+    string GetZugferdXmlString(BlazorInvoiceDto dto, ZugferdRelease release);
     Task<ImportResult> ImportSampleDto();
 }

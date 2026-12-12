@@ -4,6 +4,7 @@ using beinx.shared;
 using beinx.shared.Interfaces;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using pax.XRechnung.NET;
 using System.Text;
 using System.Text.Json;
 
@@ -221,6 +222,82 @@ public sealed class StorageTests
         Assert.AreEqual(19m, (await invoices.GetByIdAsync(id))!.Info.InvoiceDto.GlobalTax);
         saved.InvoiceDto.InvoiceLines[0].Quantity = 2;
         Assert.Throws<InvalidOperationException>(saved.InvoiceDto.UpdateAmount);
+    }
+
+    [TestMethod]
+    public async Task ReexportPreservesArchivedBytesAndHash()
+    {
+        var id = await invoices.CreateAsync(new() { InvoiceDto = MapTests.GetInvoiceAnnDto() });
+        var original = new FinalizeResult(DateTime.UtcNow, "old-hash", [1, 2, 3]);
+        await invoices.FinalizeAsync(id, original);
+        await invoices.FinalizeAsync(id, new(DateTime.UtcNow, "new-hash", [4, 5, 6]));
+        var archived = (await invoices.GetByIdAsync(id))!.FinalizeResult!;
+        Assert.AreEqual(original.Sha1Hash, archived.Sha1Hash);
+        CollectionAssert.AreEqual(original.Blob, archived.Blob);
+        Assert.AreEqual(original.Created, archived.Created);
+    }
+
+    [TestMethod]
+    public async Task UnfinishedAutosaveAndNewInvoiceHaveIndependentLifecycles()
+    {
+        var dto = new BlazorInvoiceDto { Id = "Draft" };
+        var info = new InvoiceDtoInfo { InvoiceDto = dto };
+        await invoices.SaveDraftAsync(new(0, info));
+        var draft = (await invoices.LoadDraftAsync())!.Data.InvoiceDto;
+        Assert.AreEqual(default, draft.IssueDate);
+        Assert.IsEmpty(draft.InvoiceLines);
+        Assert.Throws<InvoiceDataException>(draft.UpdateAmount);
+        Assert.AreEqual("Draft", (await invoices.LoadDraftAsync())!.Data.InvoiceDto.Id);
+        info.InvoiceDto = MapTests.GetInvoiceAnnDto();
+        info.InvoiceDto.UpdateAmount();
+        var id = await invoices.CreateAsync(info);
+        var saved = (await invoices.GetByIdAsync(id))!.Info;
+        Assert.IsFalse(saved.InvoiceDto.HasDeclaredAmounts());
+        saved.InvoiceDto.InvoiceLines[0].Quantity = 1.25m;
+        saved.InvoiceDto.UpdateAmount();
+        await invoices.UpdateAsync(id, saved);
+        var row = (await invoices.GetListAsync()).Single();
+        Assert.AreEqual(125m, row.TaxExclusiveAmount);
+        Assert.AreEqual(148.75m, row.GrossAmount);
+        Assert.AreEqual(row.GrossAmount, row.PayableAmount);
+    }
+
+    [TestMethod]
+    public async Task OriginalXmlSurvivesEditsDraftAndBackupRecovery()
+    {
+        var dto = MapTests.GetInvoiceAnnDto();
+        var xml = new BlazorInvoiceMapper().ToXml(dto);
+        xml.LegalMonetaryTotal.PrepaidAmount = new() { CurrencyID = "EUR", Value = 119m };
+        xml.LegalMonetaryTotal.PayableAmount.Value = 0;
+        var text = XmlInvoiceWriter.Serialize(xml);
+        var read = InvoiceReader.ReadModel(text);
+        Assert.IsNotNull(read.Model, string.Join("\n", read.Diagnostics));
+        var imported = InvoiceSnapshots.OpenSource(text, read);
+        int id = await invoices.CreateAsync(new() { InvoiceDto = imported }, true);
+        var info = (await invoices.GetByIdAsync(id))!.Info;
+        info.InvoiceDto.Note = "First note changed";
+        info.InvoiceDto.BuyerParty.BuyerReference = "Changed reference";
+        info.InvoiceDto.AdditionalDocumentReferences.Add(new()
+        {
+            Id = "Attachment", FileName = "notes.pdf", MimeCode = "application/pdf", Content = "AQID"
+        });
+        await invoices.SaveDraftAsync(new(id, info));
+        await invoices.UpdateAsync(id, (await invoices.LoadDraftAsync())!.Data);
+        var backup = await store.Read(BackupData.Snapshot);
+        using var file = new MemoryStream(Encoding.ASCII.GetBytes(await backup.Encode()));
+        await invoices.ClearAsync();
+        await store.Write((await BackupData.Decode(file)).Replace);
+        var restored = (await invoices.GetByIdAsync(id))!.Info;
+        Assert.AreEqual(text, restored.InvoiceDto.Source!.Xml);
+        var snapshot = restored.InvoiceDto.Snapshot();
+        Assert.AreEqual(read.Model.Totals, snapshot.Totals);
+        Assert.AreEqual(read.Model.TaxTotals, snapshot.TaxTotals);
+        Assert.AreEqual(read.Model.Lines, snapshot.Lines);
+        Assert.AreEqual("First note changed", snapshot.Notes[0]);
+        Assert.AreEqual("Changed reference", snapshot.BuyerReferences.Single().Value);
+        Assert.AreEqual("AQID", snapshot.Documents.Single().Attachment!.EmbeddedFile!.Content);
+        restored.InvoiceDto.Source = null;
+        await Assert.ThrowsAsync<InvalidOperationException>(() => invoices.UpdateAsync(id, restored));
     }
 
     [TestMethod]

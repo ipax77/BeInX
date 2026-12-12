@@ -85,7 +85,8 @@ public sealed class InvoiceRepository(InvoiceStore store)
         invoice.Info = info;
     });
     public Task SetPaidAsync(int id, bool paid) => Change(id, invoice => invoice.IsPaid = paid);
-    public Task FinalizeAsync(int id, FinalizeResult result) => Change(id, invoice => invoice.FinalizeResult = result);
+    // Re-exporting to a different target must leave an existing archive and hash intact.
+    public Task FinalizeAsync(int id, FinalizeResult result) => Change(id, invoice => invoice.FinalizeResult ??= result);
 
     public Task DeleteAsync(int id) => Store.Write(async db =>
     {

@@ -36,6 +36,47 @@ public sealed class InvoiceTest : BeInXPageTest
     }
 
     [TestMethod]
+    [DataRow("V233", "2.3.3")]
+    [DataRow("V26", "2.6")]
+    public async Task ExportAndReopenHybridInvoice(string version, string label)
+    {
+        ILocator Button(string name) => Page.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
+        await Page.GotoAsync(AppUrl + "config");
+        await Expect(Page.Locator("#zugferd-release")).ToHaveValueAsync("V233");
+        if (Environment.GetEnvironmentVariable("BEINX_OFFLINE") == "1")
+        {
+            await Page.EvaluateAsync("async () => { await navigator.serviceWorker.ready; }");
+            await Context.SetOfflineAsync(true);
+            await Page.ReloadAsync();
+            await Expect(Page.Locator("#zugferd-release")).ToHaveValueAsync("V233");
+        }
+        if (version == "V26")
+        {
+            await Page.SelectOptionAsync("#zugferd-release", version);
+            await Button("Save").ClickAsync();
+            await Expect(Page.GetByText("Settings have been saved successfully.")).ToBeVisibleAsync();
+        }
+        await Page.GotoAsync(AppUrl + "invoice");
+        await Button("Create Sample Invoice").ClickAsync();
+        await Expect(Page.Locator("iframe[src^='blob:']")).ToBeVisibleAsync();
+        var download = await Page.RunAndWaitForDownloadAsync(() => Button("Export").ClickAsync(), new() { Timeout = 60000 });
+        Assert.EndsWith(".pdf", download.SuggestedFilename);
+        var pdf = await File.ReadAllBytesAsync((await download.PathAsync())!);
+        if (Environment.GetEnvironmentVariable("BEINX_PDF_OUTPUT") is { Length: > 0 } directory)
+            await File.WriteAllBytesAsync(Path.Combine(directory, $"sample-{version}.pdf"), pdf);
+        await Page.GotoAsync(AppUrl + "import");
+        await Page.Locator("input[type=file]").SetInputFilesAsync(new FilePayload
+        {
+            Name = "invoice.pdf", MimeType = "application/pdf", Buffer = pdf
+        });
+        await Expect(Button("Import")).ToHaveCountAsync(0);
+        await Button($"ZUGFeRD {label} EN16931").ClickAsync();
+        await Expect(Button("Import")).ToBeEnabledAsync(new() { Timeout = 45000 });
+        await Expect(Page.Locator("#json-content")).ToContainTextAsync($"zugferd-{label}");
+        await Expect(Page.Locator("#zugferd-tab")).ToBeEnabledAsync();
+    }
+
+    [TestMethod]
     public async Task PrepaidInvoiceStaysPaidAfterReferenceEdit()
     {
         ILocator Button(string name) => Page.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });

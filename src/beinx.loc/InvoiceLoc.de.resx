@@ -458,7 +458,34 @@
     <value>XML validieren</value>
   </data>
   <data name="ValidateXML" xml:space="preserve">
-    <value>XML vor dem Export validieren.</value>
+    <value>Vor Export lokal prüfen. ZUGFeRD 2.6 wird immer lokal geprüft.</value>
+  </data>
+  <data name="ExemptionReason" xml:space="preserve">
+    <value>Grund der Steuerbefreiung (BT-120)</value>
+  </data>
+  <data name="ZugferdRelease" xml:space="preserve">
+    <value>ZUGFeRD-Exportversion</value>
+  </data>
+  <data name="ChooseSource" xml:space="preserve">
+    <value>Diese Versionen haben dieselbe Kennung. Wählen Sie die Version des Absenders.</value>
+  </data>
+  <data name="MappingFailed" xml:space="preserve">
+    <value>Das XML ist gültig, aber einige Felder können nicht importiert werden.</value>
+  </data>
+  <data name="CheckInvoiceField" xml:space="preserve">
+    <value>Prüfen Sie {0}</value>
+  </data>
+  <data name="INV-UNSUPPORTED-VAT" xml:space="preserve">
+    <value>Prüfen Sie Steuerkategorie, Steuersatz und Befreiungsgrund.</value>
+  </data>
+  <data name="INV-CARDINALITY" xml:space="preserve">
+    <value>Prüfen Sie die Anzahl der Käuferreferenzen für dieses Format.</value>
+  </data>
+  <data name="INV-QUANTITY" xml:space="preserve">
+    <value>Geben Sie eine positive Menge ein.</value>
+  </data>
+  <data name="INV-DATE" xml:space="preserve">
+    <value>Das Fälligkeitsdatum darf nicht vor dem Rechnungsdatum liegen.</value>
   </data>
   <data name="Finalize" xml:space="preserve">
     <value>Abschließen</value>

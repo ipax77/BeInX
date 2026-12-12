@@ -41,9 +41,10 @@ export class PdfA3Converter {
     }
 
     private async embedXmlInvoice(doc: PDFDocument, xml: string): Promise<void> {
-        await doc.attach(new TextEncoder().encode(xml), "invoice.xml", {
-            mimeType: "application/xml",
-            description: "Invoice XML",
+        await doc.attach(new TextEncoder().encode(xml), "factur-x.xml", {
+            mimeType: "text/xml",
+            description: "Factur-X/ZUGFeRD Invoice",
+            modificationDate: doc.getModificationDate(),
             afRelationship: AFRelationship.Alternative,
         });
     }
@@ -101,6 +102,7 @@ export class PdfA3Converter {
                     <pdfaid:part>3</pdfaid:part>
                     <pdfaid:conformance>B</pdfaid:conformance>
                 </rdf:Description>
+                ${this.facturXMetadata()}
                 </rdf:RDF>
             </x:xmpmeta>
             <?xpacket end="w"?>
@@ -112,6 +114,36 @@ export class PdfA3Converter {
         })
         const metadataStreamRef = doc.context.register(metadataStream)
         doc.catalog.set(PDFName.of("Metadata"), metadataStreamRef)
+    }
+
+    // Both EN16931 releases use the same PDF extension. The XML release is selected separately.
+    private facturXMetadata(): string {
+        const ns = 'urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#';
+        const properties = [
+            ['DocumentFileName', 'factur-x.xml', 'Name of the embedded XML invoice'],
+            ['DocumentType', 'INVOICE', 'Type of hybrid document'],
+            ['Version', '1.0', 'Factur-X data format version'],
+            ['ConformanceLevel', 'EN 16931', 'Profile of the embedded XML invoice'],
+        ];
+        return `<rdf:Description rdf:about="" xmlns:fx="${ns}">
+            ${properties.map(([name, value]) => `<fx:${name}>${value}</fx:${name}>`).join('')}
+        </rdf:Description>
+        <rdf:Description rdf:about="" xmlns:pdfaExtension="http://www.aiim.org/pdfa/ns/extension/"
+            xmlns:pdfaSchema="http://www.aiim.org/pdfa/ns/schema#" xmlns:pdfaProperty="http://www.aiim.org/pdfa/ns/property#">
+            <pdfaExtension:schemas><rdf:Bag><rdf:li rdf:parseType="Resource">
+                <pdfaSchema:schema>Factur-X PDF/A Extension Schema</pdfaSchema:schema>
+                <pdfaSchema:namespaceURI>${ns}</pdfaSchema:namespaceURI>
+                <pdfaSchema:prefix>fx</pdfaSchema:prefix>
+                <pdfaSchema:property><rdf:Seq>
+                    ${properties.map(([name, , description]) => `<rdf:li rdf:parseType="Resource">
+                        <pdfaProperty:name>${name}</pdfaProperty:name>
+                        <pdfaProperty:valueType>Text</pdfaProperty:valueType>
+                        <pdfaProperty:category>external</pdfaProperty:category>
+                        <pdfaProperty:description>${description}</pdfaProperty:description>
+                    </rdf:li>`).join('')}
+                </rdf:Seq></pdfaSchema:property>
+            </rdf:li></rdf:Bag></pdfaExtension:schemas>
+        </rdf:Description>`;
     }
 
     private escapeXmlText(value: string): string {

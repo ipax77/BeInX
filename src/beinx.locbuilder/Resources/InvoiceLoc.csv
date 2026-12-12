@@ -132,7 +132,16 @@ Export Options;Export Options;Exportoptionen;Opciones de exportación;Options d�
 Embed PDF;Embed PDF;PDF einbetten;In PDF einbetten;Intégrer le PDF
 EmbedPDF;Embed invoice as PDF in the XML document.;Rechnung als PDF im XML-Dokument einbetten.;Incluir la factura como PDF en el documento XML.;Intégrer la facture en PDF dans le document XML.
 Validate XML;Validate XML;XML validieren;Validar XML;Valider XML
-ValidateXML;Validate XML before export.;XML vor dem Export validieren.;Validar XML antes de la exportación.;Valider le XML avant l’exportation.
+ValidateXML;Validate locally before export. ZUGFeRD 2.6 always requires local validation.;Vor Export lokal prüfen. ZUGFeRD 2.6 wird immer lokal geprüft.;Validar localmente antes de exportar. ZUGFeRD 2.6 siempre se valida localmente.;Valider localement avant l’export. ZUGFeRD 2.6 est toujours validé localement.
+ExemptionReason;VAT exemption reason (BT-120);Grund der Steuerbefreiung (BT-120);Motivo de exención del IVA (BT-120);Motif d’exonération de TVA (BT-120)
+ZugferdRelease;ZUGFeRD export version;ZUGFeRD-Exportversion;Versión de exportación ZUGFeRD;Version d’export ZUGFeRD
+ChooseSource;These versions share an identifier. Select the version used by the sender.;Diese Versionen haben dieselbe Kennung. Wählen Sie die Version des Absenders.;Estas versiones comparten identificador. Seleccione la versión del emisor.;Ces versions partagent un identifiant. Choisissez la version de l’émetteur.
+MappingFailed;The XML is valid but some fields cannot be imported.;Das XML ist gültig, aber einige Felder können nicht importiert werden.;El XML es válido, pero no se pueden importar algunos campos.;Le XML est valide, mais certains champs ne peuvent pas être importés.
+CheckInvoiceField;Check {0};Prüfen Sie {0};Revise {0};Vérifiez {0}
+INV-UNSUPPORTED-VAT;Check the VAT category, rate and exemption reason.;Prüfen Sie Steuerkategorie, Steuersatz und Befreiungsgrund.;Revise la categoría, el tipo de IVA y el motivo de exención.;Vérifiez la catégorie, le taux de TVA et le motif d’exonération.
+INV-CARDINALITY;Check the number of buyer references for this format.;Prüfen Sie die Anzahl der Käuferreferenzen für dieses Format.;Revise el número de referencias del comprador para este formato.;Vérifiez le nombre de références acheteur pour ce format.
+INV-QUANTITY;Enter a positive quantity.;Geben Sie eine positive Menge ein.;Introduzca una cantidad positiva.;Indiquez une quantité positive.
+INV-DATE;The due date must be on or after the issue date.;Das Fälligkeitsdatum darf nicht vor dem Rechnungsdatum liegen.;El vencimiento no puede ser anterior a la fecha de emisión.;L’échéance ne peut pas précéder la date d’émission.
 Finalize;Finalize;Abschließen;Finalizar;Finaliser
 FinalizeDesc;Store XML and Hash in the database.;XML und Hash in der Datenbank speichern.;Almacenar XML y hash en la base de datos.;Stocker le XML et le hash dans la base de données.
 Stats Options;Stats Options;Statistikoptionen;Opciones de estadísticas;Options de statistiques

@@ -155,6 +155,94 @@ public sealed class ZugferdValidationTests
         Assert.AreEqual(0m, dto.PayableAmount);
     }
 
+    [TestMethod]
+    [DataRow(ExportType.Xml, false)]
+    [DataRow(ExportType.Xml, true)]
+    [DataRow(ExportType.Pdf, false)]
+    [DataRow(ExportType.Pdf, true)]
+    [DataRow(ExportType.XmlAndPdf, false)]
+    [DataRow(ExportType.XmlAndPdf, true)]
+    [DataRow(ExportType.PdfA3, false)]
+    [DataRow(ExportType.PdfA3, true)]
+    public async Task ArchivesExactOutputAfterEmbedding(ExportType type, bool finalize)
+    {
+        var dto = ZugferdTests.GetInvoiceAnnDto();
+        var entity = new InvoiceEntity { Id = 1, Info = new() { InvoiceDto = dto } };
+        var pdf = new Pdf();
+        var config = new Config(new() { ExportType = type, ExportFinalize = finalize, ZugferdRelease = ZugferdRelease.V26 });
+        var service = new InvoiceService(config, new Repository(entity), pdf, null!, null!, null!);
+        var output = await service.ExportInvoice(1);
+        Assert.IsNotNull(output.FinalizeResult, output.Error);
+        Assert.AreEqual(finalize, entity.FinalizeResult != null);
+        var bytes = output.FinalizeResult.Blob;
+        if (type == ExportType.XmlAndPdf)
+        {
+            using var zip = new System.IO.Compression.ZipArchive(new MemoryStream(bytes));
+            Assert.HasCount(2, zip.Entries);
+            using var xml = zip.Entries.Single(e => e.Name.EndsWith(".xml")).Open();
+            using var copy = new MemoryStream();
+            await xml.CopyToAsync(copy);
+            bytes = copy.ToArray();
+        }
+        if (type == ExportType.PdfA3) bytes = System.Text.Encoding.UTF8.GetBytes(pdf.Xml!);
+        if (type == ExportType.Pdf)
+        {
+            if (!finalize) return;
+            bytes = entity.FinalizeResult!.Blob;
+        }
+        if (finalize)
+        {
+            CollectionAssert.AreEqual(bytes, entity.FinalizeResult!.Blob);
+            Assert.AreEqual(Convert.ToBase64String(System.Security.Cryptography.SHA1.HashData(bytes)), entity.FinalizeResult.Sha1Hash);
+        }
+        var target = type == ExportType.PdfA3 ? ZugferdRelease.V26.Target() : InvoiceTargets.XRechnung.V302.Ubl;
+        var read = InvoiceReader.ReadModel(System.Text.Encoding.UTF8.GetString(bytes), target);
+        Assert.IsNotNull(read.Model, string.Join("\n", read.Diagnostics));
+        Assert.AreEqual(119m, read.Model.Totals.PayableAmount.Value);
+        if (type is ExportType.Pdf or ExportType.XmlAndPdf)
+            Assert.AreEqual("AQID", read.Model.Documents.Single().Attachment!.EmbeddedFile!.Content);
+    }
+
+    [TestMethod]
+    public async Task NewReleaseRequiresValidationEvenWithLegacySettingOff()
+    {
+        var dto = ZugferdTests.GetInvoiceAnnDto();
+        dto.SellerParty.RegistrationName = "";
+        var entity = new InvoiceEntity { Id = 1, Info = new() { InvoiceDto = dto } };
+        var pdf = new Pdf();
+        var config = new Config(new() { ExportValidate = false, ZugferdRelease = ZugferdRelease.V26 });
+        var service = new InvoiceService(config, new Repository(entity), pdf, null!, null!, null!);
+        var result = await service.ExportInvoice(1);
+        Assert.IsNull(result.FinalizeResult);
+        Assert.IsNull(entity.FinalizeResult);
+        Assert.IsNull(pdf.Xml);
+    }
+
+    [TestMethod]
+    public async Task RemoteUblFailurePreventsFinalizationOnlyWhenEnabled()
+    {
+        using var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+        var entity = new InvoiceEntity { Id = 1, Info = new() { InvoiceDto = ZugferdTests.GetInvoiceAnnDto() } };
+        var settings = new AppConfigDto { ExportType = ExportType.Xml, SchematronValidationUri = $"http://127.0.0.1:{port}/" };
+        var service = new InvoiceService(new Config(settings), new Repository(entity), new Pdf(), null!, null!, null!);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        var request = service.ExportInvoice(1);
+        using (var client = await listener.AcceptTcpClientAsync(timeout.Token))
+        {
+            using var stream = client.GetStream();
+            using var reader = new StreamReader(stream);
+            Assert.StartsWith("POST ", (await reader.ReadLineAsync(timeout.Token))!);
+            await stream.WriteAsync("HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\n\r\n"u8.ToArray());
+        }
+        Assert.IsNull((await request).FinalizeResult);
+        Assert.IsNull(entity.FinalizeResult);
+        listener.Stop();
+        settings.ExportValidate = false;
+        Assert.IsNotNull((await service.ExportInvoice(1)).FinalizeResult);
+    }
+
     private sealed class Pdf : IPdfJsInterop
     {
         public string? Xml { get; private set; }
@@ -164,7 +252,7 @@ public sealed class ZugferdValidationTests
             return ValueTask.FromResult(new byte[] { 1, 2, 3 });
         }
         public ValueTask<string> CreateInvoicePdf(BlazorInvoiceDto invoice, string cultureName) => throw new NotSupportedException();
-        public ValueTask<byte[]> CreateInvoicePdfBytes(BlazorInvoiceDto invoice, string cultureName) => throw new NotSupportedException();
+        public ValueTask<byte[]> CreateInvoicePdfBytes(BlazorInvoiceDto invoice, string cultureName) => ValueTask.FromResult(new byte[] { 1, 2, 3 });
         public ValueTask<string> CreateInvoicePdfA3(BlazorInvoiceDto invoice, string cultureName, string hexId, string xmlText) => throw new NotSupportedException();
         public ValueTask<string?> GetXmlString(byte[] pdfBytes) => throw new NotSupportedException();
     }

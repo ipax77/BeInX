@@ -109,6 +109,9 @@ public partial class InvoiceService
         return ZugferdMapper.MapToZugferd(dto);
     }
 
+    public string GetZugferdXmlString(BlazorInvoiceDto dto, ZugferdRelease release) =>
+        ZugferdMapper.Preview(dto, dto.OutputSnapshot(), release.Target());
+
     public async Task<ImportResult> ImportSampleDto()
     {
         var invoiceDto = GetSampleDto();

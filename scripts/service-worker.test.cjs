@@ -20,6 +20,8 @@ for (const base of ['/', '/BeInX/']) {
             '_content/SqliteWasmBlazor.Crypto/crypto-bridge.js',
             '_content/SqliteWasmBlazor.Crypto/sqlite-wasm-worker.js',
             '_content/SqliteWasmBlazor.Crypto/sqlite3.wasm',
+            '_content/BlazorInvoice.Pdf/fonts/Inter-Light.ttf',
+            '_content/BlazorInvoice.Pdf/colorprofiles/sRGB2014.icc',
             `_content/BlazorInvoice.Pdf/dist/pdf-generator.v${pdfVersion}.js`];
         const cacheEntries = new Map();
         const listeners = {};

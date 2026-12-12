@@ -69,6 +69,7 @@ public sealed class InvoiceImportValidationTests
         }
 
         await Invoke(component, "ValidateXml", xml.ToString());
+        if (zugferd) await Invoke(component, "SelectSource", InvoiceTargets.Zugferd.V233.En16931);
 
         var result = Validation(component);
         Assert.AreEqual(valid, result.IsValid, result.Error ?? string.Join("\n", result.Validations.Select(v => v.Message)));
@@ -93,6 +94,7 @@ public sealed class InvoiceImportValidationTests
         var xml = ZugferdXmlWriter.Serialize(model);
         Assert.IsTrue(ZugferdXmlReader.Read(xml).IsSuccess);
         await Invoke(component, "ValidateXml", xml);
+        await Invoke(component, "SelectSource", InvoiceTargets.Zugferd.V233.En16931);
         Assert.IsTrue(Validation(component).IsValid);
         Assert.IsNull(ResultProperty(component, "InvoiceDto"));
         Assert.AreEqual("ConversionUnavailable", ResultProperty(component, "Message"));
@@ -107,6 +109,7 @@ public sealed class InvoiceImportValidationTests
         xml.Descendants().Single(e => e.Name.LocalName == "GrandTotalAmount").Value = "999.00";
 
         await Invoke(component, "ValidateXml", xml.ToString());
+        await Invoke(component, "SelectSource", InvoiceTargets.Zugferd.V233.En16931);
 
         Assert.IsFalse(Validation(component).IsValid);
         Assert.IsTrue(Validation(component).Validations.Any(v => v.Message.Contains("[BR-CO-16]", StringComparison.Ordinal)),
@@ -124,6 +127,7 @@ public sealed class InvoiceImportValidationTests
         xml.Root!.Add(new XElement(xml.Root.Name.Namespace + "UnexpectedElement"));
 
         await Invoke(component, "ValidateXml", xml.ToString());
+        if (zugferd) await Invoke(component, "SelectSource", InvoiceTargets.Zugferd.V233.En16931);
 
         Assert.IsFalse(Validation(component).IsValid);
         Assert.IsTrue(Validation(component).Validations.Any(v => v.Severity == System.Xml.Schema.XmlSeverityType.Error));
@@ -196,6 +200,58 @@ public sealed class InvoiceImportValidationTests
     }
 
     [TestMethod]
+    [DataRow(ZugferdRelease.V233)]
+    [DataRow(ZugferdRelease.V26)]
+    public async Task SharedIdentifierRequiresAChoiceAndKeepsTheOriginalRelease(ZugferdRelease release)
+    {
+        var component = CreateComponent();
+        var model = ZugferdTests.GetInvoiceAnnDto().Snapshot();
+        var xml = InvoiceWriter.Export(model, release.Target()).Xml!;
+        await Invoke(component, "ValidateXml", xml);
+        Assert.IsNull(ResultProperty(component, "InvoiceDto"));
+        await AssertImportBlocked(component);
+        await Invoke(component, "SelectSource", release.Target());
+        var dto = (BlazorInvoiceDto)ResultProperty(component, "InvoiceDto")!;
+        Assert.AreSame(release.Target(), dto.Source!.Target);
+        var saved = JsonSerializer.Deserialize<BlazorInvoiceDto>(JsonSerializer.Serialize(dto, InvoiceJson.Options), InvoiceJson.Options)!;
+        var snapshot = saved.Snapshot();
+        Assert.AreEqual(InvoiceReader.ReadModel(xml, release.Target()).Model, snapshot);
+        var other = release == ZugferdRelease.V26 ? ZugferdRelease.V233 : ZugferdRelease.V26;
+        Assert.IsTrue(InvoiceWriter.Export(snapshot, other.Target()).IsSuccess);
+        Assert.AreEqual(xml, InvoiceWriter.Export(snapshot, release.Target()).Xml);
+        Assert.AreSame(release.Target(), saved.Source!.Target);
+        await Invoke(component, "ValidateXml", "<unknown />");
+        await Invoke(component, "SelectSource", release.Target());
+        Assert.IsNull(ResultProperty(component, "InvoiceDto"));
+    }
+
+    [TestMethod]
+    public async Task UnsupportedStandaloneRemittanceDoesNotFallBackOrLoseTheOriginal()
+    {
+        var dto = ZugferdTests.GetInvoiceAnnDto();
+        dto.PaymentMeans.PaymentId = "Ref-83";
+        var current = ZugferdRelease.V26.Target();
+        var xml = XDocument.Parse(InvoiceWriter.Export(dto.Snapshot(), current).Xml!);
+        xml.Descendants().Single(e => e.Name.LocalName == "SpecifiedTradeSettlementPaymentMeans").Remove();
+        var source = xml.ToString();
+        var read = InvoiceReader.ReadModel(source, current);
+        Assert.IsNotNull(read.Model, string.Join("\n", read.Diagnostics));
+        Assert.AreEqual("Ref-83", read.Model.StandalonePaymentReference);
+        var older = InvoiceWriter.Export(read.Model, ZugferdRelease.V233.Target());
+        Assert.IsNull(older.Xml);
+        Assert.IsTrue(older.Diagnostics.Any(d => d.Term == "BT-83"));
+        var again = InvoiceWriter.Export(read.Model, current);
+        Assert.AreEqual(read.Model, InvoiceReader.ReadModel(again.Xml!, current).Model);
+
+        var component = CreateComponent();
+        await Invoke(component, "ValidateXml", source);
+        await Invoke(component, "SelectSource", current);
+        Assert.IsTrue(Validation(component).IsValid);
+        Assert.IsNull(ResultProperty(component, "InvoiceDto"));
+        await AssertImportBlocked(component);
+    }
+
+    [TestMethod]
     public async Task StandardInvoiceRoundTrips()
     {
         var folder = Environment.GetEnvironmentVariable("BEINX_UBL_SAMPLES");
@@ -217,6 +273,7 @@ public sealed class InvoiceImportValidationTests
             Assert.IsNotNull(dto, file);
             var saved = JsonSerializer.Deserialize<BlazorInvoiceDto>(JsonSerializer.Serialize(dto, InvoiceJson.Options), InvoiceJson.Options)!;
             saved.UpdateAmount();
+            Assert.AreEqual(InvoiceReader.ReadModel(source).Model, saved.Snapshot(), file);
             var xml = mapper.ToXml(saved);
             Assert.AreEqual(expected, xml.LegalMonetaryTotal.PayableAmount.Value, file);
             Assert.IsTrue((await XmlInvoiceValidator.ValidateSchematron(XmlInvoiceWriter.Serialize(xml))).IsValid, file);
@@ -231,7 +288,8 @@ public sealed class InvoiceImportValidationTests
         }
         Console.WriteLine($"{samples.Length} UBL invoices, {previews.Count} CII previews: {string.Join(", ", previews)}");
         string[] baseline = ["01.01a", "01.02a", "01.03a", "01.06a", "01.07a", "01.13a", "01.14a", "01.15a", "02.06a"];
-        CollectionAssert.IsSubsetOf(baseline, previews);
+        Assert.AreEqual(32, samples.Length);
+        CollectionAssert.AreEquivalent(baseline, previews);
     }
 
     private static XDocument CreateXml(bool zugferd)

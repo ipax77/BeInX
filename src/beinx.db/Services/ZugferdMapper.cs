@@ -1,6 +1,5 @@
 using beinx.shared;
 using pax.XRechnung.NET;
-using pax.XRechnung.NET.BaseDtos;
 
 namespace beinx.db.Services;
 
@@ -8,42 +7,47 @@ public static class ZugferdMapper
 {
     public static InvoiceValidationResult ValidateZugferdXml(string xmlText) => ZugferdXmlValidator.Validate(xmlText);
 
-    public static string MapToZugferd(BlazorInvoiceDto invoice)
-    {
-        InvoiceConversion.Require(invoice);
-        if (!invoice.SellerParty.HasEndpoint() || !invoice.BuyerParty.HasEndpoint())
-            throw new NotSupportedException("InvalidEndpoint");
+    // Previews and the existing unchecked 2.3.3 export setting do not run Schematron.
+    public static string MapToZugferd(BlazorInvoiceDto invoice) =>
+        Preview(invoice, invoice.OutputSnapshot(), InvoiceTargets.Zugferd.V233.En16931);
 
-        var model = new BlazorInvoiceMapper().ToXml(invoice);
-        try { return ZugferdXmlWriter.Serialize(model); }
+    public static string Preview(BlazorInvoiceDto invoice, InvoiceModel model, InvoiceTarget target)
+    {
+        Check(invoice, model);
+        try { return System.Text.Encoding.UTF8.GetString(ZugferdXmlWriter.SerializeModelUtf8(model, target)); }
         catch (NotSupportedException ex) { throw new NotSupportedException("ConversionUnavailable", ex); }
     }
 
-    public static BlazorInvoiceDto MapFromZugferd(string xmlText) =>
-        MapFromZugferd(ZugferdXmlReader.Read(xmlText));
+    private static void Check(BlazorInvoiceDto invoice, InvoiceModel model)
+    {
+        InvoiceConversion.Require(invoice, model);
+        if (!invoice.SellerParty.HasEndpoint() || !invoice.BuyerParty.HasEndpoint())
+            throw new NotSupportedException("InvalidEndpoint");
+    }
+
+    internal static string Export(BlazorInvoiceDto invoice, InvoiceModel model, AppConfigDto config)
+    {
+        var target = config.ZugferdRelease.Target();
+        if (!config.ExportValidate && config.ZugferdRelease == ZugferdRelease.V233)
+            return Preview(invoice, model, target);
+        Check(invoice, model);
+        var result = InvoiceWriter.Export(model, target);
+        return result.Xml ?? throw new NotSupportedException("ZUGFeRD XML validation failed. " +
+            new InvoiceDataException(result.Diagnostics).Message);
+    }
+
+    public static BlazorInvoiceDto MapFromZugferd(string xmlText)
+    {
+        var read = InvoiceReader.ReadModel(xmlText, InvoiceTargets.Zugferd.V233.En16931);
+        if (!read.IsSuccess) throw new NotSupportedException("ConversionUnavailable");
+        return InvoiceSnapshots.OpenSource(xmlText, read);
+    }
 
     public static BlazorInvoiceDto MapFromZugferd(ZugferdReadResult result)
     {
-        if (!result.IsSuccess || result.Invoice is not { PaymentInstructions.Count: 1 } model)
-            throw new NotSupportedException("ConversionUnavailable");
-
-        var dto = new BlazorInvoiceMapper().FromXml(model);
-        // CII permits an absent process ID. BeInX's UBL export uses the XRechnung process.
-        if (string.IsNullOrEmpty(dto.ProfileId)) dto.ProfileId = new BlazorInvoiceDto().ProfileId;
-        foreach (var line in dto.InvoiceLines) line.Description ??= string.Empty;
-        // Older BeInX files put the second street line in LineThree and omitted LineTwo.
-        RestoreLegacyAddress(dto.BuyerParty);
-        RestoreLegacyAddress(dto.SellerParty);
+        if (!result.IsSuccess || result.Invoice == null) throw new NotSupportedException("ConversionUnavailable");
+        var dto = InvoiceSnapshots.Project(result.Invoice, InvoiceTargets.Zugferd.V233.En16931);
         InvoiceConversion.Require(dto);
         return dto;
-    }
-
-    private static void RestoreLegacyAddress(PartyDetails party)
-    {
-        if (party.AdditionalStreetName == null && party.AddressLine != null)
-        {
-            party.AdditionalStreetName = party.AddressLine;
-            party.AddressLine = null;
-        }
     }
 }

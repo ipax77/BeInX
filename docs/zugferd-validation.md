@@ -1,17 +1,24 @@
 # Invoice validation and conversion
 
-## Local checks and export
+## Releases and local validation
 
-BeInX uses pax.XRechnung.NET 0.5.0 for XRechnung 3.0.2 and ZUGFeRD import, export and validation. CII validation uses the FeRD ZUGFeRD 2.3.3 / Factur-X 1.07.3 EN16931 schemas, compiled XSLT and code lists. The library records sources, hashes and attribution in `src/pax.XRechnung.NET/Resources/Zugferd/2.3.3/PROVENANCE.md`.
+BeInX uses the semantic API from `pax.XRechnung.NET` 0.6.0-beinx.2. The PWA includes the validation rules, fonts and color profile for offline use.
 
-* UBL and CII imports validate the original XML locally, including XML extracted from a PDF. JSON import validates the mapped UBL locally. BeInX also checks a generated CII preview locally before displaying it on import. An unavailable preview does not prevent importing valid UBL. Generated UBL from CII is not independently validated during import.
-* Editor validation runs locally for the chosen format. Reading a preview in the editor does not run the validator. Diagnostics include rule IDs, messages and locations when supplied.
-* With `ExportValidate`, UBL export checks the schema and uses local Schematron rules unless a validator URI is configured. A configured URI can send invoice data to that service. PDF/A-3 export validates the exact generated CII locally before rendering. XML checks cannot certify the PDF/A carrier.
-* Amount checks apply even with `ExportValidate` off. BeInX compares the net, VAT, gross, line amounts and amount due with the supported conversion. A mismatch prevents conversion and finalization. Prepayments, payable rounding, multiple VAT groups and adjusted lines or documents are outside this converter’s scope. Keep the original CII when BeInX cannot convert it.
+| Operation | Default | Optional |
+|---|---|---|
+| XRechnung XML, plain PDF and ZIP | XRechnung 3.0.2 UBL | Configured KoSIT service for an additional UBL check |
+| Hybrid PDF, CII editor preview and validation | ZUGFeRD 2.3.3 EN16931 | [ZUGFeRD 2.6 EN16931](https://www.ferd-net.de/publikationen-produkte/publikationen/detailseite/zugferd-26-english) |
+| XML or PDF import | Inspect the original XML | Select the sender’s release when its identifier is shared |
 
-`ZugferdXmlReader.Read` validates the original XML and maps it to the shared invoice model. BeInX requires one credit transfer or SEPA transfer and its own conversion checks before accepting a DTO. Legacy files with only a third street line after the main address display that line as the second address field. The library retains all three lines independently. The synthetic fixtures in `tests/beinx.Tests/Fixtures` were generated with the former 18.0.1 dependency.
+The two EN16931 releases use different local bundles (Factur-X 1.07.3 and 1.10.0). Their common identifier and [PDF metadata](https://fnfe-mpe.org/factur-x/factur-x_en/) cannot identify a release. Selecting a source does not change Settings. A failed conversion keeps the original and never retries a different version. Basic, Extended and XRechnung 4.0 are outside the editor’s scope.
 
-`ZugferdXmlWriter` serializes the declared or calculated amounts from the same model used by UBL. The PDF renderer receives the decimal totals calculated or checked by the UBL mapper. The credit transfer account name (BT-85) maps to the account holder. The provider identifier (BT-86) is separate.
+- Import validates the source locally before mapping. BeInX stores the original XML text, source release and payload version with the editable form. Drafts, invoice JSON and backups may contain superseded values, including old attachments. JSON imports still validate the UBL projection. A blocked CII preview leaves a valid UBL invoice available.
+- New invoices use `InvoiceForms.Calculate`. An explicit category E needs a zero rate and an exemption reason. The historical S/0 default still produces the small-business exemption. Imported amounts remain locked. On reload, edits are applied to the original snapshot with `Build`. If a form normalizes other fields, only lossless reference, note or document edits can be applied.
+- The editor uses target metadata for feedback. Opening a preview does not run the full XML validator. Explicit validation and checked export run local checks on the final XML, including any embedded PDF. With `ExportValidate` enabled, a configured KoSIT URI also receives the UBL invoice. No remote URI is configured by default.
+- Turning off `ExportValidate` retains unchecked serialization for UBL and ZUGFeRD 2.3.3. ZUGFeRD 2.6 export always validates locally. Arithmetic, declaration and conversion checks remain active. Records predating draft input checks can still be projected for XML validation.
+- PDF and CII require a single VAT group and a single transfer (30 or 58). Prepayments, payable rounding, multiple VAT groups and adjusted lines or documents block conversion. PDF also requires EUR, hours and one unit price. The renderer uses the checked net, tax and gross amounts. Account holder (BT-85) and provider identifier (BT-86) remain separate.
+- Hybrid PDFs carry the exact exported UTF-8 CII as `factur-x.xml` with an Alternative relationship and Factur-X EN 16931 XMP metadata. Older attachment names remain readable. Validate PDF/A-3b separately with veraPDF.
+- The first finalization records the XML bytes and their SHA-1 hash. For new hybrid PDFs these are the embedded CII bytes. For XML, ZIP and plain PDF these are UBL bytes after optional PDF embedding. Re-export preserves existing archives, including older UBL archives for hybrid PDFs.
 
 ## Preserving imported UBL
 
@@ -21,17 +28,18 @@ Use the [README limitations](../README.md#limitations) to choose between editing
 
 ## Local development package
 
-BeInX requires the build of `pax.XRechnung.NET.0.5.0.nupkg` with decimal DTO properties. Earlier local builds used the same version. If `beinx.shared` reports `decimal` and `double` type errors, run `dotnet nuget locals global-packages --list` to locate the cache. Move only the stale `pax.xrechnung.net/0.5.0` directory to a backup location outside the cache before restoring. Repacking alone leaves the cached copy in place.
-
-Run these commands from the BeInX root to populate the same cache used by plain `dotnet build`.
+Use sibling checkouts of BeInX and pax.XRechnung.NET. The integration package is local and unpublished. Run these commands from the BeInX root. The SDK may warn about long paths in the official schema filenames.
 
 ```powershell
-$feed = [IO.Path]::GetFullPath("../pax.XRechnung.NET/src/pax.XRechnung.NET/bin/Release", $PWD.Path)
-dotnet pack ../pax.XRechnung.NET/src/pax.XRechnung.NET -c Release -o $feed
+$feed = [IO.Path]::GetFullPath("../pax.XRechnung.NET/artifacts/beinx-feed", $PWD.Path)
+dotnet pack ../pax.XRechnung.NET/src/pax.XRechnung.NET -c Release -o $feed -p:PackageVersion=0.6.0-beinx.2 -p:WarningsNotAsErrors=NU5123
 dotnet restore src/src2.sln --force "-p:RestoreAdditionalProjectSources=$feed"
-dotnet build src/src2.sln
+dotnet build src/src2.sln -c Release --no-restore
 $env:BEINX_UBL_SAMPLES = (Resolve-Path ../pax.XRechnung.NET/src/pax.XRechnung.NET.tests/Resources/standard).Path
-dotnet test tests/beinx.Tests
+dotnet test tests/beinx.Tests -c Release --no-restore
+node --test scripts/service-worker.test.cjs
 ```
 
-The optional sample directory enables the standard UBL round-trip and preview checks. Browser tests use the PWA address in `BEINX_URL`. The PDF test suite uses `VERAPDF_URL` for optional PDF/A-3b integration checks.
+Use a new prerelease version and update the package pin when rebuilding changed library code. The optional fixture directory enables the 32 standard UBL cases and nine CII previews.
+
+For [browser tests](../CONTRIBUTING.md#sqlite-and-browser-tests), point `BEINX_URL` at a running localhost site with a trailing slash. On a published PWA set `BEINX_OFFLINE=1` to disconnect after service worker installation in the hybrid export tests. Set `BEINX_PDF_OUTPUT` to an existing directory to retain both generated PDFs for independent checks. See [PDF tests](../src/BlazorInvoice.Pdf/Typescript/README.md) for the veraPDF CLI and REST options.

@@ -5,7 +5,7 @@ import {
 import { vi } from 'vitest';
 import { PdfA3Converter } from '../pdf-a3-converter';
 import { sampleInvoice } from '../pdf-generator';
-import { documentId, mockPdfAssets, roundTripXml } from './pdf-test-helpers';
+import { documentId, extractXmp, mockPdfAssets, roundTripXml } from './pdf-test-helpers';
 
 type Encoding = 'plain' | 'flate' | 'filter array' | 'filter chain' | 'unsupported' | 'invalid UTF-8';
 
@@ -125,7 +125,13 @@ it('embeds invoice XML through the attachment API while preserving existing cata
     const file = invoice.lookup(PDFName.of('EF'), PDFDict).lookup(PDFName.of('F'));
     expect(file).toBeInstanceOf(PDFRawStream);
     const stream = file as PDFRawStream;
-    expect(stream.dict.lookup(PDFName.of('Subtype'))).toBe(PDFName.of('application/xml'));
+    expect(stream.dict.lookup(PDFName.of('Subtype'))).toBe(PDFName.of('text/xml'));
+    expect(invoice.lookup(PDFName.of('F'), PDFString).decodeText()).toBe('factur-x.xml');
+    const { metadata } = await extractXmp(bytes);
+    const ns = 'urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#';
+    const fields = { DocumentType: 'INVOICE', DocumentFileName: 'factur-x.xml', Version: '1.0', ConformanceLevel: 'EN 16931' };
+    for (const [name, value] of Object.entries(fields))
+        expect(metadata.getElementsByTagNameNS(ns, name)[0].textContent).toBe(value);
     expect(stream.dict.lookup(PDFName.of('Params'), PDFDict).lookup(PDFName.of('Size'), PDFNumber).asNumber())
         .toBe(new TextEncoder().encode(roundTripXml).length);
     expect(await new PdfA3Converter().getXmlString(bytes)).toBe(roundTripXml);

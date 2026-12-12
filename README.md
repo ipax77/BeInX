@@ -36,6 +36,9 @@ After installation, BeInX works offline. It keeps your data in a local [SQLite](
 
 ## Limitations
 * New invoices support **one VAT category** and **credit transfer** (30 or 58). Enter the account identifier and use the account name field for the account holder. Review older entries previously labelled “Bank Name”.
+* For exempt invoices choose category `E`, enter 0% and supply the exemption reason. The existing `S` and 0% combination retains the German small-business default. Incomplete invoices can be recovered through autosave. Saving checks the date, parties, lines and amounts.
+* **Settings → Export Options** defaults to ZUGFeRD 2.3.3 EN16931. Select 2.6 to use its rules for ZUGFeRD PDF export, editor preview and validation. When importing XML or PDF, choose the sender’s release if prompted. Both versions use the same XML identifier.
+* Imported XML is retained inside invoice JSON and backups to preserve fields outside the editor. These files can contain the original values and attachments even after edits. Share the intended export instead of the working JSON.
 * PDF output is designed for **time-based services** in EUR with one hourly rate (HUR). BeInX disables unsupported PDF and ZUGFeRD conversions, including multiple VAT groups, adjustments, prepayments and rounding. Select XML in Settings to export supported UBL data without a PDF.
 * When an invoice includes declared totals, the editor locks its lines, type, currency and tax settings. You can change the buyer reference or first note and keep the declared breakdown, other notes and balance. Copying starts a new invoice with the parties and VAT defaults. Enter a new buyer reference, select payment details and add lines.
 * The invoice list, sorting and amount filters use the amount due (BT-115). Dashboard totals use net after adjustments (BT-109) or gross including VAT (BT-112). Marking an invoice paid changes its status separately.
@@ -69,8 +72,9 @@ When bumping the PDF package version, run `npm run build` in `src/BlazorInvoice.
 
 ### Unreleased
 
-- **Breaking change** — Invoice quantities, prices, VAT rates, balances, invoice list amounts and dashboard totals now use `decimal` instead of `double`. Use the decimal build of pax.XRechnung.NET 0.5.0 and decimal literals such as `19.0m` in custom code. SQLite continues to store amounts in cents.
-- Use pax.XRechnung.NET 0.5.0 for native ZUGFeRD XML import, export and offline validation. The existing editing and PDF conversion limits still apply.
+- Use the semantic invoice API from the [local prerelease](docs/zugferd-validation.md#local-development-package). New invoices use draft calculations. Imported invoices retain their source and declared amounts through edits and restore.
+- Add opt-in ZUGFeRD 2.6 EN16931, local validation and release selection on ambiguous imports. New hybrid PDFs include `factur-x.xml` and Factur-X metadata. New PDF/A-3 finalizations archive the embedded CII. Existing archives remain unchanged.
+- **Breaking change** — Invoice quantities, prices, VAT rates, balances, invoice list amounts and dashboard totals now use `decimal` instead of `double`. Use decimal literals such as `19.0m` in custom code. SQLite continues to store amounts in cents.
 
 <details open="open"><summary>v0.7.0</summary>
 

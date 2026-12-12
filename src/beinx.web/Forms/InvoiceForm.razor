@@ -15,6 +15,7 @@
         <div class="mb-3">
             <label for="invoiceReference" class="form-label">@Loc["Buyer Reference"]</label>
             <InputText class="form-control" id="invoiceReference" aria-describedby="invoiceReferenceDesc" @bind-Value="Invoice.BuyerParty.BuyerReference" />
+            <ValidationMessage For="@(() => Invoice.BuyerParty.BuyerReference)" />
             <small id="invoiceReferenceDesc" class="@descClass">@Loc["BT-10"]</small>
         </div>
         <fieldset disabled="@Invoice.HasDeclaredAmounts()">
@@ -47,6 +48,12 @@
                     <ValidationMessage For="@(() => Invoice.GlobalTax)" />
                 </div>
             </div>
+            @if (Invoice.GlobalTaxCategory == "E" && !Invoice.HasDeclaredAmounts())
+            {
+                <label for="bt120" class="form-label">@Loc["ExemptionReason"]</label>
+                <InputText id="bt120" class="form-control mb-3" @bind-Value="Invoice.ExemptionReason" />
+                <ValidationMessage For="@(() => Invoice.ExemptionReason)" />
+            }
         </fieldset>
         <div class="mb-3">
             <label for="bt1" class="form-label">@Loc["InvoiceId"]</label>

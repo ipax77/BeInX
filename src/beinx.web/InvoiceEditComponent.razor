@@ -97,8 +97,7 @@
 			<div class="col-12 col-lg-7">
 				@if (prerequisitesSatisfied)
 				{
-					var canPreviewPdf = InvoiceConversion.TryGet(CurrentDraft.Data.InvoiceDto, true, out _);
-					var canConvert = canPreviewPdf || InvoiceConversion.TryGet(CurrentDraft.Data.InvoiceDto, false, out _);
+					var (canPreviewPdf, canConvert) = InvoiceConversion.PreviewOptions(CurrentDraft.Data.InvoiceDto);
 					<!-- Action Buttons - Sticky on desktop, normal on mobile -->
 					<div class="sticky-lg-top mt-2" style="top: 70px;">
 						<!-- Save & Export Buttons -->
@@ -151,7 +150,7 @@
 									data-bs-target="#validation"
 									aria-expanded="false"
 									aria-controls="validation"
-									@onclick="e => ShowValidation = !ShowValidation">
+									@onclick="ToggleValidation">
 								<span>
 									@if (ShowValidation)
 									{
@@ -169,7 +168,7 @@
 						<div class="collapse" id="validation">
 							<div class="btn-group mt-2 mb-2" role="group" aria-label="XML validation format">
 								<button type="button" class="btn @(validationFormat == ValidationFormat.XRechnung ? "btn-primary" : "btn-outline-primary")" disabled="@isValidating" aria-pressed="@(validationFormat == ValidationFormat.XRechnung ? "true" : "false")" @onclick="() => SetValidationFormat(ValidationFormat.XRechnung)">XRechnung XML</button>
-								<button type="button" class="btn @(validationFormat == ValidationFormat.Zugferd ? "btn-primary" : "btn-outline-primary")" disabled="@(isValidating || !canConvert)" aria-pressed="@(validationFormat == ValidationFormat.Zugferd ? "true" : "false")" @onclick="() => SetValidationFormat(ValidationFormat.Zugferd)">ZUGFeRD XML</button>
+								<button type="button" class="btn @(validationFormat == ValidationFormat.Zugferd ? "btn-primary" : "btn-outline-primary")" disabled="@(isValidating || !canConvert)" aria-pressed="@(validationFormat == ValidationFormat.Zugferd ? "true" : "false")" @onclick="() => SetValidationFormat(ValidationFormat.Zugferd)">ZUGFeRD @release.Target().Version XML</button>
 							</div>
 							<div class="d-flex gap-2 mt-2 mb-2">
 								<button type="button" class="btn btn-outline-primary flex-grow-1" disabled="@(isValidating || (validationFormat == ValidationFormat.Zugferd && !canConvert))" @onclick="ValidateInvoiceSchema">
@@ -221,7 +220,7 @@
 							@if (ShowXmlComponent)
 							{
 								<div class="mb-3">
-									<InvoiceXmlComponent @ref="invoiceXmlComponent" Invoice="CurrentDraft.Data.InvoiceDto" />
+									<InvoiceXmlComponent @ref="invoiceXmlComponent" Invoice="CurrentDraft.Data.InvoiceDto" Release="release" />
 								</div>
 							}
 						</div>
@@ -293,6 +292,7 @@
 	private string editOrCreateText = string.Empty;
 
 	private ExportType exportType;
+	private ZugferdRelease release;
 	private bool ShowPdfComponent = true;
 	private bool ShowJsonComponent = false;
 	private bool ShowXmlComponent = false;
@@ -305,7 +305,9 @@
 
 	protected override async Task OnInitializedAsync()
 	{
-		exportType = (await Config.GetConfig()).ExportType;
+		var config = await Config.GetConfig();
+		exportType = config.ExportType;
+		release = config.ZugferdRelease;
 		if (SelectedInvoiceId.HasValue)
 		{
 			var entity = await InvoiceRepository.GetByIdAsync(SelectedInvoiceId.Value);
@@ -401,6 +403,12 @@
 			ToastService.ShowSuccess(Loc["Invoice saved successfully."]);
 			return true;
 		}
+		catch (InvoiceDataException ex)
+		{
+			ShowFindings(ex.Findings);
+			ToastService.ShowError(Describe(ex.Findings.First()));
+			return false;
+		}
 		catch (InvalidOperationException) when (CurrentDraft.Data.InvoiceDto.HasDeclaredAmounts())
 		{
 			ToastService.ShowError(Loc["DeclaredAmountsLocked"]);
@@ -445,6 +453,7 @@
 			return;
 		validationFormat = format;
 		invoiceValidationResult = null;
+		CheckTarget();
 	}
 
 	private async Task ValidateInvoiceSchema()
@@ -458,18 +467,17 @@
 			StateHasChanged();
 			// Give the browser a paint opportunity before synchronous WASM validation.
 			await JSRuntime.InvokeVoidAsync("waitForBrowserPaint");
-			EditContext?.Validate();
-			if (validationFormat == ValidationFormat.Zugferd)
-			{
-				var xmlText = InvoiceService.GetZugferdXmlString(CurrentDraft.Data.InvoiceDto);
-				invoiceValidationResult = ZugferdXmlValidator.Validate(xmlText);
-			}
-			else
-			{
-				var mapper = new BlazorInvoiceMapper();
-				var xmlInvoice = mapper.ToXml(CurrentDraft.Data.InvoiceDto);
-				invoiceValidationResult = await XmlInvoiceValidator.ValidateSchematron(xmlInvoice);
-			}
+			var dto = CurrentDraft.Data.InvoiceDto;
+			var snapshot = dto.OutputSnapshot();
+			if (!ValidationTarget.IsUbl) InvoiceConversion.Require(dto, snapshot);
+			if (ValidationTarget.IsUbl && string.IsNullOrEmpty(snapshot.BusinessProcessId))
+				snapshot = InvoiceForms.FromLegacy(snapshot.ForUbl());
+			var output = InvoiceWriter.Export(snapshot, ValidationTarget);
+			invoiceValidationResult = ShowFindings(output.Diagnostics);
+		}
+		catch (InvoiceDataException ex)
+		{
+			invoiceValidationResult = ShowFindings(ex.Findings);
 		}
 		catch (Exception ex)
 		{
@@ -483,6 +491,9 @@
 
 	protected override async Task SaveDraftAsync()
 	{
+		invoiceValidationResult = null;
+		if (ShowValidation) CheckTarget();
+		else ClearFindings();
 		UpdateVisuals();
 		await base.SaveDraftAsync();
 	}

@@ -4,5 +4,5 @@ namespace BlazorInvoice.Pdf;
 
 internal static class JsModule
 {
-    internal const string Path = "_content/BlazorInvoice.Pdf/dist/pdf-generator.v1.3.2.js";
+    internal const string Path = "_content/BlazorInvoice.Pdf/dist/pdf-generator.v1.4.0.js";
 }

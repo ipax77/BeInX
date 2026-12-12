@@ -29,67 +29,42 @@ public partial class InvoiceService(IConfigService configService,
                 return new(null, "", "InvalidEndpoint");
             if (invoiceDto.PaymentMeans.PaymentMeansTypeCode is "30" or "58" && string.IsNullOrWhiteSpace(invoiceDto.PaymentMeans.Iban))
                 return new(null, "", "AccountRequired");
-            if (config.ExportType != ExportType.Xml && !InvoiceConversion.TryGet(invoiceDto, true, out _))
-                return new(null, "", "ConversionUnavailable");
             if (config.ExportType == ExportType.PdfA3) invoiceDto.EmbedPdf(null);
-            var mapper = new BlazorInvoiceMapper();
-            var xmlInvoice = mapper.ToXml(invoiceDto);
-            if (xmlInvoice.LegalMonetaryTotal.PayableAmount.Value != invoiceDto.PayableAmount)
+            var model = invoiceDto.OutputSnapshot();
+            if (model.Totals.PayableAmount.Value != invoiceDto.PayableAmount)
                 return new(null, "", "BalanceMismatch");
+            var amounts = config.ExportType == ExportType.Xml ? null : InvoiceConversion.Require(invoiceDto, model, pdf: true);
+            var xmlText = config.ExportType == ExportType.PdfA3 ? ZugferdMapper.Export(invoiceDto, model, config) : "";
+            var pdfBytes = await GetPdfBytes(invoiceDto, config.ExportType, config.CultureName, xmlText, amounts);
 
-            var xmlText = GetXmlText(xmlInvoice, invoiceDto, config.ExportType);
-            if (config.ExportValidate && config.ExportType == ExportType.PdfA3)
+            var embed = config.ExportEmbedPdf && config.ExportType is ExportType.XmlAndPdf or ExportType.Pdf;
+            if (embed)
             {
-                var result = ZugferdMapper.ValidateZugferdXml(xmlText);
-                if (!result.IsValid)
+                var old = invoiceDto.AdditionalDocumentReferences.FirstOrDefault(d =>
+                    d.FileName == "Invoice.pdf" && d.ExternalReference == null);
+                invoiceDto.EmbedPdf(new DocumentReferenceAnnotationDto
                 {
-                    var details = string.Join(Environment.NewLine, result.Validations
-                        .Where(v => v.Severity == System.Xml.Schema.XmlSeverityType.Error)
-                        .Select(v => $"{v.Code}: {v.Message} ({v.Path})"));
-                    return new ExportResult(null, string.Empty,
-                        $"ZUGFeRD XML validation failed. {result.Error}{Environment.NewLine}{details}".Trim());
-                }
+                    Id = old?.Id ?? Guid.NewGuid().ToString(), FileName = "Invoice.pdf",
+                    MimeCode = "application/pdf", DocumentDescription = "PDF", Content = Convert.ToBase64String(pdfBytes)
+                });
+                model = invoiceDto.OutputSnapshot();
             }
-            var pdfBytes = await GetPdfBytes(invoiceDto, config.ExportType, config.CultureName, xmlText);
+            if (config.ExportType != ExportType.PdfA3)
+                xmlText = await ExportUbl(model, config);
 
-            if (config.ExportEmbedPdf && config.ExportType is ExportType.XmlAndPdf or ExportType.Pdf)
+            // Archive exactly the XML sent to the renderer or included in the download.
+            var finalizeResult = Archive(xmlText);
+            if (config.ExportFinalize || embed)
             {
-                var docRef = await AddReplaceOrDeletePdf(Convert.ToBase64String(pdfBytes), invoiceId);
-                invoiceDto.EmbedPdf(docRef);
-                xmlInvoice = mapper.ToXml(invoiceDto);
-                xmlText = XmlInvoiceWriter.Serialize(xmlInvoice);
-            }
-
-            if (config.ExportValidate && config.ExportType != ExportType.PdfA3)
-            {
-                var schemaResult = XmlInvoiceValidator.Validate(xmlInvoice);
-                if (!schemaResult.IsValid)
+                var current = await CheckStoredInvoice(invoiceId, model);
+                if (embed)
                 {
-                    return new(null, string.Empty, Error: "XML Schema validation failed.");
+                    current.Info.InvoiceDto.EmbedPdf(invoiceDto.AdditionalDocumentReferences.Single(d =>
+                        d.FileName == "Invoice.pdf" && d.ExternalReference == null));
+                    await invoiceRepository.UpdateAsync(invoiceId, current.Info);
                 }
-                var validatorUri = string.IsNullOrWhiteSpace(config.SchematronValidationUri)
-                    ? null
-                    : new Uri(config.SchematronValidationUri);
-                var schematronResult = await XmlInvoiceValidator.ValidateSchematron(xmlInvoice, validatorUri);
-                if (!schematronResult.IsValid)
-                {
-                    var details = string.Join(Environment.NewLine, schematronResult.Validations
-                        .Where(v => v.Severity == System.Xml.Schema.XmlSeverityType.Error)
-                        .Select(v => $"{v.Code}: {v.Message} ({v.Path})"));
-                    return new(null, string.Empty,
-                        $"XML Schematron validation failed. {schematronResult.Error}{Environment.NewLine}{details}".Trim());
-                }
-            }
-            FinalizeResult finalizeResult;
-            if (config.ExportFinalize)
-            {
-                finalizeResult = await FinalizeInvoice(invoiceId, xmlInvoice);
-            }
-            else
-            {
-                var xmlBytes = System.Text.Encoding.UTF8.GetBytes(xmlText);
-                var hash = SHA1.HashData(xmlBytes);
-                finalizeResult = new(DateTime.UtcNow, Convert.ToBase64String(hash), xmlBytes);
+                if (config.ExportFinalize && current.FinalizeResult == null)
+                    await invoiceRepository.FinalizeAsync(invoiceId, finalizeResult);
             }
 
             var fileNameWithoutExtension = $"{invoiceDto.SellerParty.DisplayName()}_{invoiceDto.Id}";
@@ -104,17 +79,13 @@ public partial class InvoiceService(IConfigService configService,
                 _ => throw new NotSupportedException($"Export type {config.ExportType} is not supported.")
             };
 
-            if (config.ExportType == ExportType.Pdf)
+            if (config.ExportType is ExportType.Pdf or ExportType.PdfA3)
             {
                 return new(finalizeResult with { Blob = pdfBytes, MimeType = "application/pdf" }, fileName, null);
             }
             else if (config.ExportType == ExportType.Xml)
             {
                 return new(finalizeResult with { MimeType = "application/xml" }, fileName, null);
-            }
-            else if (config.ExportType == ExportType.PdfA3)
-            {
-                return new(finalizeResult with { Blob = pdfBytes, MimeType = "application/pdf" }, fileName, null);
             }
             else
             {
@@ -132,35 +103,31 @@ public partial class InvoiceService(IConfigService configService,
         }
     }
 
-    private static string GetXmlText(XmlInvoice xmlInvoice, BlazorInvoiceDto invoiceDto, ExportType exportType)
+    private static async Task<string> ExportUbl(InvoiceModel model, AppConfigDto config)
     {
-        return exportType switch
+        if (!config.ExportValidate) return XmlInvoiceWriter.Serialize(model.ForUbl());
+        if (string.IsNullOrEmpty(model.BusinessProcessId)) model = InvoiceForms.FromLegacy(model.ForUbl());
+        var output = InvoiceWriter.Export(model, InvoiceTargets.XRechnung.V302.Ubl);
+        if (output.Xml == null)
+            throw new NotSupportedException("XML Schematron validation failed. " + new InvoiceDataException(output.Diagnostics).Message);
+        if (!string.IsNullOrWhiteSpace(config.SchematronValidationUri))
         {
-            ExportType.Xml => XmlInvoiceWriter.Serialize(xmlInvoice),
-            ExportType.Pdf => string.Empty,
-            ExportType.XmlAndPdf => XmlInvoiceWriter.Serialize(xmlInvoice),
-            ExportType.PdfA3 => ZugferdMapper.MapToZugferd(invoiceDto),
-            _ => throw new NotSupportedException($"Export type {exportType} is not supported.")
-        };
+            var remote = await XmlInvoiceValidator.ValidateSchematron(output.Xml, new Uri(config.SchematronValidationUri));
+            if (!remote.IsValid)
+                throw new NotSupportedException($"XML Schematron validation failed. {remote.Error} " +
+                    string.Join(Environment.NewLine, remote.Validations.Select(v => $"{v.Code}: {v.Message} ({v.Path})")));
+        }
+        return output.Xml;
     }
 
-    private async Task<byte[]> GetPdfBytes(BlazorInvoiceDto invoiceDto, ExportType exportType, string cultureName, string xmlText)
+    private async Task<byte[]> GetPdfBytes(BlazorInvoiceDto invoiceDto, ExportType exportType, string cultureName,
+        string xmlText, InvoiceConversion? amounts) => exportType switch
     {
-        return exportType switch
-        {
-            ExportType.Xml => Array.Empty<byte>(),
-            ExportType.Pdf => await pdfJsInterop.CreateInvoicePdfBytes(invoiceDto, cultureName),
-            ExportType.XmlAndPdf => await pdfJsInterop.CreateInvoicePdfBytes(invoiceDto, cultureName),
-            ExportType.PdfA3 => await GetPdfA3Bytes(invoiceDto, cultureName, xmlText),
-            _ => throw new NotSupportedException($"Export type {exportType} is not supported.")
-        };
-    }
-
-    private async Task<byte[]> GetPdfA3Bytes(BlazorInvoiceDto invoiceDto, string cultureName, string xmlText)
-    {
-        var hexId = GenerateHexDocumentId();
-        return await pdfJsInterop.CreateInvoicePdfA3Bytes(invoiceDto, cultureName, hexId, xmlText);
-    }
+        ExportType.Xml => [],
+        ExportType.Pdf or ExportType.XmlAndPdf => await pdfJsInterop.CreateInvoicePdfBytes(invoiceDto, cultureName, amounts!),
+        ExportType.PdfA3 => await pdfJsInterop.CreateInvoicePdfA3Bytes(invoiceDto, cultureName, GenerateHexDocumentId(), xmlText, amounts!),
+        _ => throw new NotSupportedException($"Export type {exportType} is not supported.")
+    };
 
     private static string GenerateHexDocumentId()
     {
@@ -234,29 +201,32 @@ public partial class InvoiceService(IConfigService configService,
         return pdf;
     }
 
-    public async Task<FinalizeResult> FinalizeInvoice(int invoiceId, XmlInvoice xmlInvoice)
+    private static FinalizeResult Archive(string xml)
+    {
+        var bytes = Encoding.UTF8.GetBytes(xml);
+        return new(DateTime.UtcNow, Convert.ToBase64String(SHA1.HashData(bytes)), bytes, "application/xml");
+    }
+
+    private async Task<InvoiceEntity> CheckStoredInvoice(int invoiceId, InvoiceModel output)
     {
         var invoice = await invoiceRepository.GetByIdAsync(invoiceId);
-        ArgumentNullException.ThrowIfNull(invoice, nameof(invoice));
-
+        ArgumentNullException.ThrowIfNull(invoice);
         var dto = invoice.Info.InvoiceDto;
-        var source = new BlazorInvoiceMapper().ToXml(dto).LegalMonetaryTotal;
-        var output = xmlInvoice.LegalMonetaryTotal;
-        if (source.PayableAmount.Value != output.PayableAmount.Value ||
-            source.TaxInclusiveAmount.Value != output.TaxInclusiveAmount.Value ||
-            source.TaxExclusiveAmount.Value != output.TaxExclusiveAmount.Value ||
-            dto.DocumentCurrencyCode != xmlInvoice.DocumentCurrencyCode)
+        var source = dto.OutputSnapshot();
+        if (source.CurrencyCode != output.CurrencyCode || source.Totals != output.Totals ||
+            dto.PayableAmount != output.Totals.PayableAmount.Value || !source.TaxTotals.Equals(output.TaxTotals) ||
+            !source.Lines.Equals(output.Lines))
             throw new InvalidOperationException("BalanceMismatch");
+        return invoice;
+    }
 
-        var xmlText = XmlInvoiceWriter.Serialize(xmlInvoice);
-        ArgumentNullException.ThrowIfNull(xmlText);
-
-        var bytes = Encoding.UTF8.GetBytes(xmlText);
-        var hash = SHA1.HashData(bytes);
-
-        invoice.FinalizeResult = new FinalizeResult(DateTime.UtcNow, Convert.ToBase64String(hash), bytes);
-
-        await invoiceRepository.FinalizeAsync(invoiceId, invoice.FinalizeResult);
-        return invoice.FinalizeResult;
+    public async Task<FinalizeResult> FinalizeInvoice(int invoiceId, XmlInvoice xmlInvoice)
+    {
+        var model = InvoiceForms.FromLegacy(xmlInvoice);
+        var stored = await CheckStoredInvoice(invoiceId, model);
+        if (stored.FinalizeResult != null) return stored.FinalizeResult;
+        var result = Archive(await ExportUbl(model, await configService.GetConfig()));
+        await invoiceRepository.FinalizeAsync(invoiceId, result);
+        return result;
     }
 }

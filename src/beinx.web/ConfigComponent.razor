@@ -26,6 +26,11 @@
 			</div>
 			<div class="mb-3 p-3 border rounded">
 				<h3>@Loc["Export Options"]</h3>
+				<label for="zugferd-release" class="form-label">@Loc["ZugferdRelease"]</label>
+				<InputSelect id="zugferd-release" class="form-select mb-2" @bind-Value="appConfig.ZugferdRelease">
+					<option value="V233">ZUGFeRD 2.3.3 EN16931</option>
+					<option value="V26">ZUGFeRD 2.6 EN16931</option>
+				</InputSelect>
 				<div class="mb-1">
 					<div class="form-switch form-check">
 						<label for="pdf" class="form-check-label">@Loc["Embed PDF"]</label>

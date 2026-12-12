@@ -458,7 +458,34 @@
     <value>Validate XML</value>
   </data>
   <data name="ValidateXML" xml:space="preserve">
-    <value>Validate XML before export.</value>
+    <value>Validate locally before export. ZUGFeRD 2.6 always requires local validation.</value>
+  </data>
+  <data name="ExemptionReason" xml:space="preserve">
+    <value>VAT exemption reason (BT-120)</value>
+  </data>
+  <data name="ZugferdRelease" xml:space="preserve">
+    <value>ZUGFeRD export version</value>
+  </data>
+  <data name="ChooseSource" xml:space="preserve">
+    <value>These versions share an identifier. Select the version used by the sender.</value>
+  </data>
+  <data name="MappingFailed" xml:space="preserve">
+    <value>The XML is valid but some fields cannot be imported.</value>
+  </data>
+  <data name="CheckInvoiceField" xml:space="preserve">
+    <value>Check {0}</value>
+  </data>
+  <data name="INV-UNSUPPORTED-VAT" xml:space="preserve">
+    <value>Check the VAT category, rate and exemption reason.</value>
+  </data>
+  <data name="INV-CARDINALITY" xml:space="preserve">
+    <value>Check the number of buyer references for this format.</value>
+  </data>
+  <data name="INV-QUANTITY" xml:space="preserve">
+    <value>Enter a positive quantity.</value>
+  </data>
+  <data name="INV-DATE" xml:space="preserve">
+    <value>The due date must be on or after the issue date.</value>
   </data>
   <data name="Finalize" xml:space="preserve">
     <value>Finalize</value>

@@ -458,7 +458,34 @@
     <value>Valider XML</value>
   </data>
   <data name="ValidateXML" xml:space="preserve">
-    <value>Valider le XML avant l’exportation.</value>
+    <value>Valider localement avant l’export. ZUGFeRD 2.6 est toujours validé localement.</value>
+  </data>
+  <data name="ExemptionReason" xml:space="preserve">
+    <value>Motif d’exonération de TVA (BT-120)</value>
+  </data>
+  <data name="ZugferdRelease" xml:space="preserve">
+    <value>Version d’export ZUGFeRD</value>
+  </data>
+  <data name="ChooseSource" xml:space="preserve">
+    <value>Ces versions partagent un identifiant. Choisissez la version de l’émetteur.</value>
+  </data>
+  <data name="MappingFailed" xml:space="preserve">
+    <value>Le XML est valide, mais certains champs ne peuvent pas être importés.</value>
+  </data>
+  <data name="CheckInvoiceField" xml:space="preserve">
+    <value>Vérifiez {0}</value>
+  </data>
+  <data name="INV-UNSUPPORTED-VAT" xml:space="preserve">
+    <value>Vérifiez la catégorie, le taux de TVA et le motif d’exonération.</value>
+  </data>
+  <data name="INV-CARDINALITY" xml:space="preserve">
+    <value>Vérifiez le nombre de références acheteur pour ce format.</value>
+  </data>
+  <data name="INV-QUANTITY" xml:space="preserve">
+    <value>Indiquez une quantité positive.</value>
+  </data>
+  <data name="INV-DATE" xml:space="preserve">
+    <value>L’échéance ne peut pas précéder la date d’émission.</value>
   </data>
   <data name="Finalize" xml:space="preserve">
     <value>Finaliser</value>
