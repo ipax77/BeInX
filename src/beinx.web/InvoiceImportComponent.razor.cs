@@ -5,7 +5,7 @@ using pax.XRechnung.NET;
 using pax.XRechnung.NET.XmlModels;
 using System.Text;
 using System.Text.Json;
-using System.Xml.Linq;
+using System.Xml;
 using System.Xml.Serialization;
 
 namespace beinx.web;
@@ -153,16 +153,10 @@ public partial class InvoiceImportComponent
             return;
         }
 
-        var doc = XDocument.Parse(xml);
-        var root = doc.Root;
-
-        if (root == null)
-        {
-            importResult = new InvoiceImportResult { Message = Loc["XML has no root element."] };
-            return;
-        }
-
-        var ns = root.Name.NamespaceName;
+        using var reader = XmlReader.Create(new StringReader(xml.TrimStart('\uFEFF')),
+            new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null });
+        reader.MoveToContent();
+        var ns = reader.NamespaceURI;
 
         if (ns.Contains("CrossIndustryInvoice") || ns.Contains("ferd"))
         {
@@ -184,16 +178,11 @@ public partial class InvoiceImportComponent
 
     private void HandleZugferd(string xml)
     {
-        if (!SetValidationResult(ZugferdXmlValidator.Validate(xml)))
+        var result = ZugferdXmlReader.Read(xml);
+        if (!SetValidationResult(result.Validation))
             return;
 
-        var dto = InvoiceService.GetDtoFromZugferdXmlString(xml);
-        if (dto is null)
-        {
-            importResult = new InvoiceImportResult { Message = Loc["Failed mapping to dto"] };
-            ToastService.ShowError(Loc["Failed mapping to dto"]);
-            return;
-        }
+        var dto = InvoiceService.GetDtoFromZugferd(result);
         var mapper = new BlazorInvoiceMapper();
         var xmlInvoice = mapper.ToXml(dto);
         CompleteValidation(xmlInvoice);

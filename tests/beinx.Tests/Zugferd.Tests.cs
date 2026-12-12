@@ -1,7 +1,7 @@
 ﻿using beinx.db.Services;
 using beinx.shared;
 using pax.XRechnung.NET.AnnotatedDtos;
-using s2industries.ZUGFeRD;
+using pax.XRechnung.NET;
 using System.Xml.Linq;
 
 namespace beinx.Tests;
@@ -180,14 +180,33 @@ public sealed class ZugferdTests
     }
 
     [TestMethod]
-    public void InvalidEnumAttributeCodeThrows()
+    public void InvalidDocumentCodeIsRejected()
     {
-        var exception = Assert.Throws<ArgumentException>(() =>
-        {
-            ZugferdMapper.GetEnumFromAttributeValue<InvoiceType>("invalid");
-        });
+        var invoice = GetInvoiceAnnDto();
+        invoice.InvoiceTypeCode = "invalid";
+        Assert.IsTrue(ZugferdXmlWriter.CheckConversion(new BlazorInvoiceMapper().ToXml(invoice))
+            .Any(issue => issue.Path == "BT-3"));
+        Assert.Throws<NotSupportedException>(() => ZugferdMapper.MapToZugferd(invoice));
+    }
 
-        Assert.Contains("Invalid code 'invalid'", exception.Message);
+    [TestMethod]
+    [DataRow(19, "208.25")]
+    [DataRow(0, "175.00")]
+    public void ImportsLegacyBeInXFiles(int rate, string due)
+    {
+        using var reader = new StreamReader(typeof(ZugferdTests).Assembly.GetManifestResourceStream($"legacy-{rate}.xml")!);
+        var dto = ZugferdMapper.MapFromZugferd(reader.ReadToEnd());
+        Assert.AreEqual("c/o test", dto.BuyerParty.AdditionalStreetName);
+        Assert.AreEqual("HRB 12345", dto.SellerParty.CompanyId);
+        Assert.AreEqual("DE123456789", dto.SellerParty.TaxId);
+        Assert.AreEqual("000/000/0000 0", dto.SellerParty.LocalTaxNumber());
+        Assert.AreEqual("Seller Account", dto.PaymentMeans.Name);
+        Assert.AreEqual(1.25m, dto.InvoiceLines[1].ExactQuantity);
+        Assert.AreEqual((double)rate, dto.GlobalTax);
+        var output = ZugferdXmlReader.Read(ZugferdMapper.MapToZugferd(dto));
+        Assert.IsTrue(output.IsSuccess);
+        Assert.AreEqual(decimal.Parse(due, System.Globalization.CultureInfo.InvariantCulture),
+            output.Invoice!.LegalMonetaryTotal.PayableAmount.Value);
     }
 }
 

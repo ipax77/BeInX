@@ -101,6 +101,9 @@ public partial class InvoiceService
         return ZugferdMapper.MapFromZugferd(xml);
     }
 
+    public BlazorInvoiceDto GetDtoFromZugferd(pax.XRechnung.NET.ZugferdReadResult result) =>
+        ZugferdMapper.MapFromZugferd(result);
+
     public string GetZugferdXmlString(BlazorInvoiceDto dto)
     {
         return ZugferdMapper.MapToZugferd(dto);

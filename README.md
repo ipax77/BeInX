@@ -67,6 +67,10 @@ When bumping the PDF package version, run `npm run build` in `src/BlazorInvoice.
 
 # Change Log
 
+### Unreleased
+
+- Use pax.XRechnung.NET 0.5.0 for native ZUGFeRD XML import, export and offline validation. The existing editing and PDF conversion limits still apply.
+
 <details open="open"><summary>v0.7.0</summary>
 
 >- Move local storage to SQLite with [SqliteWasmBlazor v0.9.5-pre](https://github.com/b-straub/SqliteWasmBlazor). BeInX copies and verifies IndexedDB data on first launch and keeps the original unencrypted copy until you confirm deletion.

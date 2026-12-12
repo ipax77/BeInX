@@ -3,7 +3,7 @@ using pax.XRechnung.NET.XmlModels;
 
 namespace beinx.shared;
 
-// The PDF template and CII writer support one VAT group and unadjusted lines.
+// BeInX limits editing and PDF conversion to a single VAT group and unadjusted lines.
 public sealed record InvoiceConversion(decimal Net, decimal Vat, decimal Gross, string Category, string? Exemption)
 {
     public static InvoiceConversion Require(BlazorInvoiceDto invoice, bool pdf = false)

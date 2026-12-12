@@ -11,6 +11,7 @@ public interface IInvoiceService
     Task<StatsResponse> GetStats(int year);
     Task<ImportResult> ImportInvoice(BlazorInvoiceDto invoiceDto);
     BlazorInvoiceDto? GetDtoFromZugferdXmlString(string xml);
+    BlazorInvoiceDto GetDtoFromZugferd(pax.XRechnung.NET.ZugferdReadResult result);
     string GetZugferdXmlString(BlazorInvoiceDto dto);
     Task<ImportResult> ImportSampleDto();
 }

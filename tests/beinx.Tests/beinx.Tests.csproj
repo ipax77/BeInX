@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+    <EmbeddedResource Include="Fixtures/legacy-*.xml" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

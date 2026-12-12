@@ -84,6 +84,22 @@ public sealed class InvoiceImportValidationTests
     }
 
     [TestMethod]
+    public async Task ValidPrepaymentIsReadableButNotEditableInBeInX()
+    {
+        var component = CreateComponent();
+        var model = new BlazorInvoiceMapper().ToXml(ZugferdTests.GetInvoiceAnnDto());
+        model.LegalMonetaryTotal.PrepaidAmount = new() { CurrencyID = "EUR", Value = 119m };
+        model.LegalMonetaryTotal.PayableAmount.Value = 0m;
+        var xml = ZugferdXmlWriter.Serialize(model);
+        Assert.IsTrue(ZugferdXmlReader.Read(xml).IsSuccess);
+        await Invoke(component, "ValidateXml", xml);
+        Assert.IsTrue(Validation(component).IsValid);
+        Assert.IsNull(ResultProperty(component, "InvoiceDto"));
+        Assert.AreEqual("ConversionUnavailable", ResultProperty(component, "Message"));
+        await AssertImportBlocked(component);
+    }
+
+    [TestMethod]
     public async Task ZugferdImportRejectsTotalsThatConversionWouldRecalculate()
     {
         var component = CreateComponent();
@@ -189,7 +205,7 @@ public sealed class InvoiceImportValidationTests
         var serializer = new XmlSerializer(typeof(pax.XRechnung.NET.XmlModels.XmlInvoice));
         var samples = Directory.GetFiles(folder, "*-INVOICE_ubl.xml");
         Assert.IsNotEmpty(samples);
-        int previews = 0;
+        var previews = new List<string>();
         foreach (var file in samples)
         {
             var component = CreateComponent();
@@ -206,12 +222,16 @@ public sealed class InvoiceImportValidationTests
             Assert.IsTrue((await XmlInvoiceValidator.ValidateSchematron(XmlInvoiceWriter.Serialize(xml))).IsValid, file);
             if (ResultProperty(component, "ZXmlText") is string { Length: > 0 } cii)
             {
-                previews++;
+                previews.Add(Path.GetFileName(file).Split('-')[0]);
                 Assert.AreEqual(expected, (decimal)XDocument.Parse(cii).Descendants().Single(e => e.Name.LocalName == "DuePayableAmount"), file);
-                Assert.IsTrue(ZugferdXmlValidator.Validate(cii).IsValid, file);
+                var read = ZugferdXmlReader.Read(cii);
+                Assert.IsTrue(read.IsSuccess, file + " " + string.Join(", ", read.Diagnostics));
+                Assert.AreEqual(expected, read.Invoice!.LegalMonetaryTotal.PayableAmount.Value, file);
             }
         }
-        Console.WriteLine($"{samples.Length} UBL invoices, {previews} CII previews");
+        Console.WriteLine($"{samples.Length} UBL invoices, {previews.Count} CII previews: {string.Join(", ", previews)}");
+        string[] baseline = ["01.01a", "01.02a", "01.03a", "01.06a", "01.07a", "01.13a", "01.14a", "01.15a", "02.06a"];
+        CollectionAssert.IsSubsetOf(baseline, previews);
     }
 
     private static XDocument CreateXml(bool zugferd)
