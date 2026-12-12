@@ -10,12 +10,12 @@
     <EditForm EditContext="invoiceEditContext" FormName="InvoiceLineForm" OnValidSubmit="HandleValidSubmit">
         <DataAnnotationsValidator />
         <div class="mb-3">
-            <label for="lid" class="form-label">Auto generated Id</label>
+            <label for="lid" class="form-label">@Loc["Auto generated Id"]</label>
             <InputText class="form-control" id="lid" aria-describedby="liddesc" disabled @bind-Value="Line.Id" />
             <small id="liddesc" class="@descClass">@Loc["LID"]</small>
         </div>
         <div class="mb-3">
-            <label for="bt127" class="form-label">Note</label>
+            <label for="bt127" class="form-label">@Loc["Note"]</label>
             <InputTextArea class="form-control" id="bt127" aria-describedby="bt127desc" @bind-Value="Line.Note" />
             <small id="bt127desc" class="@descClass">@Loc["BT-127"]</small>
             <div>
@@ -24,10 +24,10 @@
         </div>
         <div class="mb-3">
             <label for="bt129" class="form-label">
-                Quantity
+                @Loc["Quantity"]
                 @if (Line.StartDate != null && Line.EndDate != null && Line.StartDate <= Line.EndDate)
                 {
-                    <button type="button" class="btn btn-sm btn-outline-warning" @onclick="CalculateQuantity">Calculate</button>
+                    <button type="button" class="btn btn-sm btn-outline-warning" @onclick="CalculateQuantity">@Loc["Calculate"]</button>
                 }
             </label>
             <InputNumber class="form-control" id="bt129" aria-describedby="bt129desc" min="0" step=".01" placeholder="0.00" @bind-Value="Line.Quantity" />
@@ -37,10 +37,10 @@
             </div>
         </div>
         <div class="mb-3">
-            <label for="bt130" class="form-label">Quantity Code</label>
+            <label for="bt130" class="form-label">@Loc["Quantity Code"]</label>
             <div class="input-group">
                 <InputText class="form-control" id="bt130" aria-describedby="bt130desc" @bind-Value="Line.QuantityCode" />
-                <button type="button" class="btn btn-sm btn-outline-light ms-1" @onclick="@(() => RequestCodeList(nameof(Line.QuantityCode), "UN_ECE_Recommendation_N_20"))">Pick</button>
+                <button type="button" class="btn btn-sm btn-outline-light ms-1" @onclick="@(() => RequestCodeList(nameof(Line.QuantityCode), "UN_ECE_Recommendation_N_20"))">@Loc["Pick"]</button>
             </div>
             <small id="bt130desc" class="@descClass">@Loc["BT-130"] - UN/ECE Recommendation No. 20</small>
             <div>
@@ -48,7 +48,7 @@
             </div>
         </div>
         <div class="mb-3">
-            <label for="bt146" class="form-label">Unit Price - Total: <b>@Line.LineTotal</b></label>
+            <label for="bt146" class="form-label">@Loc["Unit Price"] · @Loc["LineNet"] <b>@Line.NetAmount</b></label>
             <InputNumber class="form-control" id="bt146" aria-describedby="bt146desc" min="0" step=".01" placeholder="0.00" @bind-Value="Line.UnitPrice" />
             <small id="bt146desc" class="@descClass">@Loc["BT-146"]</small>
             <div>
@@ -56,8 +56,8 @@
             </div>
         </div>
         <div class="mb-3">
-            <TimeForm TimeValue="Line.StartDate" OnTimeValueChanged="SetStartDate">
-                Start Date
+            <TimeForm Id="bt134" TimeValue="Line.StartDate" OnTimeValueChanged="SetStartDate">
+                @Loc["Start Date"]
             </TimeForm>
             <small id="bt134desc" class="@descClass">@Loc["BT-134"]</small>
             <div>
@@ -65,8 +65,8 @@
             </div>
         </div>
         <div class="mb-3">
-            <TimeForm TimeValue="Line.EndDate" OnTimeValueChanged="SetEndDate">
-                End Date
+            <TimeForm Id="bt135" TimeValue="Line.EndDate" OnTimeValueChanged="SetEndDate">
+                @Loc["End Date"]
             </TimeForm>
             <small id="bt135desc" class="@descClass">@Loc["BT-135"]</small>
             <div>
@@ -74,7 +74,7 @@
             </div>
         </div>
         <div class="mb-3">
-            <label for="bt154" class="form-label">Description</label>
+            <label for="bt154" class="form-label">@Loc["Description"]</label>
             <InputTextArea class="form-control" id="bt154" aria-describedby="bt154desc" @bind-Value="Line.Description" />
             <small id="bt154desc" class="@descClass">@Loc["BT-154"]</small>
             <div>
@@ -82,7 +82,7 @@
             </div>
         </div>
         <div class="mb-3">
-            <label for="bt153" class="form-label">Name</label>
+            <label for="bt153" class="form-label">@Loc["Name"]</label>
             <InputText class="form-control" id="bt153" aria-describedby="bt153desc" @bind-Value="Line.Name" />
             <small id="bt153desc" class="@descClass">@Loc["BT-153"]</small>
             <div>
@@ -90,8 +90,8 @@
             </div>
         </div>
         <div class="mt-3">
-            <button type="button" class="btn btn-danger" @onclick="e => OnCancel.InvokeAsync()">Cancel</button>
-            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="button" class="btn btn-danger" @onclick="e => OnCancel.InvokeAsync()">@Loc["Cancel"]</button>
+            <button type="submit" class="btn btn-primary">@Loc["Save"]</button>
         </div>
     </EditForm>
 </div>
@@ -112,7 +112,7 @@
     [Parameter]
     public EventCallback<CodeListRequest> OnCodeListRequested { get; set; }
 
-    [Parameter]
+    [CascadingParameter(Name = "ShowDescriptions")]
     public bool ShowDesc { get; set; } = true;
 
     [CascadingParameter(Name = "invoiceEditContext")]

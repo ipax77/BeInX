@@ -52,6 +52,10 @@
             <button type="button" class="btn btn-outline-warning" @onclick="Import" disabled="@(isLoading || importResult.InvoiceDto == null || importResult.SchemaResult?.IsValid != true)">@Loc["Import"]</button>
         </div>
 
+        @if (string.IsNullOrEmpty(importResult.ZXmlText))
+        {
+            <p class="alert alert-warning">@Loc["ConversionUnavailable"]</p>
+        }
         <h3 class="mt-2 mb-2">@Loc["Result"]</h3>
         <!-- Tabs for results -->
         <ul class="nav nav-tabs" role="tablist">
@@ -66,7 +70,7 @@
                 </button>
             </li>
             <li class="nav-item" role="presentation">
-                <button class="nav-link" id="zugferd-tab" data-bs-toggle="tab" data-bs-target="#zugferd-content" type="button" role="tab">
+                <button class="nav-link" id="zugferd-tab" disabled="@string.IsNullOrEmpty(importResult.ZXmlText)" data-bs-toggle="tab" data-bs-target="#zugferd-content" type="button" role="tab">
                     ZUGFeRD XML
                 </button>
             </li>

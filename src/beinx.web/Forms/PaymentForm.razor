@@ -10,32 +10,39 @@
     <EditForm EditContext="editContext" FormName="InvoicePartyForm" OnValidSubmit="HandleValidSubmit">
         <DataAnnotationsValidator />
         <div class="mb-3">
-            <label for="iban" class="form-label">IBAN</label>
+            <label for="iban" class="form-label">@Loc["AccountId"]</label>
             <InputText class="form-control" id="iban" aria-describedby="ibandesc" @bind-Value="Payment.Iban" />
+            <small id="ibandesc" class="@descClass">@Loc["BT-84"]</small>
             <div>
                 <ValidationMessage For="@(() => Payment.Iban)" />
             </div>
         </div>
         <div class="mb-3">
-            <label for="bic" class="form-label">BIC</label>
+            <label for="bic" class="form-label">@Loc["ProviderId"]</label>
             <InputText class="form-control" id="bic" aria-describedby="bicdesc" @bind-Value="Payment.Bic" />
+            <small id="bicdesc" class="@descClass">@Loc["BT-86"]</small>
             <div>
                 <ValidationMessage For="@(() => Payment.Bic)" />
             </div>
         </div>
         <div class="mb-3">
-            <label for="name" class="form-label">Bank Name</label>
+            <label for="name" class="form-label">@Loc["AccountName"]</label>
             <InputText class="form-control" id="name" aria-describedby="namedesc" @bind-Value="Payment.Name" />
+            <small id="namedesc" class="@descClass">@Loc["BT-85"]</small>
             <div>
                 <ValidationMessage For="@(() => Payment.Name)" />
             </div>
         </div>
         <div class="mb-3">
-            <label for="bt81" class="form-label">Payment Code</label>
-            <div class="input-group">
-                <InputText class="form-control" id="bt81" aria-describedby="bt81desc" @bind-Value="Payment.PaymentMeansTypeCode" />
-                <button type="button" class="btn btn-sm btn-outline-light ms-1" @onclick="@(() => RequestCodeList(nameof(Payment.PaymentMeansTypeCode), "UNTDID_4461"))">Pick</button>
-            </div>
+            <label for="bt81" class="form-label">@Loc["Payment Code"]</label>
+            <InputSelect class="form-select" id="bt81" aria-describedby="bt81desc" @bind-Value="Payment.PaymentMeansTypeCode">
+                <option value="30">30 · @Loc["Transfer"]</option>
+                <option value="58">58 · SEPA @Loc["Transfer"]</option>
+            </InputSelect>
+            @if (submitted && !ValidTransfer)
+            {
+                <p class="text-danger" role="alert">@Loc["AccountRequired"]</p>
+            }
             <small id="bt81desc" class="@descClass">
                 @Loc["BT-81"] - UNTDID 4461
             </small>
@@ -44,8 +51,8 @@
             </div>
         </div>
         <div class="mt-3">
-            <button type="button" class="btn btn-danger" @onclick="e => OnCancel.InvokeAsync()">Cancel</button>
-            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="button" class="btn btn-danger" @onclick="e => OnCancel.InvokeAsync()">@Loc["Cancel"]</button>
+            <button type="submit" class="btn btn-primary">@Loc["Save"]</button>
         </div>
     </EditForm>
 </div>
@@ -63,7 +70,7 @@
     [Parameter]
     public EventCallback<CodeListRequest> OnCodeListRequested { get; set; }
 
-    [Parameter]
+    [CascadingParameter(Name = "ShowDescriptions")]
     public bool ShowDesc { get; set; } = true;
 
     [CascadingParameter(Name = "paymentEditContext")]
@@ -71,22 +78,13 @@
 
     string descClass => ShowDesc ? "form-text text-muted" : "d-none";
 
-    private async Task RequestCodeList(string propertyName, string codeListName)
-    {
-        var request = new CodeListRequest
-        {
-            Target = Payment,
-            PropertyName = propertyName,
-            CodeList = codeListName,
-            EditContext = editContext,
-        };
-
-        await OnCodeListRequested.InvokeAsync(request);
-    }
+    private bool submitted;
+    private bool ValidTransfer => Payment.PaymentMeansTypeCode is "30" or "58" && !string.IsNullOrWhiteSpace(Payment.Iban);
 
     private async Task HandleValidSubmit()
     {
-        await OnValidSubmit.InvokeAsync(Payment);
+        submitted = true;
+        if (ValidTransfer) await OnValidSubmit.InvokeAsync(Payment);
     }
 }
 

@@ -34,7 +34,7 @@
                         <option value="">-- @Loc["SellerSelect"] --</option>
                         @foreach (var payment in Items)
                         {
-                            <option value="@payment.Id">@payment.Party.Name</option>
+                            <option value="@payment.Id">@payment.Party.DisplayName()</option>
                         }
                     </select>
                 }

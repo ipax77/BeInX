@@ -30,14 +30,14 @@ public sealed class BuyersTest : BeInXPageTest
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Add New Buyer", RegexOptions.IgnoreCase) }).ClickAsync();
 
         // 3️⃣ Fill out the form using label associations
-        await Page.FillAsync("#bt27", "Test Buyer");         // Name
-        await Page.FillAsync("#bt28", "My Registration");     // Registration Name
-        await Page.FillAsync("#bt35", "Main Street 1");       // Street Name
-        await Page.FillAsync("#bt38", "12345");               // Postal Zone
-        await Page.FillAsync("#bt37", "Test City");           // City Name
-        await Page.FillAsync("#bt40", "DE");                  // Country
-        await Page.FillAsync("#bt42", "0123456789");          // Telephone
-        await Page.FillAsync("#bt43", "test@example.com");    // Email
+        await Page.FillAsync("#bt45", "Test Buyer");         // Name
+        await Page.FillAsync("#bt44", "My Registration");     // Registration Name
+        await Page.FillAsync("#bt50", "Main Street 1");       // Street Name
+        await Page.FillAsync("#bt53", "12345");               // Postal Zone
+        await Page.FillAsync("#bt52", "Test City");           // City Name
+        await Page.FillAsync("#bt55", "DE");                  // Country
+        await Page.FillAsync("#bt57", "0123456789");          // Telephone
+        await Page.FillAsync("#bt58", "test@example.com");    // Email
         await Page.FillAsync("#bt10", "test@example.com");    // Buyer Reference
 
         // 4️⃣ Save

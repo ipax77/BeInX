@@ -32,7 +32,7 @@ public sealed class ZugferdTests
                 Email = "seller@example.com",
                 RegistrationName = "Seller Name",
                 TaxId = "DE123456789",
-                CompanyId = "000/000/0000 0",
+                PartyTaxSchemes = { new() { CompanyId = "000/000/0000 0", TaxScheme = new() { Id = new() { Content = "FC" } } } },
             },
             BuyerParty = new()
             {
@@ -51,7 +51,7 @@ public sealed class ZugferdTests
             {
                 Iban = "DE12 1234 1234 1234 1234 12",
                 Bic = "BICABCDE",
-                Name = "Bank Name",
+                Name = "Seller Account",
                 PaymentMeansTypeCode = "30",
             },
             PaymentTermsNote = "Zahlbar innerhalb von 14 Tagen nach Erhalt der Rechnung.",
@@ -95,7 +95,7 @@ public sealed class ZugferdTests
             .Where(e => e.Name.LocalName == "SpecifiedTaxRegistration")
             .SelectMany(e => e.Elements().Where(id => id.Name.LocalName == "ID"))
             .Single(id => (string?)id.Attribute("schemeID") == "FC");
-        Assert.AreEqual(invoice.SellerParty.CompanyId, companyId.Value);
+        Assert.AreEqual(invoice.SellerParty.LocalTaxNumber(), companyId.Value);
 
         var electronicAddresses = xml.Descendants()
             .Where(e => e.Name.LocalName == "URIID")
@@ -176,11 +176,6 @@ public sealed class ZugferdTests
         var xmlText = ZugferdMapper.MapToZugferd(invoice);
         var reverseDto = ZugferdMapper.MapFromZugferd(xmlText);
 
-        // Normalize DTO fields that are not represented by the Comfort/EN16931 mapping.
-        reverseDto.SellerParty.RegistrationName = invoice.SellerParty.RegistrationName;
-        reverseDto.BuyerParty.RegistrationName = invoice.BuyerParty.RegistrationName;
-        reverseDto.PaymentMeans.Name = invoice.PaymentMeans.Name;
-
         DtoAssert.AreEqual(invoice, reverseDto);
     }
 
@@ -249,6 +244,7 @@ public static class DtoAssert
         Assert.AreEqual(e.Telefone, a.Telefone);
         Assert.AreEqual(e.TaxId, a.TaxId);
         Assert.AreEqual(e.CompanyId, a.CompanyId);
+        Assert.AreEqual(e.LocalTaxNumber(), a.LocalTaxNumber());
         Assert.AreEqual(e.RegistrationName, a.RegistrationName);
     }
 

@@ -35,10 +35,15 @@ After installation, BeInX works offline. It keeps your data in a local [SQLite](
 * French
 
 ## Limitations
-* Only **one VAT category** per invoice
-* Only **credit transfer** is supported as a payment method
-* PDF generation optimized for **time-based services**
-* Imported invoices are treated the same as newly created invoices.
+* New invoices support **one VAT category** and **credit transfer** (30 or 58). Enter the account identifier and use the account name field for the account holder. Review older entries previously labelled “Bank Name”.
+* PDF output is designed for **time-based services** in EUR with one hourly rate (HUR). BeInX disables unsupported PDF and ZUGFeRD conversions, including multiple VAT groups, adjustments, prepayments and rounding. Select XML in Settings to export supported UBL data without a PDF.
+* When an invoice includes declared totals, the editor locks its lines, type, currency and tax settings. You can change the buyer reference or first note and keep the declared breakdown, other notes and balance. Copying starts a new invoice with the parties and VAT defaults. Enter a new buyer reference, select payment details and add lines.
+* The invoice list, sorting and amount filters use the amount due (BT-115). Dashboard totals use net after adjustments (BT-109) or gross including VAT (BT-112). Marking an invoice paid changes its status separately.
+* UBL contains dates only for line periods. Times in the editor help calculate hours locally. Keep the original file if you need to retain data outside the supported mapping.
+* A legal name is required. Trading names are optional. Without an explicit electronic address, BeInX uses a valid contact email with scheme EM. Changing contact email leaves a separately entered address unchanged. For a seller without a trading name, specify a contact point.
+* Review older tax numbers before exporting. In legacy BeInX JSON without `PartyTaxSchemes`, the old `CompanyId` is read as a local tax number. Enter a legal registration ID separately if applicable. VAT registration has its own field.
+
+See [mapping and validation limits](docs/zugferd-validation.md) for the distinction between preserving imported fields and editing them.
 
 ## ⚠️ Important Legal Disclaimer
 
@@ -61,6 +66,10 @@ When bumping the PDF package version, run `npm run build` in `src/BlazorInvoice.
 `node --test scripts/service-worker.test.cjs` to verify the import paths and offline caching.
 
 # Change Log
+
+## Unreleased
+
+* Adopt pax.XRechnung.NET 0.4.0 for XRechnung 3.0.2. Preserve declared amounts, distinguish legal and tax identifiers, and check conversion totals before export. Update the localized form help and PDF renderer.
 
 <details open="open"><summary>v0.7.0</summary>
 

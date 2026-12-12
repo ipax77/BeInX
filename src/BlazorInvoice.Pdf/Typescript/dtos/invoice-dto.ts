@@ -19,6 +19,9 @@ export interface InvoiceDto {
     buyerParty: PartyDto;
     paymentMeans: PaymentMeansDto;
     paymentTermsNote: string;
+    localTaxNumber?: string;
+    netAmount: number;
+    taxAmount: number;
     payableAmount: number;
     invoiceLines: InvoiceLineDto[];
 }

@@ -1,3 +1,4 @@
+@using beinx.shared
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.Extensions.Localization
 @using Microsoft.JSInterop
@@ -13,23 +14,23 @@
 	<EditForm EditContext="partyEditContext" FormName="InvoicePartyForm" OnValidSubmit="HandleValidSubmit" OnInvalidSubmit="@(e => JSRuntime.InvokeVoidAsync("scrollToFirstError"))">
 		<DataAnnotationsValidator />
 		<div class="mb-3">
-			<label for="bt27" class="form-label">Name</label>
-			<InputText class="form-control" id="bt27" aria-describedby="bt27desc" @bind-Value="Party.Name" />
-			<small id="bt27desc" class="@descClass">@Loc["BT-27"]</small>
+			<label for="bt28" class="form-label">@Loc["TradingName"]</label>
+			<InputText class="form-control" id="bt28" aria-describedby="bt28desc" @bind-Value="Party.Name" />
+			<small id="bt28desc" class="@descClass">@Loc["BT-28"]</small>
 			<div>
 				<ValidationMessage For="@(() => Party.Name)" />
 			</div>
 		</div>
 		<div class="mb-3">
-			<label for="bt28" class="form-label">Registration Name</label>
-			<InputText class="form-control" id="bt28" aria-describedby="bt28desc" @bind-Value="Party.RegistrationName" />
-			<small id="bt28desc" class="@descClass">@Loc["BT-28"]</small>
+			<label for="bt27" class="form-label">@Loc["LegalName"]</label>
+			<InputText class="form-control" id="bt27" aria-describedby="bt27desc" @bind-Value="Party.RegistrationName" />
+			<small id="bt27desc" class="@descClass">@Loc["BT-27"]</small>
 			<div>
 				<ValidationMessage For="@(() => Party.RegistrationName)" />
 			</div>
 		</div>
 		<div class="mb-3">
-			<label for="bt35" class="form-label">Street Name</label>
+			<label for="bt35" class="form-label">@Loc["Street Name"]</label>
 			<InputText class="form-control" id="bt35" aria-describedby="bt35desc" @bind-Value="Party.StreetName" />
 			<small id="bt35desc" class="@descClass">@Loc["BT-35"]</small>
 			<div>
@@ -37,7 +38,7 @@
 			</div>
 		</div>
 		<div class="mb-3">
-			<label for="bt38" class="form-label">Postal Zone</label>
+			<label for="bt38" class="form-label">@Loc["Postal Zone"]</label>
 			<InputText class="form-control" id="bt38" aria-describedby="bt38desc" @bind-Value="Party.PostCode" />
 			<small id="bt38desc" class="@descClass">@Loc["BT-38"]</small>
 			<div>
@@ -45,7 +46,7 @@
 			</div>
 		</div>
 		<div class="mb-3">
-			<label for="bt37" class="form-label">City Name</label>
+			<label for="bt37" class="form-label">@Loc["City Name"]</label>
 			<InputText class="form-control" id="bt37" aria-describedby="bt37desc" @bind-Value="Party.City" />
 			<small id="bt37desc" class="@descClass">@Loc["BT-37"]</small>
 			<div>
@@ -53,10 +54,10 @@
 			</div>
 		</div>
 		<div class="mb-3">
-			<label for="bt40" class="form-label">Country</label>
+			<label for="bt40" class="form-label">@Loc["Country"]</label>
 			<div class="input-group">
 				<InputText class="form-control" id="bt40" aria-describedby="bt40desc" @bind-Value="Party.CountryCode" />
-				<button type="button" class="btn btn-sm btn-outline-light ms-1" @onclick="@(() => RequestCodeList(nameof(PartyBaseDto.CountryCode), "Country_Codes"))">Pick</button>
+				<button type="button" class="btn btn-sm btn-outline-light ms-1" @onclick="@(() => RequestCodeList(nameof(PartyBaseDto.CountryCode), "Country_Codes"))">@Loc["Pick"]</button>
 			</div>
 			<small id="bt40desc" class="@descClass">@Loc["BT-40"] - ISO 3166</small>
 			<div>
@@ -64,7 +65,7 @@
 			</div>
 		</div>
 		<div class="mb-3">
-			<label for="bt42" class="form-label">Contact Telephone</label>
+			<label for="bt42" class="form-label">@Loc["Phone"]</label>
 			<InputText class="form-control" id="bt42" aria-describedby="bt42desc" @bind-Value="Party.Telefone" />
 			<small id="bt42desc" class="@descClass">@Loc["BT-42"]</small>
 			<div>
@@ -72,7 +73,7 @@
 			</div>
 		</div>
 		<div class="mb-3">
-			<label for="bt43" class="form-label">Contact Email</label>
+			<label for="bt43" class="form-label">@Loc["Email"]</label>
 			<InputText class="form-control" id="bt43" aria-describedby="bt43desc" @bind-Value="Party.Email" />
 			<small id="bt43desc" class="@descClass">@Loc["BT-43"]</small>
 			<div>
@@ -80,15 +81,14 @@
 			</div>
 		</div>
 		<div class="mb-3">
-			<label for="btweb" class="form-label">Website</label>
-			<InputText class="form-control" id="btweb" aria-describedby="btwebdesc" @bind-Value="Party.Website" />
-			@* <small id="btwebdesc" class="@descClass">@Loc["BT-WEB"]</small> *@
+			<label for="btweb" class="form-label">@Loc["Website"]</label>
+			<InputText class="form-control" id="btweb" @bind-Value="Party.Website" />
 			<div>
 				<ValidationMessage For="@(() => Party.Website)" />
 			</div>
 		</div>
 		<div class="mb-3">
-			<label for="bt31" class="form-label">Umsatzsteuer-Identifikationsnummer</label>
+			<label for="bt31" class="form-label">@Loc["VatId"]</label>
 			<InputText class="form-control" id="bt31" aria-describedby="bt31desc" aria-placeholder="DE123456789" @bind-Value="Party.TaxId" />
 			<small id="bt31desc" class="@descClass">@Loc["BT-31"]</small>
 			<div>
@@ -96,36 +96,89 @@
 			</div>
 		</div>
 		<div class="mb-3">
-			<label for="bt32" class="form-label">Steuernummer</label>
-			<InputText class="form-control" id="bt32" aria-describedby="bt32desc" aria-placeholder="000/0000/0000/0" @bind-Value="Party.CompanyId" />
+			<label for="bt32" class="form-label">@Loc["LocalTax"]</label>
+			<InputText class="form-control" id="bt32" aria-describedby="bt32desc" aria-placeholder="000/0000/0000/0" @bind-Value="LocalTaxNumber" />
 			<small id="bt32desc" class="@descClass">@Loc["BT-32"]</small>
 			<div>
-				<ValidationMessage For="@(() => Party.CompanyId)" />
+				<ValidationMessage For="@(() => LocalTaxNumber)" />
 			</div>
 		</div>
+		<div class="mb-3">
+			<label for="bt30" class="form-label">@Loc["LegalId"]</label>
+			<InputText class="form-control" id="bt30" aria-describedby="bt30desc" @bind-Value="Party.CompanyId" />
+			<small id="bt30desc" class="@descClass">@Loc["BT-30"]</small>
+		</div>
+		<div class="mb-3">
+			<label for="bt41" class="form-label">@Loc["ContactPoint"]</label>
+			<InputText class="form-control" id="bt41" aria-describedby="bt41desc" @bind-Value="Party.ContactName" />
+			<small id="bt41desc" class="@descClass">@Loc["BT-41"]</small>
+		</div>
+		<div class="mb-3">
+			<label for="bt34" class="form-label">@Loc["Endpoint"]</label>
+			<InputText class="form-control" id="bt34" aria-describedby="bt34desc" @bind-Value="Endpoint" />
+			<label for="bt34scheme" class="form-label">@Loc["EndpointScheme"]</label>
+			<InputText class="form-control" id="bt34scheme" aria-describedby="bt34desc" @bind-Value="EndpointScheme" />
+			<small id="bt34desc" class="@descClass">@Loc["BT-34"]</small>
+		</div>
+		@if (submitted && !Party.HasEndpoint())
+		{
+			<p class="text-danger" role="alert">@Loc["InvalidEndpoint"]</p>
+		}
+		@if (submitted && string.IsNullOrWhiteSpace(Party.ContactName) && string.IsNullOrWhiteSpace(Party.Name))
+		{
+			<p class="text-danger" role="alert">@Loc["ContactRequired"]</p>
+		}
 		<hr />
-		<p>Logo</p>
+		<p>@Loc["Logo"]</p>
 		@if (Logo is not null)
 		{
-			<img src="data:@Logo.MimeCode;base64, @Logo.Content" alt="Logo" />
+			<img src="data:@Logo.MimeCode;base64, @Logo.Content" alt="@Loc["Logo"]" />
 			<div class="btn-group">
 				<button type="button" class="btn btn-danger" @onclick="DeleteLogo">@Loc["Delete"]</button>
 			</div>
 		}
 		else
 		{
-			<InputFile @ref="inputFile" class="form-control" OnChange="LoadFiles" multiple />
+			<InputFile @ref="inputFile" class="form-control" OnChange="LoadFiles" accept="image/png" />
 			<p><small>@Loc["PngUpload"]</small></p>
 		}
 		<hr />
 		<div class="mt-3">
-			<button type="button" class="btn btn-danger" @onclick="e => OnCancel.InvokeAsync()">Cancel</button>
-			<button type="submit" class="btn btn-primary">Save</button>
+			<button type="button" class="btn btn-danger" @onclick="e => OnCancel.InvokeAsync()">@Loc["Cancel"]</button>
+			<button type="submit" class="btn btn-primary">@Loc["Save"]</button>
 		</div>
 	</EditForm>
 </div>
 
 @code {
+	private bool submitted;
+	private string? Endpoint
+	{
+		get => Party.EndpointId?.Content;
+		set
+		{
+			if (string.IsNullOrWhiteSpace(value)) Party.EndpointId = null;
+			else (Party.EndpointId ??= new() { SchemeId = "EM" }).Content = value;
+		}
+	}
+
+	private string? EndpointScheme
+	{
+		get => Party.EndpointId?.SchemeId;
+		set
+		{
+			if (Party.EndpointId != null || !string.IsNullOrWhiteSpace(value))
+				(Party.EndpointId ??= new()).SchemeId = value;
+		}
+	}
+
+	private string? LocalTaxNumber
+	{
+		get => Party.LocalTaxNumber();
+		set => Party.SetLocalTaxNumber(value);
+	}
+
+
 	[Parameter, EditorRequired]
 	public SellerAnnotationDto Party { get; set; } = null!;
 
@@ -144,7 +197,7 @@
 	[Parameter]
 	public EventCallback<DocumentReferenceAnnotationDto?> OnLogoChanged { get; set; }
 
-	[Parameter]
+	[CascadingParameter(Name = "ShowDescriptions")]
 	public bool ShowDesc { get; set; } = true;
 
 	[CascadingParameter(Name = "partyEditContext")]
@@ -168,6 +221,10 @@
 
 	private async Task HandleValidSubmit()
 	{
+		submitted = true;
+		if (!Party.HasEndpoint()) return;
+		if (string.IsNullOrWhiteSpace(Party.ContactName) && string.IsNullOrWhiteSpace(Party.Name)) return;
+		if (string.IsNullOrWhiteSpace(Party.ContactName)) Party.ContactName = null;
 		await OnValidSubmit.InvokeAsync(Party);
 	}
 
@@ -186,6 +243,12 @@
 				await file.OpenReadStream(1024 * 15).CopyToAsync(stream);
 				stream.Position = 0;
 				byte[] fileBytes = stream.ToArray();
+				if (string.IsNullOrWhiteSpace(file.Name) || file.ContentType != "image/png" ||
+					!fileBytes.AsSpan().StartsWith(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }))
+				{
+					ToastService.ShowError(Loc["PngUpload"]);
+					return;
+				}
 				var base64String = Convert.ToBase64String(fileBytes);
 				Logo = new()
 				{

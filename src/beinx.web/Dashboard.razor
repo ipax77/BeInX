@@ -90,7 +90,7 @@
 								<th class="text-nowrap d-none d-md-table-cell">@Loc["Issue Date"]</th>
 								<th class="text-nowrap d-none d-lg-table-cell">@Loc["Seller"]</th>
 								<th class="text-nowrap d-none d-lg-table-cell">@Loc["Buyer"]</th>
-								<th class="text-nowrap">@Loc["Amount"]</th>
+								<th class="text-nowrap">@(amountsIncludeTax ? Loc["Amount (tax inclusive)"] : Loc["Amount (tax exclusive)"])</th>
 								<th class="text-nowrap d-none d-sm-table-cell">@Loc["Paid?"]</th>
 								<th class="text-nowrap">Actions</th>
 							</tr>
@@ -260,7 +260,7 @@
 	}
 
 	private double GetInvoiceAmount(InvoiceListItem invoice)
-		=> amountsIncludeTax ? invoice.PayableAmount : invoice.TaxExclusiveAmount;
+		=> amountsIncludeTax ? invoice.GrossAmount : invoice.TaxExclusiveAmount;
 
 	private double GetStepAmount(StatsStepResponse step)
 		=> amountsIncludeTax ? step.TotalAmountWithVat : step.TotalAmountWithoutVat;
@@ -348,15 +348,7 @@
 			return;
 		}
 
-		var invoiceDto = entity.Info.InvoiceDto;
-		invoiceDto.Id = invoiceDto.Id + "_copy";
-		invoiceDto.IssueDate = DateTime.UtcNow;
-		invoiceDto.DueDate = DateTime.UtcNow.AddDays(14);
-		invoiceDto.InvoiceLines.Clear();
-		invoiceDto.AdditionalDocumentReferences.Clear();
-		invoiceDto.PayableAmount = 0;
-
-		await InvoiceRepository.CreateAsync(entity.Info);
+		await InvoiceRepository.CreateAsync(entity.Info.NewCopy());
 
 		// Reload data after copying
 		await LoadStats();

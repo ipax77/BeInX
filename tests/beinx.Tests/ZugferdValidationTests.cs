@@ -101,7 +101,7 @@ public sealed class ZugferdValidationTests
     public async Task ExportValidatesBeforePdfAndHonorsSetting(bool validate, bool valid)
     {
         var invoice = ZugferdTests.GetInvoiceAnnDto();
-        if (!valid) invoice.SellerParty.Name = string.Empty;
+        if (!valid) invoice.SellerParty.RegistrationName = string.Empty;
         var entity = new InvoiceEntity { Id = 1, Info = new InvoiceDtoInfo { InvoiceDto = invoice } };
         var repository = new Repository(entity);
         var pdf = new Pdf();
@@ -129,6 +129,29 @@ public sealed class ZugferdValidationTests
             Assert.IsNotNull(entity.FinalizeResult);
             Assert.AreEqual(1, repository.Updates);
         }
+    }
+
+    [TestMethod]
+    [DataRow(ExportType.Pdf)]
+    [DataRow(ExportType.XmlAndPdf)]
+    [DataRow(ExportType.PdfA3)]
+    public async Task UnsupportedConversionsNeverFinalize(ExportType type)
+    {
+        var mapper = new BlazorInvoiceMapper();
+        var xml = mapper.ToXml(ZugferdTests.GetInvoiceAnnDto());
+        xml.LegalMonetaryTotal.PrepaidAmount = new() { CurrencyID = "EUR", Value = 119m };
+        xml.LegalMonetaryTotal.PayableAmount.Value = 0;
+        var dto = mapper.FromXml(xml);
+        var entity = new InvoiceEntity { Id = 1, Info = new() { InvoiceDto = dto } };
+        var repository = new Repository(entity);
+        var config = new Config(new() { ExportType = type, ExportValidate = false, ExportFinalize = true });
+        var service = new InvoiceService(config, repository, new Pdf(), null!, null!, null!);
+        var result = await service.ExportInvoice(1);
+        Assert.AreEqual("ConversionUnavailable", result.Error);
+        Assert.IsNull(result.FinalizeResult);
+        Assert.IsNull(entity.FinalizeResult);
+        Assert.AreEqual(0, repository.Updates);
+        Assert.AreEqual(0d, dto.PayableAmount);
     }
 
     private sealed class Pdf : IPdfJsInterop

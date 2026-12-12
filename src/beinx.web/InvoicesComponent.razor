@@ -117,7 +117,7 @@
 						@Loc["Buyer"] @(sortBy == "buyerName" ? (sortAsc ? "▲" : "▼") : "")
 					</th>
 					<th @onclick="@(() => SortByColumn("amount"))" style="cursor:pointer">
-						@Loc["Amount"] @(sortBy == "amount" ? (sortAsc ? "▲" : "▼") : "")
+						@Loc["AmountDue"] @(sortBy == "amount" ? (sortAsc ? "▲" : "▼") : "")
 					</th>
 					<th @onclick="@(() => SortByColumn("isPaid"))" style="cursor:pointer">
 						@Loc["Paid?"] @(sortBy == "isPaid" ? (sortAsc ? "▲" : "▼") : "")
@@ -416,15 +416,7 @@
 			return;
 		}
 
-		var invoiceDto = entity.Info.InvoiceDto;
-		invoiceDto.Id = invoiceDto.Id + "_copy";
-		invoiceDto.IssueDate = DateTime.UtcNow;
-		invoiceDto.DueDate = DateTime.UtcNow.AddDays(14);
-		invoiceDto.InvoiceLines.Clear();
-		invoiceDto.AdditionalDocumentReferences.Clear();
-		invoiceDto.PayableAmount = 0;
-
-		await InvoiceRepository.CreateAsync(entity.Info);
+		await InvoiceRepository.CreateAsync(entity.Info.NewCopy());
 
 		// Reload data after copying
 		await LoadDataAsync();

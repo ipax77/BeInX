@@ -65,7 +65,7 @@
     <value>La date à laquelle la facture a été émise.</value>
   </data>
   <data name="BT-9" xml:space="preserve">
-    <value>La date d'échéance du montant de la facture.</value>
+    <value>Si le montant dû (BT-115) est positif, indiquez une échéance ou les conditions de paiement (BT-20).</value>
   </data>
   <data name="BT-3" xml:space="preserve">
     <value>Un code indiquant le type fonctionnel de la facture.</value>
@@ -77,7 +77,7 @@
     <value>Un identifiant attribué par l'acheteur et utilisé à des fins de gestion interne.</value>
   </data>
   <data name="BT-20" xml:space="preserve">
-    <value>Une description textuelle des conditions de paiement applicables au montant dû.</value>
+    <value>Conditions de paiement. Si BT-115 est positif, indiquez ces conditions ou une échéance (BT-9).</value>
   </data>
   <data name="BT-27" xml:space="preserve">
     <value>Le nom complet sous lequel le vendeur est enregistré dans le registre national des entités juridiques ou en tant que personne assujettie à la TVA, ou agit autrement en tant qu'entité commerciale (nom de l'entreprise).</value>
@@ -119,13 +119,13 @@
     <value>Le moyen de paiement prévu ou utilisé, exprimé sous forme de code.</value>
   </data>
   <data name="BT-118" xml:space="preserve">
-    <value>Le code de la catégorie de TVA applicable à l'article facturé.</value>
+    <value>Catégorie de TVA dans la ventilation fiscale (BG-23).</value>
   </data>
   <data name="BT-118-global" xml:space="preserve">
-    <value>Désignation codée de la catégorie de TVA, par exemple 'S' pour standard.</value>
+    <value>Catégorie de TVA par défaut des nouvelles lignes (BT-151). Les catégories importées sont prioritaires.</value>
   </data>
   <data name="BT-119" xml:space="preserve">
-    <value>Le pourcentage de TVA applicable à l'article facturé.</value>
+    <value>Taux de TVA dans la ventilation fiscale (BG-23).</value>
   </data>
   <data name="BT-127" xml:space="preserve">
     <value>Une note textuelle contenant des informations non structurées pertinentes pour la ligne de facture.</value>
@@ -143,13 +143,13 @@
     <value>Une valeur textuelle indiquant où les données pertinentes doivent être enregistrées dans les comptes financiers de l'acheteur.</value>
   </data>
   <data name="BT-134" xml:space="preserve">
-    <value>La date de début de la période de facturation pour la ligne de facture concernée.</value>
+    <value>Début de la période de la ligne. Les heures servent au calcul local de la durée. UBL ne contient que les dates.</value>
   </data>
   <data name="BT-135" xml:space="preserve">
-    <value>La date à laquelle se termine la période de facturation pour la ligne de facture concernée.</value>
+    <value>Fin de la période de la ligne. Les heures servent au calcul local de la durée. UBL ne contient que les dates.</value>
   </data>
   <data name="BT-146" xml:space="preserve">
-    <value>Le prix d’un article, hors TVA, après déduction de la remise applicable à cette ligne de facture.</value>
+    <value>Prix net de l’article après remise. Le montant net de ligne (BT-131) tient aussi compte de la quantité, de la base de prix et des ajustements.</value>
   </data>
   <data name="BT-147" xml:space="preserve">
     <value>Le rabais total soustrait du prix brut de l'article pour calculer le prix net de l'article.</value>
@@ -179,13 +179,13 @@
     <value>La valeur de la propriété de l'article, comme "rouge."</value>
   </data>
   <data name="BG-1" xml:space="preserve">
-    <value>Notes pertinentes pour la facture avec des références à l’objet de celle-ci.</value>
+    <value>Première note avec objet facultatif (BT-21) et texte (BT-22). Les autres notes sont conservées.</value>
   </data>
   <data name="GlobalTaxScheme" xml:space="preserve">
-    <value>Nom du régime fiscal global, la valeur par défaut est 'VAT'.</value>
+    <value>Régime fiscal par défaut des nouvelles lignes, généralement VAT.</value>
   </data>
   <data name="GlobalTax" xml:space="preserve">
-    <value>Le taux de TVA pour toutes les lignes de facture. 0 % signifie que le régime de la petite entreprise s’applique.</value>
+    <value>Taux de TVA par défaut des nouvelles lignes (BT-152). UBL applique le régime des petites entreprises uniquement aux nouvelles factures de catégorie S à 0 %.</value>
   </data>
   <data name="LID" xml:space="preserve">
     <value>ID généré automatiquement</value>
@@ -368,7 +368,7 @@
     <value>Copiez-collez le texte XML ici ou sélectionnez un fichier</value>
   </data>
   <data name="ValFailed" xml:space="preserve">
-    <value>Échec de la validation. Veuillez vérifier la structure du XML.</value>
+    <value>Échec de la validation. Vérifiez la structure, les champs et les règles métier ci-dessous.</value>
   </data>
   <data name="ParseFailed" xml:space="preserve">
     <value>Échec de l’analyse du XML.</value>
@@ -677,10 +677,10 @@
     <value>Émise jusqu’au</value>
   </data>
   <data name="Minimum" xml:space="preserve">
-    <value>Montant minimum</value>
+    <value>Montant dû minimal</value>
   </data>
   <data name="Maximum" xml:space="preserve">
-    <value>Montant maximum</value>
+    <value>Montant dû maximal</value>
   </data>
   <data name="Currency" xml:space="preserve">
     <value>Devise</value>
@@ -834,5 +834,269 @@
   </data>
   <data name="RecoveryBlocked" xml:space="preserve">
     <value>BeInX n’a pas pu vérifier les fichiers de récupération. Fermez les autres onglets et réessayez. Gardez votre sauvegarde et ne supprimez pas les données du site.</value>
+  </data>
+  <data name="BT-30" xml:space="preserve">
+    <value>Numéro d’immatriculation du vendeur au registre légal.</value>
+  </data>
+  <data name="BT-34" xml:space="preserve">
+    <value>Adresse électronique et schéma du vendeur. Laissez les deux champs vides pour utiliser le courriel de contact (EM).</value>
+  </data>
+  <data name="BT-44" xml:space="preserve">
+    <value>Dénomination sociale complète de l’acheteur.</value>
+  </data>
+  <data name="BT-45" xml:space="preserve">
+    <value>Nom commercial facultatif de l’acheteur.</value>
+  </data>
+  <data name="BT-47" xml:space="preserve">
+    <value>Numéro d’immatriculation de l’acheteur.</value>
+  </data>
+  <data name="BT-48" xml:space="preserve">
+    <value>Numéro de TVA de l’acheteur.</value>
+  </data>
+  <data name="BT-49" xml:space="preserve">
+    <value>Adresse électronique et schéma de l’acheteur. Laissez les deux champs vides pour utiliser le courriel de contact (EM). Le changement du courriel conserve l’adresse explicite.</value>
+  </data>
+  <data name="BT-50" xml:space="preserve">
+    <value>Première ligne de l’adresse de l’acheteur.</value>
+  </data>
+  <data name="BT-51" xml:space="preserve">
+    <value>Deuxième ligne de l’adresse de l’acheteur.</value>
+  </data>
+  <data name="BT-52" xml:space="preserve">
+    <value>Ville de l’acheteur.</value>
+  </data>
+  <data name="BT-53" xml:space="preserve">
+    <value>Code postal de l’acheteur.</value>
+  </data>
+  <data name="BT-55" xml:space="preserve">
+    <value>Code pays de l’acheteur.</value>
+  </data>
+  <data name="BT-57" xml:space="preserve">
+    <value>Téléphone du contact de l’acheteur.</value>
+  </data>
+  <data name="BT-58" xml:space="preserve">
+    <value>Courriel de contact de l’acheteur. Obligatoire si BT-49 est vide.</value>
+  </data>
+  <data name="BT-84" xml:space="preserve">
+    <value>Identifiant du compte pour le virement, par exemple l’IBAN.</value>
+  </data>
+  <data name="BT-85" xml:space="preserve">
+    <value>Nom du compte de paiement ou de son titulaire.</value>
+  </data>
+  <data name="BT-86" xml:space="preserve">
+    <value>Identifiant du prestataire de paiement, par exemple le BIC.</value>
+  </data>
+  <data name="BT-130" xml:space="preserve">
+    <value>Unité de mesure de la quantité facturée, par exemple HUR pour les heures.</value>
+  </data>
+  <data name="AmountDue" xml:space="preserve">
+    <value>Montant dû</value>
+  </data>
+  <data name="INV-EMAIL" xml:space="preserve">
+    <value>Vérifiez le courriel de l’adresse EM (BT-34 ou BT-49).</value>
+  </data>
+  <data name="BR-DE-12" xml:space="preserve">
+    <value>Le code postal de livraison (BT-78) ne peut pas contenir uniquement des symboles.</value>
+  </data>
+  <data name="DeclaredAmountsLocked" xml:space="preserve">
+    <value>Les totaux sont déclarés. Les lignes, la TVA, le type et la devise sont verrouillés. Modifiez la référence ou les notes, ou créez une copie.</value>
+  </data>
+  <data name="ConversionUnavailable" xml:space="preserve">
+    <value>Conversion indisponible. Vérifiez la TVA, les ajustements, les acomptes, l’arrondi et le paiement. Le PDF exige des EUR et un tarif horaire unique. Utilisez le XML original pour les factures non prises en charge.</value>
+  </data>
+  <data name="InvalidEndpoint" xml:space="preserve">
+    <value>Indiquez une adresse électronique avec son schéma ou un courriel de contact valide.</value>
+  </data>
+  <data name="ContactRequired" xml:space="preserve">
+    <value>Indiquez un contact en l’absence de nom commercial.</value>
+  </data>
+  <data name="AccountRequired" xml:space="preserve">
+    <value>Choisissez un virement (30 ou 58) et indiquez le compte.</value>
+  </data>
+  <data name="LegalName" xml:space="preserve">
+    <value>Dénomination sociale</value>
+  </data>
+  <data name="TradingName" xml:space="preserve">
+    <value>Nom commercial (facultatif)</value>
+  </data>
+  <data name="LegalId" xml:space="preserve">
+    <value>Numéro d’immatriculation</value>
+  </data>
+  <data name="VatId" xml:space="preserve">
+    <value>Numéro de TVA</value>
+  </data>
+  <data name="LocalTax" xml:space="preserve">
+    <value>Numéro fiscal</value>
+  </data>
+  <data name="Endpoint" xml:space="preserve">
+    <value>Adresse électronique</value>
+  </data>
+  <data name="EndpointScheme" xml:space="preserve">
+    <value>Schéma d’adresse</value>
+  </data>
+  <data name="ContactPoint" xml:space="preserve">
+    <value>Point de contact</value>
+  </data>
+  <data name="AccountName" xml:space="preserve">
+    <value>Nom du compte</value>
+  </data>
+  <data name="AccountId" xml:space="preserve">
+    <value>Identifiant du compte (IBAN)</value>
+  </data>
+  <data name="ProviderId" xml:space="preserve">
+    <value>Identifiant du prestataire (BIC)</value>
+  </data>
+  <data name="Transfer" xml:space="preserve">
+    <value>Virement</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="Street Name" xml:space="preserve">
+    <value>Rue et numéro</value>
+  </data>
+  <data name="Additional Street Name" xml:space="preserve">
+    <value>Complément d’adresse</value>
+  </data>
+  <data name="City Name" xml:space="preserve">
+    <value>Ville</value>
+  </data>
+  <data name="Postal Zone" xml:space="preserve">
+    <value>Code postal</value>
+  </data>
+  <data name="Country" xml:space="preserve">
+    <value>Pays</value>
+  </data>
+  <data name="Pick" xml:space="preserve">
+    <value>Choisir</value>
+  </data>
+  <data name="Website" xml:space="preserve">
+    <value>Site web</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>Téléphone du contact</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>Courriel du contact</value>
+  </data>
+  <data name="Logo" xml:space="preserve">
+    <value>Logo</value>
+  </data>
+  <data name="Buyer Reference" xml:space="preserve">
+    <value>Référence de l’acheteur</value>
+  </data>
+  <data name="Payment Code" xml:space="preserve">
+    <value>Code de paiement</value>
+  </data>
+  <data name="Tax Category" xml:space="preserve">
+    <value>Catégorie de TVA</value>
+  </data>
+  <data name="Tax Scheme" xml:space="preserve">
+    <value>Régime fiscal</value>
+  </data>
+  <data name="TaxRate" xml:space="preserve">
+    <value>Taux de TVA (%)</value>
+  </data>
+  <data name="InvoiceId" xml:space="preserve">
+    <value>Numéro de facture</value>
+  </data>
+  <data name="InvoiceType" xml:space="preserve">
+    <value>Type de facture</value>
+  </data>
+  <data name="Due Date" xml:space="preserve">
+    <value>Échéance</value>
+  </data>
+  <data name="Terms" xml:space="preserve">
+    <value>Conditions de paiement</value>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="Auto generated Id" xml:space="preserve">
+    <value>Identifiant de ligne automatique</value>
+  </data>
+  <data name="Calculate" xml:space="preserve">
+    <value>Calculer</value>
+  </data>
+  <data name="Quantity Code" xml:space="preserve">
+    <value>Unité de quantité</value>
+  </data>
+  <data name="LineNet" xml:space="preserve">
+    <value>Montant net de ligne</value>
+  </data>
+  <data name="Start Date" xml:space="preserve">
+    <value>Date de début</value>
+  </data>
+  <data name="End Date" xml:space="preserve">
+    <value>Date de fin</value>
+  </data>
+  <data name="Validation Result" xml:space="preserve">
+    <value>Résultat de validation</value>
+  </data>
+  <data name="Evaluation" xml:space="preserve">
+    <value>Évaluation</value>
+  </data>
+  <data name="Conformity" xml:space="preserve">
+    <value>Conformité</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Erreur</value>
+  </data>
+  <data name="Severity" xml:space="preserve">
+    <value>Gravité</value>
+  </data>
+  <data name="Rule" xml:space="preserve">
+    <value>Règle</value>
+  </data>
+  <data name="Message" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="Exception" xml:space="preserve">
+    <value>Exception</value>
+  </data>
+  <data name="The invoice is valid." xml:space="preserve">
+    <value>La facture est valide.</value>
+  </data>
+  <data name="The invoice is not valid. Please check the errors above." xml:space="preserve">
+    <value>Vérifiez les erreurs avant l’exportation.</value>
+  </data>
+  <data name="Hide" xml:space="preserve">
+    <value>Masquer</value>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Afficher</value>
+  </data>
+  <data name="Validating XML…" xml:space="preserve">
+    <value>Validation XML en cours…</value>
+  </data>
+  <data name="XML parsed and validated successfully." xml:space="preserve">
+    <value>Facture lue et validée localement.</value>
+  </data>
+  <data name="Result" xml:space="preserve">
+    <value>Résultat</value>
+  </data>
+  <data name="Reset" xml:space="preserve">
+    <value>Réinitialiser</value>
+  </data>
+  <data name="Hide PDF" xml:space="preserve">
+    <value>Masquer PDF</value>
+  </data>
+  <data name="Show PDF" xml:space="preserve">
+    <value>Afficher PDF</value>
+  </data>
+  <data name="Hide Xml" xml:space="preserve">
+    <value>Masquer XML</value>
+  </data>
+  <data name="Show Xml" xml:space="preserve">
+    <value>Afficher XML</value>
+  </data>
+  <data name="Hide Json" xml:space="preserve">
+    <value>Masquer JSON</value>
+  </data>
+  <data name="Show Json" xml:space="preserve">
+    <value>Afficher JSON</value>
+  </data>
+  <data name="BalanceMismatch" xml:space="preserve">
+    <value>Les montants enregistrés et exportés diffèrent. Vérifiez la facture avant l’exportation.</value>
   </data>
 </root>

@@ -70,7 +70,7 @@
 							<td class="text-truncate" style="max-width:200px">@line.Description</td>
 							<td>@line.Quantity</td>
 							<td>@line.UnitPrice</td>
-							<td>@(line.LineTotal)</td>
+							<td>@line.NetAmount</td>
 							<td>
 								<div class="btn-group">
 									<button class="btn btn-sm btn-outline-light" @onclick="() => EditLine(index)">
@@ -95,7 +95,7 @@
 						<button class="btn btn-sm btn-outline-light mt-2" @onclick="AddNewLine">+ @Loc["Add New Line"]</button>
 					</td>
 					<td class="text-end"><strong>@Loc["Total"]:</strong></td>
-					<td><strong>@Invoice.InvoiceLines?.Sum(l => l.LineTotal).ToString("N2")</strong></td>
+					<td><strong>@Invoice.InvoiceLines?.Sum(l => l.NetAmount).ToString("N2")</strong></td>
 				</tr>
 			</tfoot>
 		</table>

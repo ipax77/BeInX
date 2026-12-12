@@ -22,17 +22,21 @@ public partial class InvoiceService(IConfigService configService,
         {
             var config = await configService.GetConfig();
 
-            if (config.ExportType == ExportType.PdfA3)
-            {
-                await AddReplaceOrDeletePdf(null, invoiceId);
-            }
-
             var invoiceInfo = await invoiceRepository.GetByIdAsync(invoiceId);
             ArgumentNullException.ThrowIfNull(invoiceInfo, nameof(invoiceInfo));
             var invoiceDto = invoiceInfo.Info.InvoiceDto;
+            if (!invoiceDto.BuyerParty.HasEndpoint() || !invoiceDto.SellerParty.HasEndpoint())
+                return new(null, "", "InvalidEndpoint");
+            if (invoiceDto.PaymentMeans.PaymentMeansTypeCode is "30" or "58" && string.IsNullOrWhiteSpace(invoiceDto.PaymentMeans.Iban))
+                return new(null, "", "AccountRequired");
+            if (config.ExportType != ExportType.Xml && !InvoiceConversion.TryGet(invoiceDto, true, out _))
+                return new(null, "", "ConversionUnavailable");
+            if (config.ExportType == ExportType.PdfA3) invoiceDto.EmbedPdf(null);
             var mapper = new BlazorInvoiceMapper();
             var xmlInvoice = mapper.ToXml(invoiceDto);
-            ArgumentNullException.ThrowIfNull(xmlInvoice, nameof(xmlInvoice));
+            if (xmlInvoice.LegalMonetaryTotal.PayableAmount.Value != (invoiceDto.LegalMonetaryTotal?.PayableAmount.Value
+                ?? (decimal)invoiceDto.PayableAmount))
+                return new(null, "", "BalanceMismatch");
 
             var xmlText = GetXmlText(xmlInvoice, invoiceDto, config.ExportType);
             if (config.ExportValidate && config.ExportType == ExportType.PdfA3)
@@ -49,11 +53,12 @@ public partial class InvoiceService(IConfigService configService,
             }
             var pdfBytes = await GetPdfBytes(invoiceDto, config.ExportType, config.CultureName, xmlText);
 
-            if (config.ExportEmbedPdf && config.ExportType != ExportType.PdfA3)
+            if (config.ExportEmbedPdf && config.ExportType is ExportType.XmlAndPdf or ExportType.Pdf)
             {
                 var docRef = await AddReplaceOrDeletePdf(Convert.ToBase64String(pdfBytes), invoiceId);
                 invoiceDto.EmbedPdf(docRef);
                 xmlInvoice = mapper.ToXml(invoiceDto);
+                xmlText = XmlInvoiceWriter.Serialize(xmlInvoice);
             }
 
             if (config.ExportValidate && config.ExportType != ExportType.PdfA3)
@@ -61,7 +66,7 @@ public partial class InvoiceService(IConfigService configService,
                 var schemaResult = XmlInvoiceValidator.Validate(xmlInvoice);
                 if (!schemaResult.IsValid)
                 {
-                    return new(new(DateTime.UtcNow, string.Empty, Array.Empty<byte>()), string.Empty, Error: "XML Schema validation failed.");
+                    return new(null, string.Empty, Error: "XML Schema validation failed.");
                 }
                 var validatorUri = string.IsNullOrWhiteSpace(config.SchematronValidationUri)
                     ? null
@@ -88,7 +93,7 @@ public partial class InvoiceService(IConfigService configService,
                 finalizeResult = new(DateTime.UtcNow, Convert.ToBase64String(hash), xmlBytes);
             }
 
-            var fileNameWithoutExtension = $"{invoiceDto.SellerParty.Name}_{invoiceDto.Id}";
+            var fileNameWithoutExtension = $"{invoiceDto.SellerParty.DisplayName()}_{invoiceDto.Id}";
             fileNameWithoutExtension = SanitizeFileName(fileNameWithoutExtension);
 
             var fileName = config.ExportType switch
@@ -117,6 +122,10 @@ public partial class InvoiceService(IConfigService configService,
                 var zipBytes = CreateZipFile(finalizeResult.Blob, pdfBytes, fileNameWithoutExtension);
                 return new(finalizeResult with { Blob = zipBytes, MimeType = "application/zip" }, fileName, null);
             }
+        }
+        catch (NotSupportedException ex)
+        {
+            return new(null, "", ex.Message);
         }
         catch (Exception ex)
         {
@@ -194,7 +203,7 @@ public partial class InvoiceService(IConfigService configService,
         var invoice = await invoiceRepository.GetByIdAsync(invoiceId);
         if (invoice == null) return null;
 
-        var pdf = invoice.Info.InvoiceDto.AdditionalDocumentReferences.FirstOrDefault(f => f.MimeCode == "application/pdf");
+        var pdf = invoice.Info.InvoiceDto.AdditionalDocumentReferences.FirstOrDefault(f => f.FileName == "Invoice.pdf" && f.MimeCode == "application/pdf" && f.ExternalReference == null);
 
         if (string.IsNullOrEmpty(base64String))
         {
@@ -230,6 +239,15 @@ public partial class InvoiceService(IConfigService configService,
     {
         var invoice = await invoiceRepository.GetByIdAsync(invoiceId);
         ArgumentNullException.ThrowIfNull(invoice, nameof(invoice));
+
+        var dto = invoice.Info.InvoiceDto;
+        var source = new BlazorInvoiceMapper().ToXml(dto).LegalMonetaryTotal;
+        var output = xmlInvoice.LegalMonetaryTotal;
+        if (source.PayableAmount.Value != output.PayableAmount.Value ||
+            source.TaxInclusiveAmount.Value != output.TaxInclusiveAmount.Value ||
+            source.TaxExclusiveAmount.Value != output.TaxExclusiveAmount.Value ||
+            dto.DocumentCurrencyCode != xmlInvoice.DocumentCurrencyCode)
+            throw new InvalidOperationException("BalanceMismatch");
 
         var xmlText = XmlInvoiceWriter.Serialize(xmlInvoice);
         ArgumentNullException.ThrowIfNull(xmlText);

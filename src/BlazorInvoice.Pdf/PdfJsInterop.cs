@@ -20,31 +20,45 @@ namespace BlazorInvoice.Pdf
         public async ValueTask<string> CreateInvoicePdf(BlazorInvoiceDto invoice, string cultureName)
         {
             var module = await moduleTask.Value;
-            return await module.InvokeAsync<string>("createInvoicePdf", invoice, GetCultureName(cultureName));
+            return await module.InvokeAsync<string>("createInvoicePdf", PdfData(invoice), GetCultureName(cultureName));
         }
 
         public async ValueTask<byte[]> CreateInvoicePdfBytes(BlazorInvoiceDto invoice, string cultureName)
         {
             var module = await moduleTask.Value;
-            return await module.InvokeAsync<byte[]>("createInvoicePdfBytes", invoice, GetCultureName(cultureName));
+            return await module.InvokeAsync<byte[]>("createInvoicePdfBytes", PdfData(invoice), GetCultureName(cultureName));
         }
 
         public async ValueTask<string> CreateInvoicePdfA3(BlazorInvoiceDto invoice, string cultureName, string hexId, string xmlText)
         {
             var module = await moduleTask.Value;
-            return await module.InvokeAsync<string>("createInvoicePdfA3", invoice, GetCultureName(cultureName), hexId, xmlText);
+            return await module.InvokeAsync<string>("createInvoicePdfA3", PdfData(invoice), GetCultureName(cultureName), hexId, xmlText);
         }
 
         public async ValueTask<byte[]> CreateInvoicePdfA3Bytes(BlazorInvoiceDto invoice, string cultureName, string hexId, string xmlText)
         {
             var module = await moduleTask.Value;
-            return await module.InvokeAsync<byte[]>("createInvoicePdfA3Bytes", invoice, GetCultureName(cultureName), hexId, xmlText);
+            return await module.InvokeAsync<byte[]>("createInvoicePdfA3Bytes", PdfData(invoice), GetCultureName(cultureName), hexId, xmlText);
         }
 
         public async ValueTask<string?> GetXmlString(byte[] pdfBytes)
         {
             var module = await moduleTask.Value;
             return await module.InvokeAsync<string?>("getPdfXmlText", pdfBytes);
+        }
+
+        private static object PdfData(BlazorInvoiceDto invoice)
+        {
+            var amounts = InvoiceConversion.Require(invoice, pdf: true);
+            return new
+            {
+                invoice.Id, invoice.IssueDate, invoice.DueDate, invoice.Note, invoice.InvoiceTypeCode,
+                invoice.DocumentCurrencyCode, invoice.AdditionalDocumentReferences, invoice.BuyerParty.BuyerReference,
+                invoice.SellerParty, invoice.BuyerParty, invoice.PaymentMeans, invoice.PaymentTermsNote,
+                invoice.InvoiceLines, invoice.GlobalTax, invoice.GlobalTaxCategory, invoice.GlobalTaxScheme,
+                LocalTaxNumber = invoice.SellerParty.LocalTaxNumber(),
+                NetAmount = amounts.Net, TaxAmount = amounts.Vat, PayableAmount = amounts.Gross
+            };
         }
 
         private static string GetCultureName(string cultureName)

@@ -65,7 +65,7 @@
     <value>Das Datum, an dem die Rechnung ausgestellt wurde.</value>
   </data>
   <data name="BT-9" xml:space="preserve">
-    <value>Das Fälligkeitsdatum des Rechnungsbetrages.</value>
+    <value>Bei positivem Zahlbetrag (BT-115) Fälligkeitsdatum oder Zahlungsbedingungen (BT-20) angeben.</value>
   </data>
   <data name="BT-3" xml:space="preserve">
     <value>Ein Code, der den Funktionstyp der Rechnung angibt.</value>
@@ -77,7 +77,7 @@
     <value>Ein vom Erwerber zugewiesener und für interne Lenkungszwecke benutzter Bezeichner.</value>
   </data>
   <data name="BT-20" xml:space="preserve">
-    <value>Eine Textbeschreibung der Zahlungsbedingungen, die für den fälligen Zahlungsbetrag gelten.</value>
+    <value>Zahlungsbedingungen. Bei positivem BT-115 diese oder ein Fälligkeitsdatum (BT-9) angeben.</value>
   </data>
   <data name="BT-27" xml:space="preserve">
     <value>Der vollständige Name, unter dem der Verkäufer im nationalen Register für juristische Personen oder als steuerpflichtige Person eingetragen ist oder anderweitig als Person(en) handelt (Firma).</value>
@@ -119,13 +119,13 @@
     <value>Das als Code ausgedrückte erwartete oder genutzte Zahlungsmittel.</value>
   </data>
   <data name="BT-118" xml:space="preserve">
-    <value>Der Code der für den in Rechnung gestellten Posten geltenden Umsatzsteuerkategorie.</value>
+    <value>Umsatzsteuerkategorie der Steueraufschlüsselung (BG-23).</value>
   </data>
   <data name="BT-118-global" xml:space="preserve">
-    <value>Codierte Bezeichnung der Umsatzsteuerkategorie, z.B. 'S' für Standard.</value>
+    <value>Standardkategorie für neue Positionen (BT-151). Importierte Positionskategorien haben Vorrang.</value>
   </data>
   <data name="BT-119" xml:space="preserve">
-    <value>Der Prozentsatz der Umsatzsteuer, der für den in Rechnung gestellten Posten gilt.</value>
+    <value>Steuersatz in der Steueraufschlüsselung (BG-23).</value>
   </data>
   <data name="BT-127" xml:space="preserve">
     <value>Ein Textvermerk, der unstrukturierte Informationen enthält, die für die Rechnungsposition maßgeblich sind.</value>
@@ -143,13 +143,13 @@
     <value>Ein Textwert, der angibt, an welcher Stelle die betreffenden Daten in den Finanzkonten des Erwerbers zu buchen sind.</value>
   </data>
   <data name="BT-134" xml:space="preserve">
-    <value>Das Datum, an dem der Abrechnungszeitraum der betreffenden Rechnungsposition beginnt.</value>
+    <value>Beginn des Leistungszeitraums. Uhrzeiten dienen der lokalen Stundenberechnung. UBL enthält nur Datumswerte.</value>
   </data>
   <data name="BT-135" xml:space="preserve">
-    <value>Das Datum, an dem der Abrechnungszeitraum der betreffenden Rechnungsposition endet.</value>
+    <value>Ende des Leistungszeitraums. Uhrzeiten dienen der lokalen Stundenberechnung. UBL enthält nur Datumswerte.</value>
   </data>
   <data name="BT-146" xml:space="preserve">
-    <value>Der Preis eines Postens, ohne Umsatzsteuer, nach Abzug des für diese Rechnungsposition geltenden Rabatts.</value>
+    <value>Nettoartikelpreis nach Preisnachlass. Der Positionsnettobetrag (BT-131) berücksichtigt auch Menge, Preisbasis und Zu- oder Abschläge.</value>
   </data>
   <data name="BT-147" xml:space="preserve">
     <value>Der gesamte zur Berechnung des Netto-Postenpreises vom Brutto-Postenpreis subtrahierte Rabatt.</value>
@@ -179,13 +179,13 @@
     <value>Der Wert der Eigenschaft des Postens, wie z. B. "rot".</value>
   </data>
   <data name="BG-1" xml:space="preserve">
-    <value>Rechnungsrelevante Erläuterungen mit Hinweisen auf den Rechnungsbetreff.</value>
+    <value>Erste Rechnungsnotiz mit optionalem Betreff (BT-21) und Text (BT-22). Weitere Notizen bleiben erhalten.</value>
   </data>
   <data name="GlobalTaxScheme" xml:space="preserve">
-    <value>Name des globalen Steuersystems, Standardwert ist 'VAT'.</value>
+    <value>Standardsteuersystem für neue Positionen, üblicherweise VAT.</value>
   </data>
   <data name="GlobalTax" xml:space="preserve">
-    <value>Der Steuersatz für alle Rechnungspositionen. 0% bedeutet Kleinunternehmerregelung.</value>
+    <value>Standardsteuersatz für neue Positionen (BT-152). UBL nutzt die Kleinunternehmerregel nur bei neuen Rechnungen mit Kategorie S und 0 %.</value>
   </data>
   <data name="LID" xml:space="preserve">
     <value>Automatisch generierte ID</value>
@@ -368,7 +368,7 @@
     <value>Kopieren Sie den XML-Text hierher oder wählen Sie eine Datei aus</value>
   </data>
   <data name="ValFailed" xml:space="preserve">
-    <value>Validierung fehlgeschlagen. Bitte überprüfen Sie die XML-Struktur.</value>
+    <value>Rechnungsprüfung fehlgeschlagen. Struktur, Felder und Geschäftsregeln unten prüfen.</value>
   </data>
   <data name="ParseFailed" xml:space="preserve">
     <value>XML konnte nicht geparst werden.</value>
@@ -677,10 +677,10 @@
     <value>Ausgestellt bis</value>
   </data>
   <data name="Minimum" xml:space="preserve">
-    <value>Mindestbetrag</value>
+    <value>Mindestzahlbetrag</value>
   </data>
   <data name="Maximum" xml:space="preserve">
-    <value>Höchstbetrag</value>
+    <value>Höchstzahlbetrag</value>
   </data>
   <data name="Currency" xml:space="preserve">
     <value>Währung</value>
@@ -834,5 +834,269 @@
   </data>
   <data name="RecoveryBlocked" xml:space="preserve">
     <value>BeInX konnte die lokalen Wiederherstellungsdateien nicht prüfen. Schließen Sie andere Tabs und versuchen Sie es erneut. Behalten Sie Ihre Sicherung und löschen Sie keine Websitedaten.</value>
+  </data>
+  <data name="BT-30" xml:space="preserve">
+    <value>Registernummer des Verkäufers, z. B. Handelsregisternummer.</value>
+  </data>
+  <data name="BT-34" xml:space="preserve">
+    <value>Elektronische Adresse und Schema des Verkäufers. Beide leer lassen, um die Kontakt-E-Mail (EM) zu verwenden.</value>
+  </data>
+  <data name="BT-44" xml:space="preserve">
+    <value>Vollständiger rechtlicher Name des Käufers.</value>
+  </data>
+  <data name="BT-45" xml:space="preserve">
+    <value>Optionaler Handelsname des Käufers.</value>
+  </data>
+  <data name="BT-47" xml:space="preserve">
+    <value>Registernummer des Käufers.</value>
+  </data>
+  <data name="BT-48" xml:space="preserve">
+    <value>Umsatzsteuer-ID des Käufers.</value>
+  </data>
+  <data name="BT-49" xml:space="preserve">
+    <value>Elektronische Adresse und Schema des Käufers. Beide leer lassen für Kontakt-E-Mail (EM). Eine eingetragene Adresse bleibt bei E-Mail-Änderungen erhalten.</value>
+  </data>
+  <data name="BT-50" xml:space="preserve">
+    <value>Erste Adresszeile des Käufers.</value>
+  </data>
+  <data name="BT-51" xml:space="preserve">
+    <value>Zweite Adresszeile des Käufers.</value>
+  </data>
+  <data name="BT-52" xml:space="preserve">
+    <value>Ort der Käuferanschrift.</value>
+  </data>
+  <data name="BT-53" xml:space="preserve">
+    <value>Postleitzahl des Käufers.</value>
+  </data>
+  <data name="BT-55" xml:space="preserve">
+    <value>Ländercode des Käufers.</value>
+  </data>
+  <data name="BT-57" xml:space="preserve">
+    <value>Telefonnummer des Käuferkontakts.</value>
+  </data>
+  <data name="BT-58" xml:space="preserve">
+    <value>Kontakt-E-Mail des Käufers. Erforderlich, wenn BT-49 leer ist.</value>
+  </data>
+  <data name="BT-84" xml:space="preserve">
+    <value>Kontokennung für die Überweisung, z. B. IBAN.</value>
+  </data>
+  <data name="BT-85" xml:space="preserve">
+    <value>Bezeichnung des Zahlungskontos oder Name des Kontoinhabers.</value>
+  </data>
+  <data name="BT-86" xml:space="preserve">
+    <value>Kennung des Zahlungsdienstleisters, z. B. BIC.</value>
+  </data>
+  <data name="BT-130" xml:space="preserve">
+    <value>Maßeinheit der abgerechneten Menge, zum Beispiel HUR für Stunden.</value>
+  </data>
+  <data name="AmountDue" xml:space="preserve">
+    <value>Zahlbetrag</value>
+  </data>
+  <data name="INV-EMAIL" xml:space="preserve">
+    <value>E-Mail-Adresse des EM-Endpunkts prüfen (BT-34 oder BT-49).</value>
+  </data>
+  <data name="BR-DE-12" xml:space="preserve">
+    <value>Die Lieferpostleitzahl (BT-78) darf nicht nur aus Sonderzeichen bestehen.</value>
+  </data>
+  <data name="DeclaredAmountsLocked" xml:space="preserve">
+    <value>Diese Rechnung enthält festgelegte Summen. Positionen, Steuer, Typ und Währung sind gesperrt. Ändern Sie Referenz oder Notizen oder erstellen Sie eine Kopie.</value>
+  </data>
+  <data name="ConversionUnavailable" xml:space="preserve">
+    <value>Konvertierung nicht möglich. Steuergruppen, Zu- und Abschläge, Vorauszahlungen, Rundung und Zahlungsart prüfen. PDF erfordert EUR und einen einheitlichen Stundensatz. Verwenden Sie bei nicht unterstützten Rechnungen die Original-XML.</value>
+  </data>
+  <data name="InvalidEndpoint" xml:space="preserve">
+    <value>Elektronische Adresse mit Schema oder gültige Kontakt-E-Mail angeben.</value>
+  </data>
+  <data name="ContactRequired" xml:space="preserve">
+    <value>Bei leerem Handelsnamen einen Ansprechpartner angeben.</value>
+  </data>
+  <data name="AccountRequired" xml:space="preserve">
+    <value>Überweisung (30 oder 58) auswählen und Kontokennung angeben.</value>
+  </data>
+  <data name="LegalName" xml:space="preserve">
+    <value>Rechtlicher Name</value>
+  </data>
+  <data name="TradingName" xml:space="preserve">
+    <value>Handelsname (optional)</value>
+  </data>
+  <data name="LegalId" xml:space="preserve">
+    <value>Registernummer</value>
+  </data>
+  <data name="VatId" xml:space="preserve">
+    <value>Umsatzsteuer-ID</value>
+  </data>
+  <data name="LocalTax" xml:space="preserve">
+    <value>Steuernummer</value>
+  </data>
+  <data name="Endpoint" xml:space="preserve">
+    <value>Elektronische Adresse</value>
+  </data>
+  <data name="EndpointScheme" xml:space="preserve">
+    <value>Adressschema</value>
+  </data>
+  <data name="ContactPoint" xml:space="preserve">
+    <value>Ansprechpartner</value>
+  </data>
+  <data name="AccountName" xml:space="preserve">
+    <value>Kontobezeichnung</value>
+  </data>
+  <data name="AccountId" xml:space="preserve">
+    <value>Kontokennung (IBAN)</value>
+  </data>
+  <data name="ProviderId" xml:space="preserve">
+    <value>Dienstleisterkennung (BIC)</value>
+  </data>
+  <data name="Transfer" xml:space="preserve">
+    <value>Überweisung</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Street Name" xml:space="preserve">
+    <value>Straße und Hausnummer</value>
+  </data>
+  <data name="Additional Street Name" xml:space="preserve">
+    <value>Adresszeile 2</value>
+  </data>
+  <data name="City Name" xml:space="preserve">
+    <value>Ort</value>
+  </data>
+  <data name="Postal Zone" xml:space="preserve">
+    <value>Postleitzahl</value>
+  </data>
+  <data name="Country" xml:space="preserve">
+    <value>Land</value>
+  </data>
+  <data name="Pick" xml:space="preserve">
+    <value>Auswählen</value>
+  </data>
+  <data name="Website" xml:space="preserve">
+    <value>Website</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>Telefon</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>Kontakt-E-Mail</value>
+  </data>
+  <data name="Logo" xml:space="preserve">
+    <value>Logo</value>
+  </data>
+  <data name="Buyer Reference" xml:space="preserve">
+    <value>Käuferreferenz</value>
+  </data>
+  <data name="Payment Code" xml:space="preserve">
+    <value>Zahlungsart</value>
+  </data>
+  <data name="Tax Category" xml:space="preserve">
+    <value>Steuerkategorie</value>
+  </data>
+  <data name="Tax Scheme" xml:space="preserve">
+    <value>Steuersystem</value>
+  </data>
+  <data name="TaxRate" xml:space="preserve">
+    <value>Steuersatz (%)</value>
+  </data>
+  <data name="InvoiceId" xml:space="preserve">
+    <value>Rechnungsnummer</value>
+  </data>
+  <data name="InvoiceType" xml:space="preserve">
+    <value>Rechnungstyp</value>
+  </data>
+  <data name="Due Date" xml:space="preserve">
+    <value>Fälligkeitsdatum</value>
+  </data>
+  <data name="Terms" xml:space="preserve">
+    <value>Zahlungsbedingungen</value>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Notiz</value>
+  </data>
+  <data name="Auto generated Id" xml:space="preserve">
+    <value>Automatische Positionsnummer</value>
+  </data>
+  <data name="Calculate" xml:space="preserve">
+    <value>Berechnen</value>
+  </data>
+  <data name="Quantity Code" xml:space="preserve">
+    <value>Mengeneinheit</value>
+  </data>
+  <data name="LineNet" xml:space="preserve">
+    <value>Positionsnettobetrag</value>
+  </data>
+  <data name="Start Date" xml:space="preserve">
+    <value>Startdatum</value>
+  </data>
+  <data name="End Date" xml:space="preserve">
+    <value>Enddatum</value>
+  </data>
+  <data name="Validation Result" xml:space="preserve">
+    <value>Prüfergebnis</value>
+  </data>
+  <data name="Evaluation" xml:space="preserve">
+    <value>Bewertung</value>
+  </data>
+  <data name="Conformity" xml:space="preserve">
+    <value>Konformität</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Fehler</value>
+  </data>
+  <data name="Severity" xml:space="preserve">
+    <value>Schweregrad</value>
+  </data>
+  <data name="Rule" xml:space="preserve">
+    <value>Regel</value>
+  </data>
+  <data name="Message" xml:space="preserve">
+    <value>Meldung</value>
+  </data>
+  <data name="Exception" xml:space="preserve">
+    <value>Ausnahme</value>
+  </data>
+  <data name="The invoice is valid." xml:space="preserve">
+    <value>Die Rechnung ist gültig.</value>
+  </data>
+  <data name="The invoice is not valid. Please check the errors above." xml:space="preserve">
+    <value>Prüfen Sie die gemeldeten Fehler vor dem Export.</value>
+  </data>
+  <data name="Hide" xml:space="preserve">
+    <value>Ausblenden</value>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Anzeigen</value>
+  </data>
+  <data name="Validating XML…" xml:space="preserve">
+    <value>XML wird geprüft…</value>
+  </data>
+  <data name="XML parsed and validated successfully." xml:space="preserve">
+    <value>Rechnung lokal gelesen und geprüft.</value>
+  </data>
+  <data name="Result" xml:space="preserve">
+    <value>Ergebnis</value>
+  </data>
+  <data name="Reset" xml:space="preserve">
+    <value>Zurücksetzen</value>
+  </data>
+  <data name="Hide PDF" xml:space="preserve">
+    <value>PDF ausblenden</value>
+  </data>
+  <data name="Show PDF" xml:space="preserve">
+    <value>PDF anzeigen</value>
+  </data>
+  <data name="Hide Xml" xml:space="preserve">
+    <value>XML ausblenden</value>
+  </data>
+  <data name="Show Xml" xml:space="preserve">
+    <value>XML anzeigen</value>
+  </data>
+  <data name="Hide Json" xml:space="preserve">
+    <value>JSON ausblenden</value>
+  </data>
+  <data name="Show Json" xml:space="preserve">
+    <value>JSON anzeigen</value>
+  </data>
+  <data name="BalanceMismatch" xml:space="preserve">
+    <value>Gespeicherte und exportierte Beträge weichen ab. Prüfen Sie die Rechnung vor dem Export.</value>
   </data>
 </root>

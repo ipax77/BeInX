@@ -1,11 +1,12 @@
 @using beinx.shared
 @using pax.XRechnung.NET
 @using beinx.shared.Interfaces
+@inject Microsoft.Extensions.Localization.IStringLocalizer<beinx.loc.InvoiceLoc> Loc
 @inject IInvoiceService InvoiceService
 
 <div class="btn-group mb-2" role="group">
     <button type="button" class="btn @(currentView == XmlViewType.XRechnung ? "btn-primary" : "btn-outline-primary")" @onclick="() => SetView(XmlViewType.XRechnung)">XRechnung XML</button>
-    <button type="button" class="btn @(currentView == XmlViewType.Zugferd ? "btn-primary" : "btn-outline-primary")" @onclick="() => SetView(XmlViewType.Zugferd)">ZUGFeRD XML</button>
+    <button type="button" class="btn @(currentView == XmlViewType.Zugferd ? "btn-primary" : "btn-outline-primary")" disabled="@(!InvoiceConversion.TryGet(Invoice, false, out _))" @onclick="() => SetView(XmlViewType.Zugferd)">ZUGFeRD XML</button>
 </div>
 
 <div class="w-100 p-1 border">
@@ -44,6 +45,8 @@
     {
         try
         {
+            if (currentView == XmlViewType.Zugferd && !InvoiceConversion.TryGet(Invoice, false, out _))
+                currentView = XmlViewType.XRechnung;
             if (currentView == XmlViewType.XRechnung)
             {
                 var xmlInvoice = mapper.ToXml(Invoice);
@@ -56,7 +59,7 @@
         }
         catch (Exception ex)
         {
-            xmlText = ex.Message;
+            xmlText = ex is ArgumentException or NotSupportedException ? Loc["ConversionUnavailable"] : ex.Message;
         }
     }
 }

@@ -149,6 +149,98 @@ public sealed class StorageTests
     }
 
     [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public async Task PreserveDeclarationsAcrossEditsAndRestores(bool prepaid)
+    {
+        var mapper = new BlazorInvoiceMapper();
+        var xml = mapper.ToXml(ZugferdTests.GetInvoiceAnnDto());
+        var total = xml.LegalMonetaryTotal;
+        if (prepaid) total.PrepaidAmount = new() { CurrencyID = "EUR", Value = 119m };
+        else total.PayableRoundingAmount = new() { CurrencyID = "EUR", Value = 0.01m };
+        total.PayableAmount.Value = prepaid ? 0m : 119.01m;
+        var dto = mapper.FromXml(xml);
+        dto.SellerParty.Name = "";
+        dto.AdditionalNotes.Add("Keep me");
+        var info = new InvoiceDtoInfo { InvoiceDto = dto };
+        int id = await invoices.CreateAsync(info, true);
+        var reopened = (await invoices.GetByIdAsync(id))!.Info;
+        reopened.InvoiceDto.BuyerParty.BuyerReference = "New reference";
+        reopened.InvoiceDto.UpdateAmount();
+        await invoices.UpdateAsync(id, reopened);
+        await invoices.SaveDraftAsync(new(id, reopened));
+        var backup = await store.Read(BackupData.Snapshot);
+        using var file = new MemoryStream(Encoding.ASCII.GetBytes(await backup.Encode()));
+        await invoices.ClearAsync();
+        await invoices.ClearDraftAsync(id);
+        await store.Write((await BackupData.Decode(file)).Replace);
+        Assert.AreEqual("c/o test", (await invoices.LoadDraftAsync())!.Data.InvoiceDto.BuyerParty.AdditionalStreetName);
+        var saved = (await invoices.GetByIdAsync(id))!.Info;
+        Assert.AreEqual("New reference", saved.InvoiceDto.BuyerParty.BuyerReference);
+        Assert.AreEqual("Keep me", saved.InvoiceDto.AdditionalNotes.Single());
+        Assert.AreEqual(total.PayableAmount.Value, mapper.ToXml(saved.InvoiceDto).LegalMonetaryTotal.PayableAmount.Value);
+        Assert.AreEqual(JsonSerializer.Serialize(dto.TaxTotals), JsonSerializer.Serialize(saved.InvoiceDto.TaxTotals));
+        Assert.IsFalse(InvoiceConversion.TryGet(saved.InvoiceDto, true, out _));
+        Assert.Throws<NotSupportedException>(() => ZugferdMapper.MapToZugferd(saved.InvoiceDto));
+        await store.Write(db => db.Execute("UPDATE Invoices SET Net=1, Gross=1"));
+        Assert.IsTrue(await store.Write(InvoiceRepository.RefreshIndex));
+        Assert.IsFalse(await store.Write(InvoiceRepository.RefreshIndex));
+        var row = (await invoices.GetFilteredListAsync(new()
+        {
+            Minimum = total.PayableAmount.Value, Maximum = total.PayableAmount.Value, Search = "Seller Name"
+        })).Single();
+        Assert.AreEqual(119d, row.GrossAmount);
+        Assert.AreEqual(100d, row.TaxExclusiveAmount);
+        Assert.AreEqual((double)total.PayableAmount.Value, row.PayableAmount);
+        Assert.AreEqual("Seller Name", row.SellerName);
+        saved.InvoiceDto.GlobalTax = 7;
+        await Assert.ThrowsAsync<InvalidOperationException>(() => invoices.UpdateAsync(id, saved));
+        Assert.AreEqual(19d, (await invoices.GetByIdAsync(id))!.Info.InvoiceDto.GlobalTax);
+        saved.InvoiceDto.InvoiceLines[0].Quantity = 2;
+        Assert.Throws<InvalidOperationException>(saved.InvoiceDto.UpdateAmount);
+    }
+
+    [TestMethod]
+    public async Task ImportsDoNotMergeConflictingRegistrationsOrBlankAccounts()
+    {
+        var service = new InvoiceService(new ConfigService(store), invoices, null!,
+            new SellerRepository(store), new BuyerRepository(store), new PaymentsRepository(store));
+        var first = ZugferdTests.GetInvoiceAnnDto();
+        var second = ZugferdTests.GetInvoiceAnnDto();
+        first.SellerParty.CompanyId = "REG-1";
+        second.SellerParty.CompanyId = "REG-2";
+        first.BuyerParty.Name = second.BuyerParty.Name = "";
+        first.PaymentMeans = new() { PaymentMeansTypeCode = "10" };
+        second.PaymentMeans = new() { PaymentMeansTypeCode = "10" };
+        var a = await service.ImportInvoice(first);
+        var b = await service.ImportInvoice(second);
+        Assert.IsNotNull(a.Info, a.Error);
+        Assert.IsNotNull(b.Info, b.Error);
+        Assert.AreNotEqual(a.Info.PaymentId, b.Info.PaymentId);
+        Assert.AreNotEqual(a.Info.SellerId, b.Info.SellerId);
+        Assert.AreEqual(a.Info.BuyerId, b.Info.BuyerId);
+    }
+
+    [TestMethod]
+    public async Task AdjustmentsChangeIndexedNetBeforeVat()
+    {
+        var dto = ZugferdTests.GetInvoiceAnnDto();
+        var mapper = new BlazorInvoiceMapper();
+        dto.AllowanceCharges.Add(new()
+        {
+            ChargeIndicator = false,
+            AllowanceAmount = new() { CurrencyID = "EUR", Value = 10m },
+            TaxCategory = mapper.ToXml(dto).InvoiceLines[0].Item.ClassifiedTaxCategory
+        });
+        var declared = mapper.FromXml(mapper.ToXml(dto));
+        await invoices.CreateAsync(new() { InvoiceDto = declared }, true);
+        var item = (await invoices.GetListAsync()).Single();
+        Assert.AreEqual(90d, item.TaxExclusiveAmount);
+        Assert.AreEqual(107.10d, item.GrossAmount);
+        Assert.IsFalse(InvoiceConversion.TryGet(declared, false, out _));
+    }
+
+    [TestMethod]
     public async Task BackupRoundTripAndRollback()
     {
         var dto = ZugferdTests.GetInvoiceAnnDto();
@@ -203,11 +295,11 @@ public sealed class StorageTests
               "PaymentMeans":[{"key":5,"value":{"id":5,"payment":{"name":"Bank"}}}],
               "AppConfig":[{"key":"app","value":{"cultureName":"es"}}],
               "Drafts":[{"key":"Buyers-draft","value":{"id":"Buyers-draft","entityType":"Buyers",
-                 "entityId":0,"data":{"name":"Unfinished"},"updatedAt":"2026-02-11T00:00:00Z"}}],
+                 "entityId":0,"data":{"name":"Unfinished","additionalStreetName":"Floor 3"},"updatedAt":"2026-02-11T00:00:00Z"}}],
               "Invoices":[{"key":123,"value":{"id":123,"isPaid":true,"isImported":true,"year":2024,
                 "info":{"buyerId":17,"sellerId":9,"paymentId":5,"invoiceDto":{
                   "id":"BE-123","issueDate":"2025-12-20T00:00:00","documentCurrencyCode":"EUR",
-                  "sellerParty":{"name":"Seller"},"buyerParty":{"name":"Buyer"},"paymentMeans":{},
+                  "sellerParty":{"name":"Seller","companyId":"123/456"},"buyerParty":{"name":"Buyer","additionalStreetName":"Suite 12"},"paymentMeans":{},
                   "invoiceLines":[{"name":"Consulting","quantity":2,"unitPrice":25}],
                   "payableAmount":50,"additionalDocumentReferences":[{"id":"logo","content":"YWJjZA=="}]}}}}]}}
             """;
@@ -222,6 +314,10 @@ public sealed class StorageTests
         Assert.AreEqual(123, (await invoices.GetPageAsync(new() { Search = "sult", Year = 2025, IsPaid = true })).Items.Single().Id);
         var info = (await invoices.GetByIdAsync(123))!.Info;
         Assert.AreEqual("YWJjZA==", info.InvoiceDto.AdditionalDocumentReferences.Single().Content);
+        Assert.AreEqual("123/456", info.InvoiceDto.SellerParty.LocalTaxNumber());
+        Assert.IsNull(info.InvoiceDto.SellerParty.CompanyId);
+        Assert.AreEqual("Suite 12", info.InvoiceDto.BuyerParty.AdditionalStreetName);
+        Assert.AreEqual("Floor 3", (await new BuyerRepository(store).LoadDraftAsync())!.Data.AdditionalStreetName);
         Assert.AreEqual(17, info.BuyerId);
         Assert.AreEqual(124, await invoices.CreateAsync(info));
     }
@@ -248,7 +344,7 @@ public sealed class StorageTests
         {
             await db.Execute("""
                 WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<10001)
-                INSERT INTO Invoices SELECT i,'{}','ABC','2026-01-15',2026,'A','B','EUR',100,90,1,0,0 FROM n
+                INSERT INTO Invoices SELECT i,'{}','ABC','2026-01-15',2026,'A','B','EUR',100,90,1,0,0,100 FROM n
                 """);
             return await db.Execute("INSERT INTO InvoiceSearch(rowid,Content) SELECT Id,'abc' FROM Invoices");
         });

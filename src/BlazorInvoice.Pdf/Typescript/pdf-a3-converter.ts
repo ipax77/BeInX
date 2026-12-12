@@ -11,9 +11,9 @@ export class PdfA3Converter {
         this.setDocumentId(doc, hexId);
         const iccBuffer = await this.loadIccProfile();
         this.setColorProfile(doc, iccBuffer);
-        doc.setAuthor(invoiceDto.sellerParty.name)
-        doc.setProducer(invoiceDto.sellerParty.name)
-        doc.setCreator(invoiceDto.sellerParty.name)
+        doc.setAuthor((invoiceDto.sellerParty.name?.trim() || invoiceDto.sellerParty.registrationName))
+        doc.setProducer((invoiceDto.sellerParty.name?.trim() || invoiceDto.sellerParty.registrationName))
+        doc.setCreator((invoiceDto.sellerParty.name?.trim() || invoiceDto.sellerParty.registrationName))
         doc.setTitle(invoiceDto.id)
         doc.setCreationDate(new Date(invoiceDto.issueDate))
         doc.setModificationDate(new Date(invoiceDto.issueDate))
@@ -65,7 +65,7 @@ export class PdfA3Converter {
     private addMetadata(doc: PDFDocument, invoiceDto: InvoiceDto): void {
         const date = new Date(invoiceDto.issueDate);
         const issueDateUTC = date.toISOString();
-        const sellerName = this.escapeXmlText(invoiceDto.sellerParty.name);
+        const sellerName = this.escapeXmlText((invoiceDto.sellerParty.name?.trim() || invoiceDto.sellerParty.registrationName));
         const invoiceId = this.escapeXmlText(invoiceDto.id);
         const metadataXML = `
             <?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?>

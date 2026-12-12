@@ -1,4 +1,5 @@
 using Microsoft.Playwright;
+using System.Xml.Linq;
 using Microsoft.Playwright.MSTest;
 using System.Text.RegularExpressions;
 
@@ -17,6 +18,60 @@ public sealed class InvoiceTest : BeInXPageTest
     }
 
     [TestMethod]
+    [DataRow("en", "Create Sample Invoice", "Add New Line", "Unit of measure")]
+    [DataRow("de", "Beispielrechnung erstellen", "Neue Position hinzufügen", "Maßeinheit")]
+    [DataRow("fr", "Créer une facture d'exemple", "Ajouter une nouvelle ligne", "Unité de mesure")]
+    [DataRow("es", "Crear factura de ejemplo", "Agregar nueva línea", "Unidad de medida")]
+    [DataRow("it", "Create Sample Invoice", "Add New Line", "Unit of measure")]
+    public async Task LocalizedHelpAndPdf(string culture, string sample, string add, string help)
+    {
+        await Page.AddInitScriptAsync($"localStorage.setItem('BlazorCulture', '{culture}')");
+        await Page.GotoAsync(AppUrl + "invoice");
+        await Page.GetByRole(AriaRole.Button, new() { Name = sample }).ClickAsync();
+        await Expect(Page.Locator("iframe[src^='blob:']")).ToBeVisibleAsync();
+        await Page.GetByRole(AriaRole.Button, new() { Name = add }).ClickAsync();
+        await Expect(Page.Locator("#bt130desc")).ToBeVisibleAsync();
+        await Expect(Page.Locator("#bt130desc")).ToContainTextAsync(help);
+        await Expect(Page.Locator("#bt130")).ToHaveAttributeAsync("aria-describedby", "bt130desc");
+    }
+
+    [TestMethod]
+    public async Task PrepaidInvoiceStaysPaidAfterReferenceEdit()
+    {
+        ILocator Button(string name) => Page.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
+        await Page.GotoAsync(AppUrl + "invoice");
+        await Button("Create Sample Invoice").ClickAsync();
+        await Page.Locator("button[aria-controls=xmlText]").ClickAsync();
+        var xml = XDocument.Parse(await Page.Locator("#xmlText textarea").InputValueAsync());
+        var due = xml.Descendants().Single(e => e.Name.LocalName == "PayableAmount");
+        due.AddBeforeSelf(new XElement(due.Name.Namespace + "PrepaidAmount", due.Attributes(), due.Value));
+        due.Value = "0.00";
+        xml.Root!.Elements().Single(e => e.Name.LocalName == "ID").Value = "PREPAID";
+
+        await Page.GotoAsync(AppUrl + "import");
+        await Page.Locator("textarea").FillAsync(xml.ToString());
+        await Page.Locator("textarea").BlurAsync();
+        await Expect(Button("Import")).ToBeEnabledAsync(new() { Timeout = 45000 });
+        await Expect(Page.Locator("#zugferd-tab")).ToBeDisabledAsync();
+        await Button("Import").ClickAsync();
+        await Expect(Page.GetByText("Invoice saved successfully.")).ToBeVisibleAsync();
+        await Page.GotoAsync(AppUrl + "invoices");
+        var row = Page.GetByRole(AriaRole.Row).Filter(new() { HasText = "PREPAID" });
+        await Expect(row).ToContainTextAsync("0.00 EUR");
+        await row.GetByRole(AriaRole.Button, new() { Name = "Edit", Exact = true }).ClickAsync();
+        await Expect(Page.Locator("#tax")).ToBeDisabledAsync();
+        await Expect(Button("Export")).ToBeDisabledAsync();
+        await Page.FillAsync("#invoiceReference", "NEW-REF");
+        await Button("Save").ClickAsync();
+        await Expect(Page.GetByText("Invoice saved successfully.")).ToBeVisibleAsync();
+        await Page.ReloadAsync();
+        await Expect(Page.Locator("#invoiceReference")).ToHaveValueAsync("NEW-REF");
+        await Page.Locator("button[aria-controls=xmlText]").ClickAsync();
+        var saved = XDocument.Parse(await Page.Locator("#xmlText textarea").InputValueAsync());
+        Assert.AreEqual(0m, (decimal)saved.Descendants().Single(e => e.Name.LocalName == "PayableAmount"));
+    }
+
+    [TestMethod]
     public async Task CanCreateInvoice()
     {
         await Page.GotoAsync(AppUrl);
@@ -28,8 +83,8 @@ public sealed class InvoiceTest : BeInXPageTest
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Select or Create Seller", RegexOptions.IgnoreCase) }).ClickAsync();
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Add New Seller", RegexOptions.IgnoreCase) }).ClickAsync();
 
-        await Page.FillAsync("#bt27", "Test Seller");         // Name
-        await Page.FillAsync("#bt28", "My Registration");     // Registration Name
+        await Page.FillAsync("#bt28", "Test Seller");         // Name
+        await Page.FillAsync("#bt27", "My Registration");     // Registration Name
         await Page.FillAsync("#bt35", "Main Street 1");       // Street Name
         await Page.FillAsync("#bt38", "12345");               // Postal Zone
         await Page.FillAsync("#bt37", "Test City");           // City Name
@@ -38,7 +93,7 @@ public sealed class InvoiceTest : BeInXPageTest
         await Page.FillAsync("#bt43", "test@example.com");    // Email
         await Page.FillAsync("#btweb", "https://example.com");// Website
         await Page.FillAsync("#bt31", "DE999999999");         // Tax ID
-        await Page.FillAsync("#bt32", "123/4567/8901");       // Company ID
+        await Page.FillAsync("#bt32", "123/4567/8901");       // Local tax number
 
         await Page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
         await Expect(Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Edit Seller", RegexOptions.IgnoreCase) })).ToHaveCountAsync(1);
@@ -46,14 +101,14 @@ public sealed class InvoiceTest : BeInXPageTest
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Select or Create Buyer", RegexOptions.IgnoreCase) }).ClickAsync();
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Add New Buyer", RegexOptions.IgnoreCase) }).ClickAsync();
 
-        await Page.FillAsync("#bt27", "Test Buyer");         // Name
-        await Page.FillAsync("#bt28", "My Registration");     // Registration Name
-        await Page.FillAsync("#bt35", "Main Street 1");       // Street Name
-        await Page.FillAsync("#bt38", "12345");               // Postal Zone
-        await Page.FillAsync("#bt37", "Test City");           // City Name
-        await Page.FillAsync("#bt40", "DE");                  // Country
-        await Page.FillAsync("#bt42", "0123456789");          // Telephone
-        await Page.FillAsync("#bt43", "test@example.com");    // Email
+        await Page.FillAsync("#bt45", "Test Buyer");         // Name
+        await Page.FillAsync("#bt44", "My Registration");     // Registration Name
+        await Page.FillAsync("#bt50", "Main Street 1");       // Street Name
+        await Page.FillAsync("#bt53", "12345");               // Postal Zone
+        await Page.FillAsync("#bt52", "Test City");           // City Name
+        await Page.FillAsync("#bt55", "DE");                  // Country
+        await Page.FillAsync("#bt57", "0123456789");          // Telephone
+        await Page.FillAsync("#bt58", "test@example.com");    // Email
         await Page.FillAsync("#bt10", "test@example.com");    // Buyer Reference
 
         await Page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
@@ -65,7 +120,7 @@ public sealed class InvoiceTest : BeInXPageTest
         await Page.FillAsync("#name", "Test Bank");                // Name
         await Page.FillAsync("#iban", "DE12345678901234567890");   // Registration Name
         await Page.FillAsync("#bic", "TESTDEFFXXX");               // Street Name
-        await Page.FillAsync("#bt81", "30");                       // Street Name
+        await Page.SelectOptionAsync("#bt81", "30");                       // Street Name
 
         await Page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
         await Expect(Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Edit Payment Means", RegexOptions.IgnoreCase) })).ToHaveCountAsync(1);

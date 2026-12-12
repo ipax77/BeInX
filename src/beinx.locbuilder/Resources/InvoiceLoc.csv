@@ -1,11 +1,11 @@
 Name;Value;Value_de-De;Value_es-ES;Value_fr-FR
 BT-1;A unique identifier of the invoice that identifies it in the seller's system. ;Eine eindeutige Kennung der Rechnung, die diese im System des Verkäufers identifiziert.;Un identificador único de la factura que la identifica en el sistema del vendedor. ;Un identifiant unique de la facture qui l'identifie dans le système du vendeur.
 BT-2;The date the invoice was issued. ;Das Datum, an dem die Rechnung ausgestellt wurde.;La fecha en que se emitió la factura. ;La date à laquelle la facture a été émise. 
-BT-9;The due date of the invoice amount. ;Das Fälligkeitsdatum des Rechnungsbetrages.;La fecha de vencimiento del importe de la factura. ;La date d'échéance du montant de la facture.
+BT-9;For a positive amount due (BT-115), enter a due date or payment terms (BT-20).;Bei positivem Zahlbetrag (BT-115) Fälligkeitsdatum oder Zahlungsbedingungen (BT-20) angeben.;Si el importe pendiente (BT-115) es positivo, indique el vencimiento o las condiciones de pago (BT-20).;Si le montant dû (BT-115) est positif, indiquez une échéance ou les conditions de paiement (BT-20).
 BT-3;A code indicating the functional type of the invoice. ;Ein Code, der den Funktionstyp der Rechnung angibt.;Un código que indica el tipo funcional de la factura. ;Un code indiquant le type fonctionnel de la facture. 
 BT-5;The currency in which all invoice amounts are stated.;Die Währung, in der alle Rechnungsbeträge angegeben werden.;La moneda en la que se expresan todos los importes de la factura.;La devise dans laquelle tous les montants de la facture sont indiqués.
 BT-10;An identifier assigned by the buyer and used for internal management purposes. ;Ein vom Erwerber zugewiesener und für interne Lenkungszwecke benutzter Bezeichner.;Un identificador asignado por el comprador y utilizado para fines de gestión interna. ;Un identifiant attribué par l'acheteur et utilisé à des fins de gestion interne. 
-BT-20;A text description of the payment terms applicable to the amount due.;Eine Textbeschreibung der Zahlungsbedingungen, die für den fälligen Zahlungsbetrag gelten.;Una descripción textual de las condiciones de pago aplicables al importe adeudado.;Une description textuelle des conditions de paiement applicables au montant dû.
+BT-20;Payment terms. If BT-115 is positive, provide these terms or a due date (BT-9).;Zahlungsbedingungen. Bei positivem BT-115 diese oder ein Fälligkeitsdatum (BT-9) angeben.;Condiciones de pago. Si BT-115 es positivo, indique estas condiciones o el vencimiento (BT-9).;Conditions de paiement. Si BT-115 est positif, indiquez ces conditions ou une échéance (BT-9).
 BT-27;The full name under which the seller is registered in the national register for legal entities or as a taxable person, or otherwise operates as a business entity (company name). ;Der vollständige Name, unter dem der Verkäufer im nationalen Register für juristische Personen oder als steuerpflichtige Person eingetragen ist oder anderweitig als Person(en) handelt (Firma).;El nombre completo con el que el vendedor está registrado en el registro nacional de entidades legales o como persona sujeta a impuestos, o actúa de otra manera como entidad comercial (nombre de la empresa). ;Le nom complet sous lequel le vendeur est enregistré dans le registre national des entités juridiques ou en tant que personne assujettie à la TVA, ou agit autrement en tant qu'entité commerciale (nom de l'entreprise). 
 BT-28;A name by which the seller is known, if different from the seller's legal name.;Ein Name, unter dem der Verkäufer bekannt ist, sofern abweichend vom Namen des Verkäufers.;Un nombre con el que se conoce al vendedor, si difiere del nombre legal del vendedor.;Un nom sous lequel le vendeur est connu, s’il est différent de son nom légal.
 BT-35;"The main line in an address. This is typically either the street name and house number or the text ""P.O. Box"" followed by the P.O. Box number. ";Die Hauptzeile in einer Anschrift. Üblicherweise ist dies entweder Strasse und Hausnummer oder der Text „Postfach“ gefolgt von der Postfachnummer.;"La línea principal en una dirección. Normalmente, esto es el nombre de la calle y el número de la casa, o el texto ""Apartado de correos"" seguido del número del apartado. ";"La ligne principale d'une adresse. Cela correspond généralement au nom de la rue et au numéro de maison, ou au texte ""Boîte postale"" suivi du numéro de boîte postale. "
@@ -19,17 +19,17 @@ BT-41;Details of a contact person or contact point (such as the name of a person
 BT-42;Telephone number of the contact person or contact point. ;Telefonnummer des Ansprechpartners oder der Kontaktstelle.;Número de teléfono de la persona de contacto o del punto de contacto. ;Numéro de téléphone de la personne de contact ou du point de contact.
 BT-43;An email address of the contact person or contact point. ;Eine E-Mail-Adresse des Ansprechpartners oder der Kontaktstelle.;Una dirección de correo electrónico de la persona de contacto o del punto de contacto. ;Une adresse e-mail de la personne de contact ou du point de contact. 
 BT-81;The expected or used means of payment expressed as a code.;Das als Code ausgedrückte erwartete oder genutzte Zahlungsmittel.;El medio de pago esperado o utilizado expresado como un código.;Le moyen de paiement prévu ou utilisé, exprimé sous forme de code.
-BT-118;The code for the VAT category applicable to the invoiced item.;Der Code der für den in Rechnung gestellten Posten geltenden Umsatzsteuerkategorie.;El código de la categoría del IVA aplicable al artículo facturado.;Le code de la catégorie de TVA applicable à l'article facturé.
-BT-118-global;Encoded designation of the VAT category, e.g., 'S' for standard.;Codierte Bezeichnung der Umsatzsteuerkategorie, z.B. 'S' für Standard.;Denominación codificada de la categoría del IVA, por ejemplo, 'S' para estándar.;Désignation codée de la catégorie de TVA, par exemple 'S' pour standard.
-BT-119;The percentage of VAT applicable to the invoiced item.;Der Prozentsatz der Umsatzsteuer, der für den in Rechnung gestellten Posten gilt.;El porcentaje de IVA aplicable al artículo facturado.;Le pourcentage de TVA applicable à l'article facturé.
+BT-118;VAT category in the tax breakdown (BG-23).;Umsatzsteuerkategorie der Steueraufschlüsselung (BG-23).;Categoría de IVA en el desglose fiscal (BG-23).;Catégorie de TVA dans la ventilation fiscale (BG-23).
+BT-118-global;Default VAT category for new lines (BT-151). Imported line categories take priority.;Standardkategorie für neue Positionen (BT-151). Importierte Positionskategorien haben Vorrang.;Categoría de IVA predeterminada para líneas nuevas (BT-151). Prevalecen las categorías importadas.;Catégorie de TVA par défaut des nouvelles lignes (BT-151). Les catégories importées sont prioritaires.
+BT-119;VAT rate in the tax breakdown (BG-23).;Steuersatz in der Steueraufschlüsselung (BG-23).;Tipo de IVA en el desglose fiscal (BG-23).;Taux de TVA dans la ventilation fiscale (BG-23).
 BT-127;A text note containing unstructured information relevant to the invoice line item.;Ein Textvermerk, der unstrukturierte Informationen enthält, die für die Rechnungsposition maßgeblich sind.;Una nota de texto que contiene información no estructurada relevante para la línea de factura.;Une note textuelle contenant des informations non structurées pertinentes pour la ligne de facture.
 BT-128;An identifier provided by the seller for an item to which the invoice line refers.;Eine vom Verkäufer angegebene Kennung für ein Objekt, auf das sich die Rechnungsposition bezieht.;Un identificador proporcionado por el vendedor para un objeto al que se refiere la línea de factura.;Un identifiant fourni par le vendeur pour un objet auquel se réfère la ligne de facture.
 BT-129;The quantity of the individual items (goods or services) invoiced in the respective line.;Die Menge zu dem in der betreffenden Zeile in Rechnung gestellten Einzelposten (Waren oder Dienstleistungen).;La cantidad de los artículos individuales (bienes o servicios) facturados en la línea correspondiente.;La quantité des articles individuels (biens ou services) facturés dans la ligne correspondante.
 BT-131;The total amount of the invoice line. This is the amount excluding VAT but including all discounts, charges, and other applicable taxes related to the invoice line.;Der Gesamtbetrag der Rechnungsposition. Dies ist der Betrag ohne Umsatzsteuer, aber einschließlich aller für die Rechnungsposition geltenden Nachlässe und Abgaben sowie sonstiger anfallender Steuern.;El importe total de la línea de factura. Este es el importe sin incluir el IVA, pero incluyendo todos los descuentos, cargos y otros impuestos aplicables a la línea de factura.;Le montant total de la ligne de facture. Il s'agit du montant hors TVA, mais incluant tous les remises, charges et autres taxes applicables à la ligne de facture.
 BT-133;A text value indicating where the relevant data should be recorded in the buyer's financial accounts.;Ein Textwert, der angibt, an welcher Stelle die betreffenden Daten in den Finanzkonten des Erwerbers zu buchen sind.;Un valor de texto que indica dónde deben registrarse los datos correspondientes en las cuentas financieras del comprador.;Une valeur textuelle indiquant où les données pertinentes doivent être enregistrées dans les comptes financiers de l'acheteur.
-BT-134;The date on which the billing period for the relevant invoice line begins.;Das Datum, an dem der Abrechnungszeitraum der betreffenden Rechnungsposition beginnt.;La fecha en que comienza el período de facturación de la línea de factura correspondiente.;La date de début de la période de facturation pour la ligne de facture concernée.
-BT-135;The date on which the billing period for the relevant invoice line ends.;Das Datum, an dem der Abrechnungszeitraum der betreffenden Rechnungsposition endet.;La fecha en que finaliza el período de facturación de la línea de factura correspondiente.;La date à laquelle se termine la période de facturation pour la ligne de facture concernée.
-BT-146;The price of an item, excluding VAT, after applying the discount applicable to this invoice line.;Der Preis eines Postens, ohne Umsatzsteuer, nach Abzug des für diese Rechnungsposition geltenden Rabatts.;El precio de un artículo, sin IVA, después de aplicar el descuento correspondiente a esta línea de factura.;Le prix d’un article, hors TVA, après déduction de la remise applicable à cette ligne de facture.
+BT-134;Line period start. Times help calculate hours locally. UBL includes dates only.;Beginn des Leistungszeitraums. Uhrzeiten dienen der lokalen Stundenberechnung. UBL enthält nur Datumswerte.;Inicio del período de la línea. Las horas permiten calcular la duración localmente. UBL solo incluye fechas.;Début de la période de la ligne. Les heures servent au calcul local de la durée. UBL ne contient que les dates.
+BT-135;Line period end. Times help calculate hours locally. UBL includes dates only.;Ende des Leistungszeitraums. Uhrzeiten dienen der lokalen Stundenberechnung. UBL enthält nur Datumswerte.;Fin del período de la línea. Las horas permiten calcular la duración localmente. UBL solo incluye fechas.;Fin de la période de la ligne. Les heures servent au calcul local de la durée. UBL ne contient que les dates.
+BT-146;Net item price after item price discount. The line net (BT-131) also accounts for quantity, price base and adjustments.;Nettoartikelpreis nach Preisnachlass. Der Positionsnettobetrag (BT-131) berücksichtigt auch Menge, Preisbasis und Zu- oder Abschläge.;Precio neto del artículo tras el descuento. El neto de línea (BT-131) también incluye cantidad, base de precio y ajustes.;Prix net de l’article après remise. Le montant net de ligne (BT-131) tient aussi compte de la quantité, de la base de prix et des ajustements.
 BT-147;The total discount subtracted from the gross item price to calculate the net item price.;Der gesamte zur Berechnung des Netto-Postenpreises vom Brutto-Postenpreis subtrahierte Rabatt.;El descuento total restado del precio bruto del artículo para calcular el precio neto del artículo.;Le rabais total soustrait du prix brut de l'article pour calculer le prix net de l'article.
 BT-149;The number of units for which the item price applies.;Die Anzahl von Einheiten, für die der Postenpreis gilt.;El número de unidades para las que se aplica el precio del artículo.;Le nombre d'unités pour lesquelles le prix de l'article s'applique.
 BT-153;A name of the item.;Ein Name des Postens.;Un nombre del artículo.;Un nom de l’article.
@@ -39,9 +39,9 @@ BT-156;Buyer's identifier for the item. (Optional);Käufer-Kennung des Postens. 
 BT-157;Standard identifier for the item. (Optional);Standard-Kennung des Postens. (Optional);Identificador estándar del artículo. (Opcional);Identifiant standard de l'article. (Optionnel)
 BT-160;"The name of the item's property, such as ""Color.""";"Der Name der Eigenschaft des Postens, wie z. B. ""Farbe"".";"El nombre de la propiedad del artículo, como ""Color.""";"Le nom de la propriété de l'article, comme ""Couleur."""
 BT-161;"The value of the item's property, such as ""red.""";"Der Wert der Eigenschaft des Postens, wie z. B. ""rot"".";"El valor de la propiedad del artículo, como ""rojo.""";"La valeur de la propriété de l'article, comme ""rouge."""
-BG-1;Invoice-relevant notes with references to the invoice subject.;Rechnungsrelevante Erläuterungen mit Hinweisen auf den Rechnungsbetreff.;Notas relevantes para la factura con referencias al asunto de la misma.;Notes pertinentes pour la facture avec des références à l’objet de celle-ci.
-GlobalTaxScheme;Name of the global tax scheme, defaults to 'VAT'.;Name des globalen Steuersystems, Standardwert ist 'VAT'.;Nombre del régimen fiscal global, por defecto es 'VAT'.;Nom du régime fiscal global, la valeur par défaut est 'VAT'.
-GlobalTax;The tax rate for all invoice items. 0% means small business regulation applies.;Der Steuersatz für alle Rechnungspositionen. 0% bedeutet Kleinunternehmerregelung.;El tipo impositivo para todos los conceptos de la factura. 0% significa que se aplica el régimen de pequeña empresa.;Le taux de TVA pour toutes les lignes de facture. 0 % signifie que le régime de la petite entreprise s’applique.
+BG-1;First invoice note with optional subject (BT-21) and text (BT-22). Additional notes are preserved.;Erste Rechnungsnotiz mit optionalem Betreff (BT-21) und Text (BT-22). Weitere Notizen bleiben erhalten.;Primera nota con asunto opcional (BT-21) y texto (BT-22). Se conservan las demás notas.;Première note avec objet facultatif (BT-21) et texte (BT-22). Les autres notes sont conservées.
+GlobalTaxScheme;Default tax scheme for new lines, usually VAT.;Standardsteuersystem für neue Positionen, üblicherweise VAT.;Esquema fiscal predeterminado para líneas nuevas, normalmente VAT.;Régime fiscal par défaut des nouvelles lignes, généralement VAT.
+GlobalTax;Default VAT rate for new lines (BT-152). UBL applies the small business shortcut only to new invoices with category S at 0%.;Standardsteuersatz für neue Positionen (BT-152). UBL nutzt die Kleinunternehmerregel nur bei neuen Rechnungen mit Kategorie S und 0 %.;Tipo de IVA predeterminado para líneas nuevas (BT-152). UBL aplica la simplificación para pequeñas empresas solo a facturas nuevas de categoría S al 0 %.;Taux de TVA par défaut des nouvelles lignes (BT-152). UBL applique le régime des petites entreprises uniquement aux nouvelles factures de catégorie S à 0 %.
 LID;Auto generated ID;Automatisch generierte ID;ID generada automáticamente;ID généré automatiquement
 Dashboard;Dashboard;Dashboard;Panel de control;Tableau de bord
 Invoice;Invoice;Rechnung;Factura;Facture
@@ -102,7 +102,7 @@ Remove;Remove;Entfernen;Eliminar;Supprimer
 Validation;Validation;Validierung;Validación;Validation
 LineImpDesc;Paste your time tracking data in the following tab-separated format (TSV). Each line should include:;Fügen Sie Ihre Zeiterfassungsdaten im folgenden tabulatorgetrennten Format (TSV) ein. Jede Zeile sollte enthalten:;Pegue sus datos de seguimiento de tiempo en el siguiente formato separado por tabulaciones (TSV). Cada línea debe incluir:;Collez vos données de suivi du temps au format suivant, séparé par des tabulations (TSV). Chaque ligne doit inclure :
 ImpDesc;Copy Paste the xml text here or select file;Kopieren Sie den XML-Text hierher oder wählen Sie eine Datei aus;Copie y pegue el texto XML aquí o seleccione un archivo;Copiez-collez le texte XML ici ou sélectionnez un fichier
-ValFailed;validation failed. Please check the XML structure.;Validierung fehlgeschlagen. Bitte überprüfen Sie die XML-Struktur.;La validación falló. Por favor, revise la estructura del XML.;Échec de la validation. Veuillez vérifier la structure du XML.
+ValFailed;Invoice validation failed. Check the structure, fields and business rules below.;Rechnungsprüfung fehlgeschlagen. Struktur, Felder und Geschäftsregeln unten prüfen.;Error de validación. Revise la estructura, los campos y las reglas de negocio.;Échec de la validation. Vérifiez la structure, les champs et les règles métier ci-dessous.
 ParseFailed;Failed to parse XML.;XML konnte nicht geparst werden.;No se pudo analizar el XML.;Échec de l’analyse du XML.
 Delete;Delete;Löschen;Eliminar;Supprimer
 DeleteInvoice;Are you sure you want to delete this invoice?;Möchten Sie diese Rechnung wirklich löschen?;¿Está seguro de que desea eliminar esta factura?;Êtes-vous sûr de vouloir supprimer cette facture ?
@@ -205,8 +205,8 @@ Refresh;Refresh;Aktualisieren;Actualizar;Rafraîchir
 AdvancedFilters;Advanced filters;Erweiterte Filter;Filtros avanzados;Filtres avancés
 DateFrom;Issued from;Ausgestellt ab;Emitida desde;Émise à partir du
 DateTo;Issued through;Ausgestellt bis;Emitida hasta;Émise jusqu’au
-Minimum;Minimum amount;Mindestbetrag;Importe mínimo;Montant minimum
-Maximum;Maximum amount;Höchstbetrag;Importe máximo;Montant maximum
+Minimum;Minimum amount due;Mindestzahlbetrag;Importe pendiente mínimo;Montant dû minimal
+Maximum;Maximum amount due;Höchstzahlbetrag;Importe pendiente máximo;Montant dû maximal
 Currency;Currency;Währung;Moneda;Devise
 Origin;Origin;Herkunft;Origen;Origine
 Imported;Imported;Importiert;Importada;Importée
@@ -258,3 +258,91 @@ RestorePending;A temporary local recovery copy is ready. Continue with the passk
 ContinueRestore;Continue with passkey;Mit Passkey fortfahren;Continuar con clave de acceso;Continuer avec la clé d’accès
 RestoreRecovered;Restore did not complete. BeInX recovered your original data and encryption settings.;Wiederherstellung nicht abgeschlossen. BeInX hat Ihre ursprünglichen Daten und Verschlüsselungseinstellungen wiederhergestellt.;La restauración no se completó. BeInX recuperó los datos y ajustes de cifrado originales.;La restauration a échoué. BeInX a rétabli vos données et paramètres de chiffrement d’origine.
 RecoveryBlocked;BeInX could not verify local recovery files. Close other tabs and retry. Keep your backup and do not clear site data.;BeInX konnte die lokalen Wiederherstellungsdateien nicht prüfen. Schließen Sie andere Tabs und versuchen Sie es erneut. Behalten Sie Ihre Sicherung und löschen Sie keine Websitedaten.;BeInX no pudo verificar la recuperación local. Cierre otras pestañas y reintente. Conserve su copia y no borre los datos del sitio.;BeInX n’a pas pu vérifier les fichiers de récupération. Fermez les autres onglets et réessayez. Gardez votre sauvegarde et ne supprimez pas les données du site.
+BT-30;Seller’s legal registration number, e.g. commercial register number.;Registernummer des Verkäufers, z. B. Handelsregisternummer.;Número de registro legal del vendedor, por ejemplo del registro mercantil.;Numéro d’immatriculation du vendeur au registre légal.
+BT-34;Seller’s electronic address and scheme. Leave both blank to use contact email (EM).;Elektronische Adresse und Schema des Verkäufers. Beide leer lassen, um die Kontakt-E-Mail (EM) zu verwenden.;Dirección electrónica y esquema del vendedor. Deje ambos en blanco para usar el correo de contacto (EM).;Adresse électronique et schéma du vendeur. Laissez les deux champs vides pour utiliser le courriel de contact (EM).
+BT-44;Buyer’s full legal name.;Vollständiger rechtlicher Name des Käufers.;Razón social completa del comprador.;Dénomination sociale complète de l’acheteur.
+BT-45;Optional trading name of the buyer.;Optionaler Handelsname des Käufers.;Nombre comercial opcional del comprador.;Nom commercial facultatif de l’acheteur.
+BT-47;Buyer’s legal registration number.;Registernummer des Käufers.;Número de registro legal del comprador.;Numéro d’immatriculation de l’acheteur.
+BT-48;Buyer’s VAT identification number.;Umsatzsteuer-ID des Käufers.;Número de IVA del comprador.;Numéro de TVA de l’acheteur.
+BT-49;Buyer’s electronic address and scheme. Leave both blank to use contact email (EM). Changing the email keeps an explicit address.;Elektronische Adresse und Schema des Käufers. Beide leer lassen für Kontakt-E-Mail (EM). Eine eingetragene Adresse bleibt bei E-Mail-Änderungen erhalten.;Dirección electrónica y esquema del comprador. Deje ambos vacíos para usar el correo de contacto (EM). Cambiar el correo conserva la dirección explícita.;Adresse électronique et schéma de l’acheteur. Laissez les deux champs vides pour utiliser le courriel de contact (EM). Le changement du courriel conserve l’adresse explicite.
+BT-50;First line of the buyer’s address.;Erste Adresszeile des Käufers.;Primera línea de la dirección del comprador.;Première ligne de l’adresse de l’acheteur.
+BT-51;Second line of the buyer’s address.;Zweite Adresszeile des Käufers.;Segunda línea de la dirección del comprador.;Deuxième ligne de l’adresse de l’acheteur.
+BT-52;City in the buyer’s address.;Ort der Käuferanschrift.;Localidad del comprador.;Ville de l’acheteur.
+BT-53;Buyer’s postal code.;Postleitzahl des Käufers.;Código postal del comprador.;Code postal de l’acheteur.
+BT-55;Buyer’s country code.;Ländercode des Käufers.;Código de país del comprador.;Code pays de l’acheteur.
+BT-57;Phone number of the buyer’s contact.;Telefonnummer des Käuferkontakts.;Teléfono de contacto del comprador.;Téléphone du contact de l’acheteur.
+BT-58;Buyer’s contact email. Required if BT-49 is empty.;Kontakt-E-Mail des Käufers. Erforderlich, wenn BT-49 leer ist.;Correo de contacto del comprador. Obligatorio si BT-49 está vacío.;Courriel de contact de l’acheteur. Obligatoire si BT-49 est vide.
+BT-84;Account identifier for the transfer, such as an IBAN.;Kontokennung für die Überweisung, z. B. IBAN.;Identificador de la cuenta para la transferencia, por ejemplo el IBAN.;Identifiant du compte pour le virement, par exemple l’IBAN.
+BT-85;Name of the payment account or account holder.;Bezeichnung des Zahlungskontos oder Name des Kontoinhabers.;Nombre de la cuenta de pago o del titular.;Nom du compte de paiement ou de son titulaire.
+BT-86;Payment service provider identifier, such as a BIC.;Kennung des Zahlungsdienstleisters, z. B. BIC.;Identificador del proveedor de pagos, por ejemplo el BIC.;Identifiant du prestataire de paiement, par exemple le BIC.
+BT-130;Unit of measure for the invoiced quantity, for example HUR for hours.;Maßeinheit der abgerechneten Menge, zum Beispiel HUR für Stunden.;Unidad de medida de la cantidad facturada, por ejemplo HUR para horas.;Unité de mesure de la quantité facturée, par exemple HUR pour les heures.
+AmountDue;Amount due;Zahlbetrag;Importe pendiente;Montant dû
+INV-EMAIL;Check the email address of the EM endpoint (BT-34 or BT-49).;E-Mail-Adresse des EM-Endpunkts prüfen (BT-34 oder BT-49).;Revise el correo de la dirección EM (BT-34 o BT-49).;Vérifiez le courriel de l’adresse EM (BT-34 ou BT-49).
+BR-DE-12;The delivery postcode (BT-78) cannot consist solely of symbols.;Die Lieferpostleitzahl (BT-78) darf nicht nur aus Sonderzeichen bestehen.;El código postal de entrega (BT-78) no puede contener solo símbolos.;Le code postal de livraison (BT-78) ne peut pas contenir uniquement des symboles.
+DeclaredAmountsLocked;This invoice declares its totals. Lines, VAT, type and currency are locked. Edit the reference or notes, or copy it to start a new invoice.;Diese Rechnung enthält festgelegte Summen. Positionen, Steuer, Typ und Währung sind gesperrt. Ändern Sie Referenz oder Notizen oder erstellen Sie eine Kopie.;Los totales están declarados. Las líneas, el IVA, el tipo y la moneda están bloqueados. Edite la referencia o las notas, o cree una copia.;Les totaux sont déclarés. Les lignes, la TVA, le type et la devise sont verrouillés. Modifiez la référence ou les notes, ou créez une copie.
+ConversionUnavailable;Conversion unavailable. Check VAT groups, adjustments, prepayments, rounding and payment method. PDF requires EUR and one hourly rate. Use the original XML for unsupported invoices.;Konvertierung nicht möglich. Steuergruppen, Zu- und Abschläge, Vorauszahlungen, Rundung und Zahlungsart prüfen. PDF erfordert EUR und einen einheitlichen Stundensatz. Verwenden Sie bei nicht unterstützten Rechnungen die Original-XML.;Conversión no disponible. Revise el IVA, ajustes, anticipos, redondeo y forma de pago. El PDF requiere EUR y una tarifa por hora única. Use el XML original si la factura no es compatible.;Conversion indisponible. Vérifiez la TVA, les ajustements, les acomptes, l’arrondi et le paiement. Le PDF exige des EUR et un tarif horaire unique. Utilisez le XML original pour les factures non prises en charge.
+InvalidEndpoint;Provide an electronic address with its scheme or a valid contact email.;Elektronische Adresse mit Schema oder gültige Kontakt-E-Mail angeben.;Indique una dirección electrónica con esquema o un correo de contacto válido.;Indiquez une adresse électronique avec son schéma ou un courriel de contact valide.
+ContactRequired;Enter a contact point if the trading name is blank.;Bei leerem Handelsnamen einen Ansprechpartner angeben.;Indique un contacto si no hay nombre comercial.;Indiquez un contact en l’absence de nom commercial.
+AccountRequired;Choose a credit transfer (30 or 58) and enter an account identifier.;Überweisung (30 oder 58) auswählen und Kontokennung angeben.;Seleccione transferencia (30 o 58) e indique la cuenta.;Choisissez un virement (30 ou 58) et indiquez le compte.
+LegalName;Legal name;Rechtlicher Name;Razón social;Dénomination sociale
+TradingName;Trading name (optional);Handelsname (optional);Nombre comercial (opcional);Nom commercial (facultatif)
+LegalId;Legal registration ID;Registernummer;Número de registro legal;Numéro d’immatriculation
+VatId;VAT ID;Umsatzsteuer-ID;Número de IVA;Numéro de TVA
+LocalTax;Tax number;Steuernummer;Número fiscal;Numéro fiscal
+Endpoint;Electronic address;Elektronische Adresse;Dirección electrónica;Adresse électronique
+EndpointScheme;Address scheme;Adressschema;Esquema de dirección;Schéma d’adresse
+ContactPoint;Contact point;Ansprechpartner;Persona de contacto;Point de contact
+AccountName;Account name;Kontobezeichnung;Nombre de la cuenta;Nom du compte
+AccountId;Account identifier (IBAN);Kontokennung (IBAN);Identificador de cuenta (IBAN);Identifiant du compte (IBAN)
+ProviderId;Provider identifier (BIC);Dienstleisterkennung (BIC);Identificador del proveedor (BIC);Identifiant du prestataire (BIC)
+Transfer;Credit transfer;Überweisung;Transferencia;Virement
+Name;Name;Name;Nombre;Nom
+Street Name;Street and number;Straße und Hausnummer;Calle y número;Rue et numéro
+Additional Street Name;Address line 2;Adresszeile 2;Segunda línea de dirección;Complément d’adresse
+City Name;City;Ort;Ciudad;Ville
+Postal Zone;Postal code;Postleitzahl;Código postal;Code postal
+Country;Country;Land;País;Pays
+Pick;Choose;Auswählen;Elegir;Choisir
+Website;Website;Website;Sitio web;Site web
+Phone;Contact phone;Telefon;Teléfono de contacto;Téléphone du contact
+Email;Contact email;Kontakt-E-Mail;Correo de contacto;Courriel du contact
+Logo;Logo;Logo;Logotipo;Logo
+Buyer Reference;Buyer reference;Käuferreferenz;Referencia del comprador;Référence de l’acheteur
+Payment Code;Payment code;Zahlungsart;Código de pago;Code de paiement
+Tax Category;VAT category;Steuerkategorie;Categoría de IVA;Catégorie de TVA
+Tax Scheme;Tax scheme;Steuersystem;Régimen fiscal;Régime fiscal
+TaxRate;VAT rate (%);Steuersatz (%);Tipo de IVA (%);Taux de TVA (%)
+InvoiceId;Invoice number;Rechnungsnummer;Número de factura;Numéro de facture
+InvoiceType;Invoice type;Rechnungstyp;Tipo de factura;Type de facture
+Due Date;Due date;Fälligkeitsdatum;Vencimiento;Échéance
+Terms;Payment terms;Zahlungsbedingungen;Condiciones de pago;Conditions de paiement
+Note;Note;Notiz;Nota;Note
+Auto generated Id;Automatic line ID;Automatische Positionsnummer;Identificador automático de línea;Identifiant de ligne automatique
+Calculate;Calculate;Berechnen;Calcular;Calculer
+Quantity Code;Quantity unit;Mengeneinheit;Unidad de cantidad;Unité de quantité
+LineNet;Line net;Positionsnettobetrag;Neto de línea;Montant net de ligne
+Start Date;Start date;Startdatum;Fecha de inicio;Date de début
+End Date;End date;Enddatum;Fecha de fin;Date de fin
+Validation Result;Validation result;Prüfergebnis;Resultado de validación;Résultat de validation
+Evaluation;Evaluation;Bewertung;Evaluación;Évaluation
+Conformity;Conformity;Konformität;Conformidad;Conformité
+Error;Error;Fehler;Error;Erreur
+Severity;Severity;Schweregrad;Gravedad;Gravité
+Rule;Rule;Regel;Regla;Règle
+Message;Message;Meldung;Mensaje;Message
+Exception;Exception;Ausnahme;Excepción;Exception
+The invoice is valid.;The invoice is valid.;Die Rechnung ist gültig.;La factura es válida.;La facture est valide.
+The invoice is not valid. Please check the errors above.;Check the reported errors before export.;Prüfen Sie die gemeldeten Fehler vor dem Export.;Revise los errores antes de exportar.;Vérifiez les erreurs avant l’exportation.
+Hide;Hide;Ausblenden;Ocultar;Masquer
+Show;Show;Anzeigen;Mostrar;Afficher
+Validating XML…;Validating XML…;XML wird geprüft…;Validando XML…;Validation XML en cours…
+XML parsed and validated successfully.;Invoice parsed and validated locally.;Rechnung lokal gelesen und geprüft.;Factura leída y validada localmente.;Facture lue et validée localement.
+Result;Result;Ergebnis;Resultado;Résultat
+Reset;Reset;Zurücksetzen;Restablecer;Réinitialiser
+Hide PDF;Hide PDF;PDF ausblenden;Ocultar PDF;Masquer PDF
+Show PDF;Show PDF;PDF anzeigen;Mostrar PDF;Afficher PDF
+Hide Xml;Hide XML;XML ausblenden;Ocultar XML;Masquer XML
+Show Xml;Show XML;XML anzeigen;Mostrar XML;Afficher XML
+Hide Json;Hide JSON;JSON ausblenden;Ocultar JSON;Masquer JSON
+Show Json;Show JSON;JSON anzeigen;Mostrar JSON;Afficher JSON
+BalanceMismatch;The saved and exported amounts differ. Review the invoice before export.;Gespeicherte und exportierte Beträge weichen ab. Prüfen Sie die Rechnung vor dem Export.;Los importes guardados y exportados difieren. Revise la factura antes de exportar.;Les montants enregistrés et exportés diffèrent. Vérifiez la facture avant l’exportation.

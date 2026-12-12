@@ -18,9 +18,9 @@ public sealed class InvoiceRepository(InvoiceStore store)
         var dto = item.Info.InvoiceDto;
         int id = item.Id!.Value;
         item.Year = dto.IssueDate.Year;
-        string seller = dto.SellerParty?.Name ?? "";
-        string buyer = dto.BuyerParty?.Name ?? "";
-        var terms = new List<string?> { dto.Id, seller, buyer, dto.BuyerParty?.BuyerReference };
+        string seller = dto.SellerParty?.DisplayName() ?? "";
+        string buyer = dto.BuyerParty?.DisplayName() ?? "";
+        var terms = new List<string?> { dto.Id, seller, buyer, dto.SellerParty?.RegistrationName, dto.BuyerParty?.RegistrationName, dto.BuyerParty?.BuyerReference };
         foreach (var reference in dto.AdditionalDocumentReferences ?? [])
             terms.AddRange([reference.Id, reference.DocumentDescription, reference.FileName]);
         foreach (var line in dto.InvoiceLines)
@@ -28,16 +28,39 @@ public sealed class InvoiceRepository(InvoiceStore store)
 
         await db.Execute("""
             INSERT OR REPLACE INTO Invoices
-            (Id,Payload,InvoiceId,IssueDate,Year,SellerName,BuyerName,Currency,Amount,Net,IsPaid,IsImported,IsFinalized)
-            VALUES(@p0,@p1,@p2,@p3,@p4,@p5,@p6,@p7,@p8,@p9,@p10,@p11,@p12)
+            (Id,Payload,InvoiceId,IssueDate,Year,SellerName,BuyerName,Currency,Amount,Net,IsPaid,IsImported,IsFinalized,Gross)
+            VALUES(@p0,@p1,@p2,@p3,@p4,@p5,@p6,@p7,@p8,@p9,@p10,@p11,@p12,@p13)
             """, id, original ?? JsonSerializer.Serialize(item, Json), dto.Id,
             Date(DateOnly.FromDateTime(dto.IssueDate)), item.Year, seller, buyer, dto.DocumentCurrencyCode ?? "",
-            Cents((decimal)dto.PayableAmount), Cents(dto.InvoiceLines.Sum(line => (decimal)line.LineTotal)),
-            item.IsPaid ? 1 : 0, item.IsImported ? 1 : 0, item.FinalizeResult is null ? 0 : 1);
+            Cents(dto.LegalMonetaryTotal?.PayableAmount.Value ?? (decimal)dto.PayableAmount),
+            Cents(dto.LegalMonetaryTotal?.TaxExclusiveAmount.Value ?? dto.InvoiceLines.Sum(line => line.NetAmount)),
+            item.IsPaid ? 1 : 0, item.IsImported ? 1 : 0, item.FinalizeResult is null ? 0 : 1,
+            Cents(dto.LegalMonetaryTotal?.TaxInclusiveAmount.Value ?? (decimal)dto.PayableAmount));
 
         await db.Execute("INSERT OR REPLACE INTO InvoiceSearch(rowid,Content) VALUES(@p0,@p1)",
             id, string.Join('\n', terms).Normalize().ToLowerInvariant());
         return id;
+    }
+
+    internal static async Task<bool> RefreshIndex(Session db)
+    {
+        const string key = "invoice-index-040";
+        if (await db.Get<bool>("StorageMetadata", key)) return false;
+        // Rebuild projections in bounded batches without rewriting legacy JSON.
+        int last = 0;
+        while (true)
+        {
+            var rows = await db.Query("SELECT Id,Payload FROM Invoices WHERE Id>@p0 ORDER BY Id LIMIT 25",
+                r => (Id: r.GetInt32(0), Payload: r.GetString(1)), last);
+            if (rows.Count == 0) break;
+            foreach (var row in rows)
+            {
+                await Save(db, JsonSerializer.Deserialize<InvoiceEntity>(row.Payload, Json)!, row.Payload);
+                last = row.Id;
+            }
+        }
+        await db.Put("StorageMetadata", key, true);
+        return true;
     }
 
     public Task<int> CreateAsync(InvoiceDtoInfo dto, bool isImported = false) => Store.Write(async db =>
@@ -54,7 +77,13 @@ public sealed class InvoiceRepository(InvoiceStore store)
         return await Save(db, invoice);
     });
 
-    public Task UpdateAsync(int id, InvoiceDtoInfo info) => Change(id, invoice => invoice.Info = info);
+    public Task UpdateAsync(int id, InvoiceDtoInfo info) => Change(id, invoice =>
+    {
+        if (!invoice.Info.InvoiceDto.CanReplaceWith(info.InvoiceDto))
+            throw new InvalidOperationException("DeclaredAmountsLocked");
+        if (info.InvoiceDto.HasDeclaredAmounts()) info.InvoiceDto.UpdateAmount();
+        invoice.Info = info;
+    });
     public Task SetPaidAsync(int id, bool paid) => Change(id, invoice => invoice.IsPaid = paid);
     public Task FinalizeAsync(int id, FinalizeResult result) => Change(id, invoice => invoice.FinalizeResult = result);
 
@@ -143,7 +172,7 @@ public sealed class InvoiceRepository(InvoiceStore store)
                 _ => "IssueDate"
             };
             var direction = request.SortAsc ? "ASC" : "DESC";
-            var sql = "SELECT Id,InvoiceId,IssueDate,SellerName,BuyerName,Currency,Amount,Net,IsPaid,IsImported,IsFinalized " +
+            var sql = "SELECT Id,InvoiceId,IssueDate,SellerName,BuyerName,Currency,Amount,Net,IsPaid,IsImported,IsFinalized,Gross " +
                 $"FROM Invoices{where} ORDER BY {sort} {direction}, Id {direction}";
             if (request.PageSize is int size)
                 sql += $" LIMIT {Math.Max(size, 0)} OFFSET {Math.Max(0, offset ?? (request.Page ?? 0) * size)}";
@@ -159,7 +188,7 @@ public sealed class InvoiceRepository(InvoiceStore store)
                 SellerName = row.GetString(3), BuyerName = row.GetString(4), Currency = row.GetString(5),
                 PayableAmount = Convert.ToDouble(row.GetValue(6)) / 100, TaxExclusiveAmount = Convert.ToDouble(row.GetValue(7)) / 100,
                 IsPaid = Convert.ToBoolean(row.GetValue(8)), IsImported = Convert.ToBoolean(row.GetValue(9)),
-                IsFinalized = Convert.ToBoolean(row.GetValue(10))
+                IsFinalized = Convert.ToBoolean(row.GetValue(10)), GrossAmount = Convert.ToDouble(row.GetValue(11)) / 100
             };
         }
     }

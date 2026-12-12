@@ -135,6 +135,7 @@ public sealed class StorageSession(InvoiceStore store, ISqliteWasmInitializer in
             }
             else await store.Write(db => db.Put("StorageMetadata", "initialized", true));
         }
+        await store.Write(InvoiceRepository.RefreshIndex);
         if (Encrypted && await browser.InvokeAsync<bool>("takeWarning"))
             await js.InvokeVoidAsync("alert", loc["DraftWarning"].Value);
         await Watch();

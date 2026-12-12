@@ -1,11 +1,33 @@
 ﻿@using beinx.web
 @inherits LayoutComponentBase
+@inject beinx.shared.Interfaces.IConfigService Config
+@implements IDisposable
 <div class="page">
     <NavMenuCanvas />
     <main>
         <div class="container-fluid">
-            @Body
+            <CascadingValue Name="ShowDescriptions" Value="showDescriptions">
+                @Body
+            </CascadingValue>
         </div>
     </main>
     <pax.BBToast.ToastContainer />
 </div>
+
+@code {
+    private bool showDescriptions = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        showDescriptions = (await Config.GetConfig()).ShowFormDescriptions;
+        Config.OnUpdate += Refresh;
+    }
+
+    private void Refresh(beinx.shared.AppConfigDto config)
+    {
+        showDescriptions = config.ShowFormDescriptions;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose() => Config.OnUpdate -= Refresh;
+}

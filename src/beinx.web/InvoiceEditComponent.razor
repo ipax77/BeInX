@@ -12,6 +12,7 @@
 @inherits DraftAwareComponentBase<InvoiceDtoInfo, InvoiceEntity>
 @inject IInvoiceRepository InvoiceRepository
 @inject IInvoiceService InvoiceService
+@inject IConfigService Config
 @inject IToastService ToastService
 
 <div class="container-fluid mt-2 mb-5">
@@ -45,7 +46,7 @@
 					</h6>
 				}
 				<div>
-					<EntitySelector DisplayName="@CurrentDraft.Data.InvoiceDto.SellerParty.Name"
+					<EntitySelector DisplayName="@CurrentDraft.Data.InvoiceDto.SellerParty.DisplayName()"
 									EntityId="CurrentDraft.Data.SellerId"
 									SelectOrCreateLabel="@Loc["Select or Create Seller"]"
 									EditLabel="@Loc["Edit Seller"]"
@@ -54,7 +55,7 @@
 									OnEdit="(id) => sellerSelectModal?.Show(id)"
 									OnDelete="HandleSellerDelete" />
 
-					<EntitySelector DisplayName="@CurrentDraft.Data.InvoiceDto.BuyerParty.Name"
+					<EntitySelector DisplayName="@CurrentDraft.Data.InvoiceDto.BuyerParty.DisplayName()"
 									EntityId="CurrentDraft.Data.BuyerId"
 									SelectOrCreateLabel="@Loc["Select or Create Buyer"]"
 									EditLabel="@Loc["Edit Buyer"]"
@@ -63,7 +64,7 @@
 									OnEdit="(id) => buyerSelectModal?.Show(id)"
 									OnDelete="HandleBuyerDelete" />
 
-					<EntitySelector DisplayName="@CurrentDraft.Data.InvoiceDto.PaymentMeans.Name"
+					<EntitySelector DisplayName="@CurrentDraft.Data.InvoiceDto.PaymentMeans.AccountLabel()"
 									EntityId="CurrentDraft.Data.PaymentId"
 									SelectOrCreateLabel="@Loc["Select or Create Payment Means"]"
 									EditLabel="@Loc["Edit Payment Means"]"
@@ -82,9 +83,11 @@
 						</div>
 						<hr />
 						<div>
+							<fieldset disabled="@CurrentDraft.Data.InvoiceDto.HasDeclaredAmounts()">
 							<InvoiceLinesSection Invoice="@CurrentDraft.Data.InvoiceDto"
 												 OnCodeListRequested="HandleCodeListRequest"
 												 OnInvoiceChanged="@(e => SaveDraftAsync())" />
+							</fieldset>
 						</div>
 					</CascadingValue>
 				}
@@ -94,6 +97,8 @@
 			<div class="col-12 col-lg-7">
 				@if (prerequisitesSatisfied)
 				{
+					var canPreviewPdf = InvoiceConversion.TryGet(CurrentDraft.Data.InvoiceDto, true, out _);
+					var canConvert = canPreviewPdf || InvoiceConversion.TryGet(CurrentDraft.Data.InvoiceDto, false, out _);
 					<!-- Action Buttons - Sticky on desktop, normal on mobile -->
 					<div class="sticky-lg-top mt-2" style="top: 70px;">
 						<!-- Save & Export Buttons -->
@@ -103,31 +108,35 @@
 								@Loc["Save"]
 							</button>
 							<button type="button" class="btn btn-outline-warning flex-grow-1"
-									@onclick="Export">
+									disabled="@(exportType != ExportType.Xml && !canPreviewPdf)" @onclick="Export">
 								@Loc["Export"]
 							</button>
 						</div>
 
+						@if (!canPreviewPdf && CurrentDraft.Data.InvoiceDto.InvoiceLines.Count > 0)
+						{
+							<p class="alert alert-info">@Loc["ConversionUnavailable"]</p>
+						}
 						<!-- PDF Toggle -->
 						<div class="mb-2">
 							<button class="btn btn-outline-light w-100 text-start d-flex justify-content-between align-items-center"
 									type="button"
-									@onclick="e => ShowPdfComponent = !ShowPdfComponent">
+									disabled="@(!canPreviewPdf)" @onclick="e => ShowPdfComponent = !ShowPdfComponent">
 								<span>
-									@if (ShowPdfComponent)
+									@if (ShowPdfComponent && canPreviewPdf)
 									{
 										<i class="bi bi-chevron-double-up"></i>
-										<span>Hide PDF</span>
+										<span>@Loc["Hide PDF"]</span>
 									}
 									else
 									{
 										<i class="bi bi-chevron-double-down"></i>
-										<span>Show PDF</span>
+										<span>@Loc["Show PDF"]</span>
 									}
 								</span>
 							</button>
 						</div>
-						@if (ShowPdfComponent)
+						@if (ShowPdfComponent && canPreviewPdf)
 						{
 							<div class="mt-2 mb-3">
 								<InvoicePdfComponent @ref="invoicePdfComponent" Invoice="CurrentDraft.Data.InvoiceDto" />
@@ -147,12 +156,12 @@
 									@if (ShowValidation)
 									{
 										<i class="bi bi-chevron-double-up"></i>
-										<span>Hide @Loc["Validation"]</span>
+										<span>@Loc["Hide"] @Loc["Validation"]</span>
 									}
 									else
 									{
 										<i class="bi bi-chevron-double-down"></i>
-										<span>Show @Loc["Validation"]</span>
+										<span>@Loc["Show"] @Loc["Validation"]</span>
 									}
 								</span>
 							</button>
@@ -160,15 +169,15 @@
 						<div class="collapse" id="validation">
 							<div class="btn-group mt-2 mb-2" role="group" aria-label="XML validation format">
 								<button type="button" class="btn @(validationFormat == ValidationFormat.XRechnung ? "btn-primary" : "btn-outline-primary")" disabled="@isValidating" aria-pressed="@(validationFormat == ValidationFormat.XRechnung ? "true" : "false")" @onclick="() => SetValidationFormat(ValidationFormat.XRechnung)">XRechnung XML</button>
-								<button type="button" class="btn @(validationFormat == ValidationFormat.Zugferd ? "btn-primary" : "btn-outline-primary")" disabled="@isValidating" aria-pressed="@(validationFormat == ValidationFormat.Zugferd ? "true" : "false")" @onclick="() => SetValidationFormat(ValidationFormat.Zugferd)">ZUGFeRD XML</button>
+								<button type="button" class="btn @(validationFormat == ValidationFormat.Zugferd ? "btn-primary" : "btn-outline-primary")" disabled="@(isValidating || !canConvert)" aria-pressed="@(validationFormat == ValidationFormat.Zugferd ? "true" : "false")" @onclick="() => SetValidationFormat(ValidationFormat.Zugferd)">ZUGFeRD XML</button>
 							</div>
 							<div class="d-flex gap-2 mt-2 mb-2">
-								<button type="button" class="btn btn-outline-primary flex-grow-1" disabled="@isValidating" @onclick="ValidateInvoiceSchema">
+								<button type="button" class="btn btn-outline-primary flex-grow-1" disabled="@(isValidating || (validationFormat == ValidationFormat.Zugferd && !canConvert))" @onclick="ValidateInvoiceSchema">
 									@if (isValidating)
 									{
 										<span role="status">
 											<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
-											Validating XML…
+											@Loc["Validating XML…"]
 										</span>
 									}
 									else
@@ -198,12 +207,12 @@
 									@if (ShowXmlComponent)
 									{
 										<i class="bi bi-chevron-double-up"></i>
-										<span>Hide Xml</span>
+										<span>@Loc["Hide Xml"]</span>
 									}
 									else
 									{
 										<i class="bi bi-chevron-double-down"></i>
-										<span>Show Xml</span>
+										<span>@Loc["Show Xml"]</span>
 									}
 								</span>
 							</button>
@@ -230,12 +239,12 @@
 									@if (ShowJsonComponent)
 									{
 										<i class="bi bi-chevron-double-up"></i>
-										<span>Hide Json</span>
+										<span>@Loc["Hide Json"]</span>
 									}
 									else
 									{
 										<i class="bi bi-chevron-double-down"></i>
-										<span>Show Json</span>
+										<span>@Loc["Show Json"]</span>
 									}
 								</span>
 							</button>
@@ -283,6 +292,7 @@
 
 	private string editOrCreateText = string.Empty;
 
+	private ExportType exportType;
 	private bool ShowPdfComponent = true;
 	private bool ShowJsonComponent = false;
 	private bool ShowXmlComponent = false;
@@ -295,6 +305,7 @@
 
 	protected override async Task OnInitializedAsync()
 	{
+		exportType = (await Config.GetConfig()).ExportType;
 		if (SelectedInvoiceId.HasValue)
 		{
 			var entity = await InvoiceRepository.GetByIdAsync(SelectedInvoiceId.Value);
@@ -359,11 +370,22 @@
 		_ = SaveDraftAsync();
 	}
 
-	private async Task Save()
+	private async Task<bool> Save()
 	{
 		try
 		{
-			CurrentDraft.Data.InvoiceDto.UpdateAmount();
+			var dto = CurrentDraft.Data.InvoiceDto;
+			if (!dto.BuyerParty.HasEndpoint() || !dto.SellerParty.HasEndpoint())
+			{
+				ToastService.ShowError(Loc["InvalidEndpoint"]);
+				return false;
+			}
+			if (dto.PaymentMeans.PaymentMeansTypeCode is "30" or "58" && string.IsNullOrWhiteSpace(dto.PaymentMeans.Iban))
+			{
+				ToastService.ShowError(Loc["AccountRequired"]);
+				return false;
+			}
+			dto.UpdateAmount();
 			if (SelectedInvoiceId.HasValue && SelectedInvoiceId.Value > 0)
 			{
 				await UpdateAsync(SelectedInvoiceId.Value, CurrentDraft.Data);
@@ -377,11 +399,17 @@
 				await Drafts.Clear(DraftRepository, 0);
 			}
 			ToastService.ShowSuccess(Loc["Invoice saved successfully."]);
+			return true;
+		}
+		catch (InvalidOperationException) when (CurrentDraft.Data.InvoiceDto.HasDeclaredAmounts())
+		{
+			ToastService.ShowError(Loc["DeclaredAmountsLocked"]);
+			return false;
 		}
 		catch (Exception ex)
 		{
-			ToastService.ShowError(Loc["An error occurred while saving the invoice: {0}", ex.Message]);
-			return;
+			ToastService.ShowError(Loc["An error occurred while saving the invoice: {0}", Loc[ex.Message]]);
+			return false;
 		}
 	}
 
@@ -389,14 +417,11 @@
 	{
 		try
 		{
-			if (IsEditing)
-			{
-				await Save();
-			}
+			if (IsEditing && !await Save()) return;
 			var exportResult = await InvoiceService.ExportInvoice(SelectedInvoiceId ?? 0);
 			if (exportResult.FinalizeResult is null)
 			{
-				ToastService.ShowError(exportResult.Error ?? "Unexpected Error");
+				ToastService.ShowError(Loc[exportResult.Error ?? "Unexpected Error"]);
 				return;
 			}
 			await Download(exportResult.FileName, exportResult.FinalizeResult.MimeType, exportResult.FinalizeResult.Blob);
@@ -448,7 +473,7 @@
 		}
 		catch (Exception ex)
 		{
-			invoiceValidationResult = new InvoiceValidationResult { Error = ex.Message };
+			invoiceValidationResult = new InvoiceValidationResult { Error = Loc[ex.Message] };
 		}
 		finally
 		{

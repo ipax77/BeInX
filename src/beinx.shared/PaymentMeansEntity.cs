@@ -57,6 +57,8 @@ public class InvoiceListItem
     public bool IsImported { get; set; }
     public bool IsFinalized { get; set; }
     public double PayableAmount { get; set; }
+    private double? grossAmount;
+    public double GrossAmount { get => grossAmount ?? PayableAmount; set => grossAmount = value; }
     public double TaxExclusiveAmount { get; set; }
 }
 

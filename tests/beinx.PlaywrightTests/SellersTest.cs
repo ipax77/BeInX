@@ -30,8 +30,8 @@ public sealed class SellersTest : BeInXPageTest
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Add New Seller", RegexOptions.IgnoreCase) }).ClickAsync();
 
         // 3️⃣ Fill out the form using label associations
-        await Page.FillAsync("#bt27", "Test Seller");         // Name
-        await Page.FillAsync("#bt28", "My Registration");     // Registration Name
+        await Page.FillAsync("#bt28", "Test Seller");         // Name
+        await Page.FillAsync("#bt27", "My Registration");     // Registration Name
         await Page.FillAsync("#bt35", "Main Street 1");       // Street Name
         await Page.FillAsync("#bt38", "12345");               // Postal Zone
         await Page.FillAsync("#bt37", "Test City");           // City Name
@@ -40,7 +40,7 @@ public sealed class SellersTest : BeInXPageTest
         await Page.FillAsync("#bt43", "test@example.com");    // Email
         await Page.FillAsync("#btweb", "https://example.com");// Website
         await Page.FillAsync("#bt31", "DE999999999");         // Tax ID
-        await Page.FillAsync("#bt32", "123/4567/8901");       // Company ID
+        await Page.FillAsync("#bt32", "123/4567/8901");       // Local tax number
 
         // 4️⃣ Save
         await Page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();

@@ -34,6 +34,7 @@ const TRANSLATIONS = {
     activity: "Tätigkeit",
     ustId: "USt-IdNr.",
     stNr: "St.-Nr.",
+    legalId: "Registernummer",
   },
   en: {
     invoice: "Invoice",
@@ -51,7 +52,8 @@ const TRANSLATIONS = {
     duration: "Dur./h",
     activity: "Activity",
     ustId: "VAT ID",
-    stNr: "TAX Nr.",
+    stNr: "Tax number",
+    legalId: "Registration ID",
   },
   fr: {
     invoice: "Facture",
@@ -70,6 +72,7 @@ const TRANSLATIONS = {
     activity: "Activité",
     ustId: "N° de TVA",
     stNr: "N° fiscal",
+    legalId: "N° d’immatriculation",
 
   },
   es: {
@@ -89,6 +92,7 @@ const TRANSLATIONS = {
     activity: "Actividad",
     ustId: "NIF-IVA",
     stNr: "NIF",
+    legalId: "N.º de registro",
   },
 };
 
@@ -203,12 +207,14 @@ export class PdfGenerator {
     let { x, y } = this.calculateStartPosition(page, page.getWidth() / 2, 0);
     y = this.marginY + 25;
     x -= 25;
-    this.drawText(page, invoice.sellerParty.name, this.marginX, y);
+    this.drawText(page, (invoice.sellerParty.name?.trim() || invoice.sellerParty.registrationName), this.marginX, y);
+    if (invoice.sellerParty.companyId)
+      this.drawText(page, this.t("legalId") + ": " + invoice.sellerParty.companyId, this.marginX, y + 14.5);
     this.drawText(page, invoice.paymentMeans.name, x, y);
     y -= 14.5;
     this.drawText(
       page,
-      this.t("ustId") + ": " + invoice.sellerParty.taxId,
+      invoice.sellerParty.taxId ? this.t("ustId") + ": " + invoice.sellerParty.taxId : "",
       this.marginX,
       y,
     );
@@ -216,7 +222,7 @@ export class PdfGenerator {
     y -= 14.5;
     this.drawText(
       page,
-      this.t("stNr") + ".: " + invoice.sellerParty.companyId,
+      invoice.localTaxNumber ? this.t("stNr") + ": " + invoice.localTaxNumber : "",
       this.marginX,
       y,
     );
@@ -233,13 +239,14 @@ export class PdfGenerator {
   private drawHeader(page: PDFPage, invoice: InvoiceDto): void {
     let { x, y } = this.calculateStartPosition(page, page.getWidth() / 2, 0);
 
-    this.drawText(page, invoice.sellerParty.name, x, y, 16, this.fonts.bold);
-    this.drawText(page, invoice.sellerParty.registrationName, x, y - 18);
+    this.drawText(page, (invoice.sellerParty.name?.trim() || invoice.sellerParty.registrationName), x, y, 16, this.fonts.bold);
+    if (invoice.sellerParty.name?.trim() && invoice.sellerParty.name !== invoice.sellerParty.registrationName)
+      this.drawText(page, invoice.sellerParty.registrationName, x, y - 18);
     if (this.logo) {
       const lwidth = Math.max(
         this.fontCache.getTextWidth(
           this.fonts.bold,
-          invoice.sellerParty.name,
+          (invoice.sellerParty.name?.trim() || invoice.sellerParty.registrationName),
           16,
         ),
         this.fontCache.getTextWidth(
@@ -253,7 +260,7 @@ export class PdfGenerator {
 
     x = this.marginX;
     y -= 50;
-    const adr = `${invoice.sellerParty.name} - ${invoice.sellerParty.streetName} - ${invoice.sellerParty.postCode} ${invoice.sellerParty.city}`;
+    const adr = `${(invoice.sellerParty.name?.trim() || invoice.sellerParty.registrationName)} - ${invoice.sellerParty.streetName ?? ""} - ${invoice.sellerParty.postCode} ${invoice.sellerParty.city}`;
     this.drawText(page, adr, x, y);
     this.issueDateFormatter ??= new Intl.DateTimeFormat(this.languageCode, {
       day: "2-digit",
@@ -296,7 +303,7 @@ export class PdfGenerator {
     let { x, y } = this.calculateStartPosition(page, 0, this.marginY * 2 - 30);
 
     this.drawText(page, buyer.registrationName, x, y, 16, this.fonts.bold);
-    this.drawText(page, buyer.streetName, x, y - 22, 14);
+    this.drawText(page, buyer.streetName ?? "", x, y - 22, 14);
     if (buyer.additionalStreetName) {
       this.drawText(page, buyer.additionalStreetName, x, y - 36, 14);
       this.drawText(page, `${buyer.postCode} ${buyer.city}`, x, y - 54, 16);
@@ -407,14 +414,7 @@ export class PdfGenerator {
   private drawSummary(page: PDFPage, invoice: InvoiceDto, y: number): void {
     const pageWidth = page.getWidth();
 
-    const taxRate = this.roundAmount(invoice.globalTax / 100.0);
-    const taxExclusiveAmount = this.roundAmount(
-      invoice.invoiceLines.reduce((a, c) => a + c.lineTotal, 0),
-    );
-    const payableAmount = this.roundAmount(
-      taxExclusiveAmount + taxExclusiveAmount * taxRate,
-    );
-    const taxAmount = this.roundAmount(payableAmount - taxExclusiveAmount);
+    const { netAmount: taxExclusiveAmount, taxAmount, payableAmount } = invoice;
 
     const entries = [
       {
@@ -487,7 +487,7 @@ export class PdfGenerator {
     y -= 20;
     this.drawText(page, this.t("bestRegards"), this.marginX, y);
     y -= 14.5;
-    this.drawText(page, invoice.sellerParty.name, this.marginX, y);
+    this.drawText(page, (invoice.sellerParty.name?.trim() || invoice.sellerParty.registrationName), this.marginX, y);
   }
 
   private calculateStartPosition(
@@ -616,10 +616,6 @@ export class PdfGenerator {
     return cleanIban.match(/.{1,4}/g)?.join(" ") ?? cleanIban;
   }
 
-  private roundAmount(value: number): number {
-    const factor = Math.pow(10, 2);
-    return (Math.sign(value) * Math.round(Math.abs(value) * factor)) / factor;
-  }
   private getTime(isoString: string | null): string {
     if (!isoString) {
       return "";
@@ -778,7 +774,7 @@ const sampleSeller = (): PartyDto => {
     countryCode: "DE",
     telefone: "54321",
     taxId: "DE123456789",
-    companyId: "123/1234/1234/9",
+    companyId: "HRB 1234",
     registrationName: "Test Seller Registration Name",
   };
   return seller;
@@ -820,15 +816,16 @@ export const sampleInvoice = (): InvoiceDto => {
     additionalDocumentReferences: [],
     paymentTermsNote:
       "Zahlbar innerhalb von 14 Tagen auf unten stehendes Konto.",
-    payableAmount: 0,
+    localTaxNumber: "123/1234/1234/9",
+    netAmount: 4320,
+    taxAmount: 820.8,
+    payableAmount: 5140.8,
   };
   for (let i = 1; i < 73; i++) {
     invoice.invoiceLines.push(sampleInvoiceLine(i.toString()));
   }
   invoice.invoiceLines[2].name =
     "Very long name of the service delivered. This is for testing only.";
-  invoice.invoiceLines[2].quantity = 2.5;
-  invoice.invoiceLines[2].unitPrice = 10;
   return invoice;
 };
 

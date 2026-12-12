@@ -44,11 +44,25 @@ public sealed class InitialStorage : Migration
     }
 }
 
+[DbContext(typeof(BeInXDbContext))]
+[Migration("20261212010000_InvoiceGross")]
+public sealed class InvoiceGross : Migration
+{
+    protected override void Up(MigrationBuilder migration)
+    {
+        migration.Sql("ALTER TABLE Invoices ADD COLUMN Gross INTEGER NOT NULL DEFAULT 0");
+        migration.Sql("UPDATE Invoices SET Gross=Amount");
+    }
+
+    protected override void Down(MigrationBuilder migration) =>
+        migration.Sql("ALTER TABLE Invoices DROP COLUMN Gross");
+}
+
 // One worker owns the browser database. Serialize operations, including draft writes
 // and lifecycle transitions, so no unrelated command can join another transaction.
 public sealed class InvoiceStore(IDbContextFactory<BeInXDbContext> factory)
 {
-    internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    internal static readonly JsonSerializerOptions Json = shared.InvoiceJson.Options;
     private readonly SemaphoreSlim gate = new(1, 1);
     internal bool Locked { get; set; }
     internal async Task<T> Exclusive<T>(Func<Task<T>> work)

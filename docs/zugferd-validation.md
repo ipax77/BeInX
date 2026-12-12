@@ -1,36 +1,33 @@
-# ZUGFeRD XML export validation
+# Invoice validation and conversion
 
-PDF/A-3 export validates the exact generated CII XML before invoking PDF interop
-when `ExportValidate` is enabled. Failures include official rule IDs, messages,
-and XML locations, and prevent PDF generation and invoice finalization.
-`SchematronValidationUri` remains a setting for the existing UBL validation path;
-ZUGFeRD validation is local. XML previews and imports do not trigger validation.
+## Local checks and export
 
-The mapper retains ZUGFeRD-csharp 18.0.0 with `Version23`, Comfort, and CII.
-It preserves the required empty header delivery container suppressed by that
-writer and uses BeInX's displayed rounded line amounts consistently in the XML
-line and header totals. No optional delivery date is invented.
+BeInX uses pax.XRechnung.NET 0.4.0 for XRechnung 3.0.2 and ZUGFeRD validation. The embedded validation resources are unchanged from 0.3.4. CII validation uses the FeRD ZUGFeRD 2.3.3 / Factur-X 1.07.3 EN16931 schemas, compiled XSLT and code lists. The library records sources, hashes and attribution in `src/pax.XRechnung.NET/Resources/Zugferd/2.3.3/PROVENANCE.md`.
 
-Validation comes from `pax.XRechnung.NET` 0.3.3, using the untouched official FeRD
-ZUGFeRD 2.3.3 / Factur-X 1.07.3 EN16931 schemas, compiled XSLT, and code lists.
-Source ZIP paths, hashes, and Apache-2.0 attribution are in the adjacent library
-repository's `src/pax.XRechnung.NET/Resources/Zugferd/2.3.3/PROVENANCE.md`.
+* UBL and CII imports validate the original XML locally, including XML extracted from a PDF. JSON import validates the mapped UBL locally. BeInX also checks a generated CII preview locally before displaying it on import. An unavailable preview does not prevent importing valid UBL. Generated UBL from CII is not independently validated during import.
+* Editor validation runs locally for the chosen format. Reading a preview in the editor does not run the validator. Diagnostics include rule IDs, messages and locations when supplied.
+* With `ExportValidate`, UBL export checks the schema and uses local Schematron rules unless a validator URI is configured. A configured URI can send invoice data to that service. PDF/A-3 export validates the exact generated CII locally before rendering. XML checks cannot certify the PDF/A carrier.
+* Amount checks apply even with `ExportValidate` off. BeInX compares the net, VAT, gross, line amounts and amount due with the supported conversion. A mismatch prevents conversion and finalization. Prepayments, payable rounding, multiple VAT groups and adjusted lines or documents are outside this converter’s scope. Keep the original CII when BeInX cannot convert it.
+
+ZUGFeRD-csharp 18.0.1 writes Version23, Comfort, CII. The mapper adds an empty header delivery container if the writer omits it. The PDF renderer receives the decimal totals calculated or checked by the UBL mapper. The credit transfer account name (BT-85) maps to the account holder. The provider identifier (BT-86) is separate.
+
+## Preserving imported UBL
+
+The UBL mapper carries fields beyond the editor’s controls. Examples include preceding invoice references (BG-3, optional BT-26), parties and delivery (BG-10–15), additional payment instructions, cards and direct debit (BG-16–19), external documents (BG-24), line classifications (BT-158) and attributes (BG-32). BeInX does not offer authoring controls or guarantee cross-format conversion for these fields. Payment means text (BT-82) and remittance information (BT-83) have different meanings. Invoice and line object identifiers (BT-18 and BT-128) are separate from embedded supporting documents (BT-125).
+
+Use the [README limitations](../README.md#limitations) to choose between editing a reference on an existing invoice and starting a new copy. Review legal IDs, local tax numbers, VAT IDs, electronic addresses and payment details when upgrading older records.
 
 ## Local development package
 
-The new 0.3.3 package has been built locally; this task does not publish it to
-NuGet. Before restoring BeInX on a fresh machine, build it in the adjacent repo:
+Place `pax.XRechnung.NET.0.4.0.nupkg` in a local feed or pack the matching source in the adjacent repository. Run these commands from the BeInX root. Skip the pack step if the package already exists in the Release directory.
 
 ```powershell
-dotnet pack ../pax.XRechnung.NET/src/pax.XRechnung.NET -c Release -o ../pax.XRechnung.NET/artifacts/official-feed
+$feed = "../pax.XRechnung.NET/src/pax.XRechnung.NET/bin/Release"
+dotnet pack ../pax.XRechnung.NET/src/pax.XRechnung.NET -c Release -o $feed
+dotnet restore src/src2.sln --source $feed --source https://api.nuget.org/v3/index.json
+dotnet build src/src2.sln --no-restore
+$env:BEINX_UBL_SAMPLES = (Resolve-Path ../pax.XRechnung.NET/src/pax.XRechnung.NET.tests/Resources/standard).Path
+dotnet test tests/beinx.Tests --no-restore
 ```
 
-Use a NuGet.config with both that absolute local feed path and nuget.org, then
-run `dotnet restore --configfile <config-path>` and `dotnet test tests/beinx.Tests`.
-Do not reuse a cached development 0.3.3 package from before the official-artifact
-replacement. The restored production assembly must pass the library's embedded
-resource SHA-256 tests.
-
-XML validation does not certify the PDF/A carrier. Cold stylesheet compilation
-runs on the calling thread; measured offline browser timings are recorded in
-the library's `tools/Validator.WasmProbe/README.md`.
+NuGet can reuse an older local build with the same version. Compare the package hash with the restored copy if you repack. The optional sample directory enables the standard UBL round-trip and preview checks. Browser tests use the PWA address in `BEINX_URL`. The PDF test suite uses `VERAPDF_URL` for optional PDF/A-3b integration checks.

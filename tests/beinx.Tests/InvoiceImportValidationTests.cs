@@ -1,4 +1,6 @@
 using System.Reflection;
+using System.Text.Json;
+using System.Xml.Serialization;
 using System.Xml.Linq;
 using beinx.db.Services;
 using beinx.loc;
@@ -31,12 +33,14 @@ public sealed class InvoiceImportValidationTests
         CollectionAssert.AreEquivalent(
             editResult.Validations.Select(v => $"{v.Code}: {v.Severity}: {v.Message}").ToArray(),
             importResult.Validations.Select(v => $"{v.Code}: {v.Severity}: {v.Message}").ToArray());
-        Assert.IsTrue(importResult.Validations.Any(v => v.Code == "UBL-CR-520"));
-        Assert.IsTrue(importResult.Validations.Any(v => v.Code == "UBL-CR-521"));
+        Assert.IsFalse(importResult.Validations.Any(v => v.Code is "UBL-CR-520" or "UBL-CR-521"));
+        var generated = XDocument.Parse(XmlInvoiceWriter.Serialize(xmlInvoice));
+        Assert.HasCount(2, generated.Descendants().Where(e => e.Name.LocalName is "StartDate" or "EndDate").ToList());
+        Assert.IsFalse(generated.Descendants().Any(e => e.Name.LocalName is "StartTime" or "EndTime"));
         if (scheme == "VAT2")
         {
             CollectionAssert.AreEquivalent(
-                new[] { "BR-S-02", "BR-CO-26", "BR-47", "BR-48", "BR-CO-17", "BR-CO-04" },
+                new[] { "BR-S-02", "BR-47", "BR-48", "BR-CO-17", "BR-CO-04" },
                 importResult.Validations.Where(v => v.Severity == System.Xml.Schema.XmlSeverityType.Error)
                     .Select(v => v.Code).ToArray());
         }
@@ -136,6 +140,78 @@ public sealed class InvoiceImportValidationTests
 
         Assert.AreEqual(valid, Validation(component).IsValid);
         Assert.AreEqual(valid, ResultProperty(component, "InvoiceDto") != null);
+    }
+
+    [TestMethod]
+    public async Task OriginalLineTimesStillTriggerWarnings()
+    {
+        var xml = CreateXml(false);
+        var end = xml.Descendants().Single(e => e.Name.LocalName == "EndDate");
+        end.AddBeforeSelf(new XElement(end.Name.Namespace + "StartTime", "08:00:00"));
+        end.AddAfterSelf(new XElement(end.Name.Namespace + "EndTime", "09:00:00"));
+        var component = CreateComponent();
+        await Invoke(component, "ValidateXml", xml.ToString());
+        var codes = Validation(component).Validations.Select(v => v.Code).ToList();
+        CollectionAssert.Contains(codes, "UBL-CR-520");
+        CollectionAssert.Contains(codes, "UBL-CR-521");
+    }
+
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void SingleBoundaryIsADate(bool start)
+    {
+        var dto = ZugferdTests.GetInvoiceAnnDto();
+        if (start) dto.InvoiceLines[0].EndDate = null;
+        else dto.InvoiceLines[0].StartDate = null;
+        var xml = XDocument.Parse(XmlInvoiceWriter.Serialize(new BlazorInvoiceMapper().ToXml(dto)));
+        var period = xml.Descendants().Single(e => e.Name.LocalName == "InvoicePeriod");
+        Assert.AreEqual(start ? "StartDate" : "EndDate", period.Elements().Single().Name.LocalName);
+    }
+
+    [TestMethod]
+    public async Task MissingSellerIdentifiers()
+    {
+        var dto = ZugferdTests.GetInvoiceAnnDto();
+        dto.SellerParty.PartyTaxSchemes.Clear();
+        dto.SellerParty.CompanyId = null;
+        var result = await XmlInvoiceValidator.ValidateSchematron(new BlazorInvoiceMapper().ToXml(dto));
+        Assert.IsTrue(result.Validations.Any(v => v.Code == "BR-CO-26"));
+    }
+
+    [TestMethod]
+    public async Task StandardInvoiceRoundTrips()
+    {
+        var folder = Environment.GetEnvironmentVariable("BEINX_UBL_SAMPLES");
+        if (string.IsNullOrEmpty(folder))
+            Assert.Inconclusive("Set BEINX_UBL_SAMPLES to the library’s standard UBL sample directory.");
+        var mapper = new BlazorInvoiceMapper();
+        var serializer = new XmlSerializer(typeof(pax.XRechnung.NET.XmlModels.XmlInvoice));
+        var samples = Directory.GetFiles(folder, "*-INVOICE_ubl.xml");
+        Assert.IsNotEmpty(samples);
+        int previews = 0;
+        foreach (var file in samples)
+        {
+            var component = CreateComponent();
+            var source = File.ReadAllText(file);
+            await Invoke(component, "ValidateXml", source);
+            var original = (pax.XRechnung.NET.XmlModels.XmlInvoice)serializer.Deserialize(new StringReader(source))!;
+            var expected = original.LegalMonetaryTotal.PayableAmount.Value;
+            var dto = (BlazorInvoiceDto?)ResultProperty(component, "InvoiceDto");
+            Assert.IsNotNull(dto, file);
+            var saved = JsonSerializer.Deserialize<BlazorInvoiceDto>(JsonSerializer.Serialize(dto, InvoiceJson.Options), InvoiceJson.Options)!;
+            saved.UpdateAmount();
+            var xml = mapper.ToXml(saved);
+            Assert.AreEqual(expected, xml.LegalMonetaryTotal.PayableAmount.Value, file);
+            Assert.IsTrue((await XmlInvoiceValidator.ValidateSchematron(XmlInvoiceWriter.Serialize(xml))).IsValid, file);
+            if (ResultProperty(component, "ZXmlText") is string { Length: > 0 } cii)
+            {
+                previews++;
+                Assert.AreEqual(expected, (decimal)XDocument.Parse(cii).Descendants().Single(e => e.Name.LocalName == "DuePayableAmount"), file);
+                Assert.IsTrue(ZugferdXmlValidator.Validate(cii).IsValid, file);
+            }
+        }
+        Console.WriteLine($"{samples.Length} UBL invoices, {previews} CII previews");
     }
 
     private static XDocument CreateXml(bool zugferd)

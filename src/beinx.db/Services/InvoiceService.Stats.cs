@@ -55,7 +55,7 @@ public partial class InvoiceService
                     continue;
                 }
 
-                totalsWithVat[index] += invoice.PayableAmount;
+                totalsWithVat[index] += invoice.GrossAmount;
                 totalsWithoutVat[index] += invoice.TaxExclusiveAmount;
                 break;
             }

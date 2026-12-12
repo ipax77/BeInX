@@ -59,7 +59,7 @@ public partial class InvoiceImportComponent
             if (fileName.EndsWith(".json"))
             {
                 stream.Position = 0;
-                var dto = await JsonSerializer.DeserializeAsync<BlazorInvoiceDto>(stream);
+                var dto = await JsonSerializer.DeserializeAsync<BlazorInvoiceDto>(stream, InvoiceJson.Options);
                 await ValidateJson(dto);
             }
             else if (fileName.EndsWith(".xml"))
@@ -102,7 +102,7 @@ public partial class InvoiceImportComponent
         {
             if (xmlTextInput.StartsWith('{'))
             {
-                var dto = JsonSerializer.Deserialize<BlazorInvoiceDto>(xmlTextInput);
+                var dto = JsonSerializer.Deserialize<BlazorInvoiceDto>(xmlTextInput, InvoiceJson.Options);
                 await ValidateJson(dto);
             }
             else
@@ -152,7 +152,7 @@ public partial class InvoiceImportComponent
             importResult = new InvoiceImportResult { Message = Loc["Failed getting xml data"] };
             return;
         }
-        Logger.LogInformation(xml);
+
         var doc = XDocument.Parse(xml);
         var root = doc.Root;
 
@@ -166,7 +166,11 @@ public partial class InvoiceImportComponent
 
         if (ns.Contains("CrossIndustryInvoice") || ns.Contains("ferd"))
         {
-            HandleZugferd(xml);
+            try { HandleZugferd(xml); }
+            catch (NotSupportedException)
+            {
+                importResult!.Message = Loc["ConversionUnavailable"];
+            }
         }
         else if (ns.Contains("xrechnung") || ns.Contains("ubl") || ns.Contains("cii"))
         {
@@ -211,7 +215,7 @@ public partial class InvoiceImportComponent
         importResult = new InvoiceImportResult { SchemaResult = result };
         if (!result.IsValid)
         {
-            importResult.Message = $"XML {Loc["ValFailed"]}";
+            importResult.Message = Loc["ValFailed"];
             ToastService.ShowError(importResult.Message);
             return false;
         }
@@ -233,7 +237,16 @@ public partial class InvoiceImportComponent
         importResult.XmlText = XmlInvoiceWriter.Serialize(invoice);
         if (importResult.InvoiceDto != null)
         {
-            importResult.ZXmlText = InvoiceService.GetZugferdXmlString(importResult.InvoiceDto);
+            try
+            {
+                var preview = InvoiceService.GetZugferdXmlString(importResult.InvoiceDto);
+                if (ZugferdXmlValidator.Validate(preview).IsValid) importResult.ZXmlText = preview;
+            }
+            catch (Exception ex) when (ex is NotSupportedException or ArgumentException or InvalidOperationException)
+            {
+                // An unsupported alternate preview must not prevent importing valid UBL.
+                importResult.ZXmlText = "";
+            }
             importResult.JsonText = JsonSerializer.Serialize(importResult.InvoiceDto, new JsonSerializerOptions() { WriteIndented = true });
         }
 
