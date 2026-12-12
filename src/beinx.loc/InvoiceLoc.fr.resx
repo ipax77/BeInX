@@ -793,4 +793,46 @@
   <data name="SafetyBackup" xml:space="preserve">
     <value>Vérifiez que la copie de sécurité a été enregistrée. Remplacer toutes les données maintenant ?</value>
   </data>
+  <data name="BrowserStorage" xml:space="preserve">
+    <value>Stockage du navigateur</value>
+  </data>
+  <data name="StorageEstimate" xml:space="preserve">
+    <value>Utilisation estimée : {0:N1} sur {1:N1} Mio</value>
+  </data>
+  <data name="Persistent" xml:space="preserve">
+    <value>Stockage persistant accordé. Conservez une sauvegarde externe.</value>
+  </data>
+  <data name="BestEffort" xml:space="preserve">
+    <value>Stockage persistant non accordé. Le navigateur peut supprimer les données locales.</value>
+  </data>
+  <data name="PersistenceUnavailable" xml:space="preserve">
+    <value>État du stockage persistant indisponible.</value>
+  </data>
+  <data name="RequestPersistence" xml:space="preserve">
+    <value>Demander un stockage persistant</value>
+  </data>
+  <data name="StorageFull" xml:space="preserve">
+    <value>Espace insuffisant. Libérez de l’espace sans effacer les données du site BeInX et réessayez.</value>
+  </data>
+  <data name="BackupFileLimit" xml:space="preserve">
+    <value>Le fichier de sauvegarde portable dépasse la limite de 256 Mio.</value>
+  </data>
+  <data name="BackupJsonLimit" xml:space="preserve">
+    <value>Les données décompressées dépassent la limite de 256 Mio.</value>
+  </data>
+  <data name="DraftWarning" xml:space="preserve">
+    <value>Vos dernières modifications peuvent manquer car un brouillon n’a pas pu être enregistré avant le verrouillage. Vérifiez vos saisies.</value>
+  </data>
+  <data name="RestorePending" xml:space="preserve">
+    <value>La copie locale temporaire est prête. Utilisez la clé de la sauvegarde ou annulez pour conserver vos données.</value>
+  </data>
+  <data name="ContinueRestore" xml:space="preserve">
+    <value>Continuer avec la clé d’accès</value>
+  </data>
+  <data name="RestoreRecovered" xml:space="preserve">
+    <value>La restauration a échoué. BeInX a rétabli vos données et paramètres de chiffrement d’origine.</value>
+  </data>
+  <data name="RecoveryBlocked" xml:space="preserve">
+    <value>BeInX n’a pas pu vérifier les fichiers de récupération. Fermez les autres onglets et réessayez. Gardez votre sauvegarde et ne supprimez pas les données du site.</value>
+  </data>
 </root>

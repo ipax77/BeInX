@@ -12,6 +12,10 @@ On upgrade, BeInX copies data from IndexedDB. The original unencrypted copy rema
 
 Your browser or credential provider manages passkeys and may sync them according to its settings. BeInX has no account server or passkey recovery service.
 
+BeInX requests persistent browser storage and displays the browser’s estimated usage and quota. A failed draft save can leave a warning flag in the tab’s session storage until the next unlock. The flag contains no draft content.
+
+During encrypted restore, BeInX temporarily stores the selected encrypted file, recovery metadata and a verified copy of the current database in local browser storage. The copy keeps the original encryption state. A previously unencrypted database therefore has a temporary unencrypted copy. BeInX removes these files after successful validation, cancellation or recovery. If interrupted, reopen BeInX to finish recovery and cleanup.
+
 ## Internet Access
 
 The application does not require an internet connection to function.

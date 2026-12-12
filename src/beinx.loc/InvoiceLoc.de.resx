@@ -793,4 +793,46 @@
   <data name="SafetyBackup" xml:space="preserve">
     <value>Prüfen Sie, ob die Sicherheitskopie gespeichert wurde. Jetzt alle Daten ersetzen?</value>
   </data>
+  <data name="BrowserStorage" xml:space="preserve">
+    <value>Browserspeicher</value>
+  </data>
+  <data name="StorageEstimate" xml:space="preserve">
+    <value>Geschätzte Nutzung: {0:N1} von {1:N1} MiB</value>
+  </data>
+  <data name="Persistent" xml:space="preserve">
+    <value>Dauerhafter Speicher gewährt. Bewahren Sie eine externe Sicherung auf.</value>
+  </data>
+  <data name="BestEffort" xml:space="preserve">
+    <value>Dauerhafter Speicher wurde nicht gewährt. Der Browser kann lokale Daten entfernen.</value>
+  </data>
+  <data name="PersistenceUnavailable" xml:space="preserve">
+    <value>Status des dauerhaften Speichers nicht verfügbar.</value>
+  </data>
+  <data name="RequestPersistence" xml:space="preserve">
+    <value>Dauerhaften Speicher anfordern</value>
+  </data>
+  <data name="StorageFull" xml:space="preserve">
+    <value>Nicht genug Browserspeicher. Geben Sie Speicherplatz frei, ohne BeInX-Websitedaten zu löschen, und versuchen Sie es erneut.</value>
+  </data>
+  <data name="BackupFileLimit" xml:space="preserve">
+    <value>Die portable Sicherungsdatei überschreitet das Limit von 256 MiB.</value>
+  </data>
+  <data name="BackupJsonLimit" xml:space="preserve">
+    <value>Die entpackten Sicherungsdaten überschreiten das Limit von 256 MiB.</value>
+  </data>
+  <data name="DraftWarning" xml:space="preserve">
+    <value>Ihre letzten Änderungen fehlen möglicherweise, da ein Entwurf vor dem Sperren nicht gespeichert werden konnte. Prüfen Sie Ihre Eingaben.</value>
+  </data>
+  <data name="RestorePending" xml:space="preserve">
+    <value>Eine temporäre lokale Sicherung ist bereit. Mit dem Passkey der Sicherung fortfahren oder abbrechen, um Ihre Daten zu behalten.</value>
+  </data>
+  <data name="ContinueRestore" xml:space="preserve">
+    <value>Mit Passkey fortfahren</value>
+  </data>
+  <data name="RestoreRecovered" xml:space="preserve">
+    <value>Wiederherstellung nicht abgeschlossen. BeInX hat Ihre ursprünglichen Daten und Verschlüsselungseinstellungen wiederhergestellt.</value>
+  </data>
+  <data name="RecoveryBlocked" xml:space="preserve">
+    <value>BeInX konnte die lokalen Wiederherstellungsdateien nicht prüfen. Schließen Sie andere Tabs und versuchen Sie es erneut. Behalten Sie Ihre Sicherung und löschen Sie keine Websitedaten.</value>
+  </data>
 </root>

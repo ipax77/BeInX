@@ -19,7 +19,7 @@
 			<BuyerForm Party="@CurrentDraft.Data"
 					   OnValidSubmit="@SaveItemAsync"
 					   OnCodeListRequested="HandleCodeListRequest"
-					   OnCancel="@(() => IsEditing = false)" />
+					   OnCancel="CancelEdit" />
 		</CascadingValue>
 	}
 	else

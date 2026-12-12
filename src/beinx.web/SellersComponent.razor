@@ -22,7 +22,7 @@
 							OnValidSubmit="@SaveItemAsync"
 							OnCodeListRequested="HandleCodeListRequest"
 							OnLogoChanged="LogoChanged"
-							OnCancel="@(() => IsEditing = false)" />
+							OnCancel="CancelEdit" />
 			</CascadingValue>
 	}
 	else

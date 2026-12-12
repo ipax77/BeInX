@@ -1,4 +1,5 @@
 using beinx.loc;
+using beinx.shared;
 using beinx.shared.Interfaces;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.EntityFrameworkCore;
@@ -9,7 +10,6 @@ using SqliteWasmBlazor.Crypto.Services;
 using System.Runtime.Versioning;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json;
 
 namespace beinx.db.Services;
 
@@ -18,13 +18,16 @@ public sealed class StorageSession(InvoiceStore store, ISqliteWasmInitializer in
     IDbInitializationStatus status, ISqliteWasmDatabaseService databases,
     IEncryptedSqliteWasmDatabaseService pool, IPrfService prf, ISecureKeyCache keys,
     IDbContextFactory<BeInXDbContext> factory, IJSRuntime js, IConfigService config,
-    IStringLocalizer<InvoiceLoc> loc) : IStorageSession, IAsyncDisposable
+    IStringLocalizer<InvoiceLoc> loc, DraftCoordinator drafts) : IStorageSession, IAsyncDisposable
 {
     private IJSObjectReference browser = null!;
     private DotNetObjectReference<StorageSession>? callback;
     private bool busy;
     public bool Encrypted { get; private set; }
     public bool LegacyExists { get; private set; }
+    public BrowserStorage? Capacity { get; private set; }
+    public (string Table, int Done, int Total)? Migration { get; private set; }
+    public bool RestorePending { get; private set; }
     public bool Ready { get; private set; }
     public bool Locked { get; private set; }
     public string? Progress { get; private set; }
@@ -51,11 +54,18 @@ public sealed class StorageSession(InvoiceStore store, ISqliteWasmInitializer in
             // Provider exception messages may contain customer data.
             Console.Error.WriteLine($"BeInX {message}: {ex.GetType().Name}");
             if (!Ready || !Encrypted) prf.ClearKeys();
-            Error = error;
-            if (Ready) await js.InvokeVoidAsync("alert", loc[error].Value);
+            Error = ex switch
+            {
+                BackupData.LimitException => ex.Message,
+                _ when ex.Message.Contains("QuotaExceededError") || ex.Message.Contains("StorageFull") ||
+                    ex.Message.Contains("SQLITE_FULL") || ex.Message.Contains("database or disk is full") => "StorageFull",
+                _ => error
+            };
+            if (Ready) await js.InvokeVoidAsync("alert", loc[Error].Value);
         }
         finally
         {
+            Migration = null;
             busy = false;
             Report(null);
         }
@@ -64,6 +74,16 @@ public sealed class StorageSession(InvoiceStore store, ISqliteWasmInitializer in
     public Task Start() => Run("OpeningStorage", async () =>
     {
         browser ??= await js.InvokeAsync<IJSObjectReference>("import", "./_content/beinx.db/js/storage.js");
+        if (!await browser.InvokeAsync<bool>("acquireStorage")) { Error = "TabLocked"; return; }
+        string phase;
+        try { phase = await browser.InvokeAsync<string>("prepareRestore"); }
+        catch (JSException ex) when (!ex.Message.Contains("QuotaExceededError") && !ex.Message.Contains("StorageUnavailable"))
+        {
+            Error = "RecoveryBlocked";
+            return;
+        }
+        if (phase is "recovered" or "committed")
+            await js.InvokeVoidAsync("alert", loc[phase == "committed" ? "Your data has been restored." : "RestoreRecovered"].Value);
         await initializer.InitializeAsync();
         if (status.State == DbInitState.TAB_LOCKED) { Error = "TabLocked"; return; }
         if (status.State != DbInitState.READY && status.State != DbInitState.ENCRYPTED_LOCKED)
@@ -71,28 +91,56 @@ public sealed class StorageSession(InvoiceStore store, ISqliteWasmInitializer in
         var state = await pool.GetStateAsync();
         Encrypted = state.Encrypted;
         Locked = store.Locked = Encrypted && !state.Unlocked;
+        if (phase == "ready")
+        {
+            RestorePending = true;
+            return;
+        }
         if (!Locked) await Prepare();
     });
+
+    private bool requestingPersistence;
+    public async Task RequestPersistence()
+    {
+        // A browser permission prompt can stay open indefinitely. It must
+        // never block startup, database operations or the idle lock.
+        if (requestingPersistence) return;
+        requestingPersistence = true;
+        try { Capacity = await browser.InvokeAsync<BrowserStorage>("capacity", true); }
+        catch (JSException) { Capacity = null; }
+        finally
+        {
+            requestingPersistence = false;
+            Changed?.Invoke();
+        }
+    }
 
     private async Task Prepare()
     {
         store.Locked = false;
+        Capacity = await browser.InvokeAsync<BrowserStorage>("capacity", false);
         LegacyExists = await browser.InvokeAsync<bool>("legacyExists");
         if (!await store.Read(db => db.Get<bool>("StorageMetadata", "initialized")))
         {
             if (LegacyExists)
             {
                 Report("MigratingData");
-                await using var reference = await browser.InvokeAsync<IJSStreamReference>("snapshot");
-                await using var stream = await reference.OpenReadStreamAsync(reference.Length);
-                var backup = BackupData.Parse(await JsonSerializer.DeserializeAsync<JsonElement>(stream));
-                await store.Write(backup.Replace);
+                await new LegacyMigration(browser, store).Copy(Capacity, (table, done, total) =>
+                {
+                    Migration = (table, done, total);
+                    Changed?.Invoke();
+                });
+                Migration = null;
+                Capacity = await browser.InvokeAsync<BrowserStorage>("capacity", false);
             }
             else await store.Write(db => db.Put("StorageMetadata", "initialized", true));
         }
+        if (Encrypted && await browser.InvokeAsync<bool>("takeWarning"))
+            await js.InvokeVoidAsync("alert", loc["DraftWarning"].Value);
         await Watch();
         Ready = true;
         Locked = false;
+        if (Capacity.Persistent == false) _ = RequestPersistence();
     }
 
     private async Task Watch()
@@ -217,22 +265,39 @@ public sealed class StorageSession(InvoiceStore store, ISqliteWasmInitializer in
         await Lock();
     }
 
-    public Task Lock() => Run("OpeningStorage", async () =>
+    public async Task Lock()
     {
-        if (!Encrypted) return;
-        await store.Exclusive(async () =>
+        if (busy || !Encrypted || !Ready) return;
+        busy = true;
+        bool saved = false;
+        try
         {
-            store.Locked = Locked = true;
+            await browser.InvokeVoidAsync("commitField");
+            Report("OpeningStorage");
+            saved = await FlushAndLock().WaitAsync(TimeSpan.FromSeconds(5));
+        }
+        catch (Exception ex) { Console.Error.WriteLine($"Lock failed: {ex.GetType().Name}"); }
+        finally
+        {
+            // A stuck writer can hold the store gate. Reload also tears down
+            // that worker and its in-memory key without awaiting the gate.
             Ready = false;
-            try { await pool.LockAsync(); }
-            finally
-            {
-                prf.ClearKeys();
-                await js.InvokeVoidAsync("location.reload");
-            }
-            return true;
+            store.Locked = Locked = true;
+            prf.ClearKeys();
+            await browser.InvokeVoidAsync("reloadLocked", !saved);
+        }
+    }
+
+    private async Task<bool> FlushAndLock()
+    {
+        bool saved = await drafts.Flush();
+        return await store.Exclusive(async () =>
+        {
+            store.Locked = true;
+            await pool.LockAsync();
+            return saved;
         });
-    });
+    }
 
     public Task DisableEncryption() => Run("OpeningStorage", async () =>
     {
@@ -293,10 +358,12 @@ public sealed class StorageSession(InvoiceStore store, ISqliteWasmInitializer in
     {
         if (file.Name.EndsWith(".eds", StringComparison.OrdinalIgnoreCase))
         {
-            if (!await ImportEncrypted(file)) return;
+            await StageEncrypted(file);
+            return;
         }
         else
         {
+            BackupData.CheckFileSize(file.Size);
             await using var stream = file.OpenReadStream(BackupData.MaxBytes);
             var data = await BackupData.Decode(stream);
             string preview = string.Join("\n", data.Stores.Select(pair => $"{loc[pair.Key]}  {pair.Value.Count}"));
@@ -308,14 +375,14 @@ public sealed class StorageSession(InvoiceStore store, ISqliteWasmInitializer in
         await js.InvokeVoidAsync("location.reload");
     }, "RestoreError");
 
-    private async Task<bool> ImportEncrypted(IBrowserFile file)
+    private async Task StageEncrypted(IBrowserFile file)
     {
         await CheckOwnership();
         byte[] header = new byte[Math.Min(4096, file.Size)];
         await using (var peek = file.OpenReadStream(file.Size)) await peek.ReadExactlyAsync(header);
         var credential = await pool.ReadEnvelopeCredentialIdHintAsync(header);
         if (string.IsNullOrEmpty(credential)) throw new InvalidDataException();
-        if (!await Confirm("EncryptedRestore")) return false;
+        if (!await Confirm("EncryptedRestore")) return;
         if (await store.Read(async db =>
         {
             foreach (var table in BackupData.Tables)
@@ -324,46 +391,80 @@ public sealed class StorageSession(InvoiceStore store, ISqliteWasmInitializer in
         }))
         {
             await Download(false);
-            if (!await Confirm("SafetyBackup")) return false;
+            if (!await Confirm("SafetyBackup")) return;
         }
-        return await store.Exclusive(async () =>
+        await store.Exclusive(async () =>
         {
+            await databases.CloseDatabaseAsync(BeInXDbContext.FileName);
+            await browser.InvokeVoidAsync("stageRestore", file.Size);
             Ready = false;
-            try
-            {
-                if (Encrypted) await pool.LockAsync();
-                prf.ClearKeys();
-                await WithKey(credential, async key =>
-                {
-                    await using var stream = file.OpenReadStream(file.Size);
-                    var result = await pool.ImportPoolGuidedFromStreamAsync(stream, file.Size, key, credential);
-                    if (result != PoolImportResult.OK) throw new InvalidDataException();
-                    // Guided import enters encrypted mode on an empty pool. In 0.9.5-pre
-                    // the first state probe after DB creation persists the passkey hint.
-                    var restored = await pool.GetStateAsync();
-                    if (!restored.Encrypted || !restored.Unlocked || restored.Hint != credential)
-                        throw new InvalidDataException();
-                    await pool.LockAsync();
-                    await pool.UnlockAsync(key);
-                });
-                Encrypted = true;
-                await CheckOwnership();
-                await using var db = await factory.CreateDbContextAsync();
-                await db.Database.MigrateAsync();
-                if (!await store.Open(s => s.Get<bool>("StorageMetadata", "initialized"), false))
-                    throw new InvalidDataException();
-                Ready = true;
-                return true;
-            }
-            catch
-            {
-                await pool.LockAsync();
-                prf.ClearKeys();
-                store.Locked = true;
-                throw;
-            }
+            store.Locked = true;
+            prf.ClearKeys();
+            await js.InvokeVoidAsync("location.reload");
+            return true;
         });
     }
+
+    public Task CancelRestore() => Run("OpeningStorage", async () =>
+    {
+        await browser.InvokeVoidAsync("cancelRestore");
+        await js.InvokeVoidAsync("location.reload");
+    });
+
+    public Task ContinueRestore() => Run("RestoringData", async () =>
+    {
+        if (!RestorePending) return;
+        RestorePending = Locked = false;
+        try
+        {
+            await CheckOwnership();
+            await using var file = await browser.InvokeAsync<IJSStreamReference>("incomingFile");
+            byte[] header = new byte[Math.Min(4096, file.Length)];
+            await using (var peek = await file.OpenReadStreamAsync(file.Length)) await peek.ReadExactlyAsync(header);
+            var credential = await pool.ReadEnvelopeCredentialIdHintAsync(header);
+            if (string.IsNullOrEmpty(credential)) throw new InvalidDataException();
+            prf.ClearKeys();
+            await WithKey(credential, async key =>
+            {
+                await browser.InvokeVoidAsync("setPhase", "replacing");
+                await using var stream = await file.OpenReadStreamAsync(file.Length);
+                var result = await pool.ImportPoolGuidedFromStreamAsync(stream, file.Length, key, credential);
+                if (result != PoolImportResult.OK) throw new InvalidDataException();
+                await browser.InvokeVoidAsync("setPhase", "validating");
+                // In 0.9.5-pre the first probe persists the passkey hint.
+                var restored = await pool.GetStateAsync();
+                if (!restored.Encrypted || !restored.Unlocked || restored.Hint != credential)
+                    throw new InvalidDataException();
+                await pool.LockAsync();
+                await pool.UnlockAsync(key);
+            });
+            await CheckOwnership();
+            store.Locked = false;
+            await using var db = await factory.CreateDbContextAsync();
+            var applied = await db.Database.GetAppliedMigrationsAsync();
+            if (applied.Except(db.Database.GetMigrations()).Any()) throw new InvalidDataException();
+            await db.Database.MigrateAsync();
+            await store.Read(async session =>
+            {
+                await BackupData.ValidateRestored(session);
+                return true;
+            });
+            await MarkBackup();
+            await pool.LockAsync();
+            await browser.InvokeVoidAsync("setPhase", "committed");
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Encrypted restore failed: {ex.GetType().Name}");
+            await js.InvokeVoidAsync("alert", loc["RestoreError"].Value);
+        }
+        finally
+        {
+            store.Locked = true;
+            prf.ClearKeys();
+            await js.InvokeVoidAsync("location.reload");
+        }
+    }, "RestoreError");
 
     public async ValueTask DisposeAsync()
     {

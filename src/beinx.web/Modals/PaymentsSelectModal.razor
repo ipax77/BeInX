@@ -21,7 +21,7 @@
                         <PaymentForm Payment="@CurrentDraft.Data"
                                      OnValidSubmit="@SaveItemAsync"
 									 OnCodeListRequested="OnCodeListRequested"
-                                     OnCancel="Close" />
+                                     OnCancel="@(async () => { await CancelEdit(); Close(); })" />
                     </CascadingValue>
                 }
                 else

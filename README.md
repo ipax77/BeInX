@@ -19,11 +19,14 @@ After installation, BeInX works offline. It keeps your data in a local [SQLite](
 ## Finding and protecting invoices
 
 - Search by invoice number, buyer, seller, buyer reference, document reference or line item. Combine the text search with payment status, year and **Advanced filters** for dates, amount, currency, origin and finalization. Amounts use the invoice currency without conversion.
-- On first launch, BeInX automatically copies and checks the existing IndexedDB data. Close older tabs first. The original copy stays unencrypted until you select **Delete old copy** and confirm. Check the migrated records and save a backup before deleting it. An old invoice is marked finalized only if the stored record contains finalization data.
+- On first launch, close older tabs and leave BeInX open while it copies and verifies IndexedDB records in batches. If interrupted, reopen BeInX to retry. Check the migrated records and save a backup before selecting **Delete old copy**. The original stays unencrypted until you confirm deletion. An old invoice is marked finalized only if the stored record contains finalization data.
+- Under **Settings → Browser storage**, check estimated usage and whether the browser granted persistent storage. You can request persistence again. If storage is low, free space without clearing BeInX site data. Keep an external backup even when persistence is granted.
 - Select **Encrypt** in the header to protect the local database with a WebAuthn PRF-compatible passkey. Save a recovery backup first. Use **Lock** to lock immediately. BeInX also locks on reload and after 30 minutes of inactivity. You can disable encryption in Settings after unlocking.
+- Manual and idle locking commit the focused field and wait up to five seconds for draft writes. Accept the draft prompt after unlocking to recover your edits. If BeInX warns that the draft did not finish saving, check the last fields you edited.
 - Under **Settings**, **Backup** downloads a portable `.json.gz.txt` file for a plain database or an encrypted `.eds` file for an encrypted database. Keep backups outside browser storage. The encrypted file requires the matching passkey on the same relying-party domain. BeInX cannot reset your passkey.
 - **Download plaintext backup** creates a recovery copy anyone can read. Keep it somewhere secure. If you lose your passkey, restore that file in a fresh browser profile. Encryption does not cover previously downloaded files, the old IndexedDB copy or exported invoices.
-- **Restore** accepts complete BeInX backups, including older IndexedDB dumps. Review the counts and confirm replacement. Portable restore preserves the current encryption mode. Encrypted restore replaces the database and passkey binding. Save the offered safety copy before proceeding. Portable files and expanded JSON are limited to 256 MiB each.
+- **Restore** accepts complete BeInX backups, including older IndexedDB dumps. For portable backups, review the counts and confirm replacement. This keeps the current encryption mode. Both the portable file and expanded JSON must fit within 256 MiB each.
+- For an encrypted restore, save the offered safety copy first. BeInX needs extra local space for the incoming file and a temporary copy of your current database. After the page reloads, select **Continue with passkey** and use the backup’s passkey. A successful restore replaces both the database and passkey binding. If replacement fails or is interrupted, reopen BeInX to recover the original. If recovery is blocked, keep your safety copy, close other tabs and retry without clearing site data.
 
 ## Supported Languages
 * English
@@ -65,6 +68,7 @@ When bumping the PDF package version, run `npm run build` in `src/BlazorInvoice.
 >- Search invoice numbers, parties, references and line items. Filter by issue date, amount, currency, origin and finalization status, and sort by amount.
 >- Add optional passkey encryption with manual locking and automatic locking on reload or after 30 minutes of inactivity.
 >- Add encrypted `.eds` backups and optional plaintext recovery copies. Preview record counts before replacing data from a complete IndexedDB backup.
+>- Preserve active draft fields on lock, recover interrupted encrypted restores and show migration progress and browser storage status. See the [SQLite pilot checks](docs/sqlite-readiness-v0.7.0.md).
 >- Save the XML and hash when finalizing invoices and include all invoices in dashboard statistics, even for years with more than 10,000 invoices.
 >- Fix offline loading on GitHub Pages and update MessagePack to v3.1.9.
 

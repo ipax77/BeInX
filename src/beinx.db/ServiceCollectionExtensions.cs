@@ -24,6 +24,7 @@ public static class ServiceCollectionExtensions
             configureCache: c => c.Strategy = KeyCacheStrategy.SESSION,
             configure: o => o.BaseHref = baseHref);
         services.AddScoped<InvoiceStore>();
+        services.AddScoped<DraftCoordinator>();
         services.AddScoped<StorageSession>();
         services.AddScoped<IStorageSession>(sp => sp.GetRequiredService<StorageSession>());
         services.AddScoped<IDraftReader, DraftReader>();

@@ -72,6 +72,21 @@
 					<small id="statsperioddesc" class="form-text">@Loc["MonthlyPeriod"]</small>
 				</div>
 			</div>
+			@if (Storage.Capacity is { } storage)
+			{
+				<div class="mb-3 p-3 border rounded">
+					<h3>@Loc["BrowserStorage"]</h3>
+					@if (storage.Usage is long usage && storage.Quota is long quota)
+					{
+						<p>@Loc["StorageEstimate", usage / 1048576d, quota / 1048576d]</p>
+					}
+					<p>@Loc[storage.Persistent switch { true => "Persistent", false => "BestEffort", null => "PersistenceUnavailable" }]</p>
+					@if (storage.Persistent == false)
+					{
+						<button type="button" class="btn btn-outline-primary" @onclick="Storage.RequestPersistence">@Loc["RequestPersistence"]</button>
+					}
+				</div>
+			}
 			<hr />
 			<div class="row">
 				<div class="col-2 align-items-center">

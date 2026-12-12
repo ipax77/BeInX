@@ -13,6 +13,7 @@ for (const base of ['/', '/BeInX/']) {
         const assets = ['index.html', '_content/beinx.web/js/blazorinvoice.js',
             '_content/beinx.web/js/chart.umd.min.js',
             '_content/beinx.db/js/storage.js',
+            '_content/beinx.db/js/recovery.js',
             '_content/beinx.web/images/beinx.svg',
             '_content/beinx.web/css/bootstrap-icons/font/fonts/bootstrap-icons.woff2',
             '_content/SqliteWasmBlazor.Crypto/sqlite-wasm-bridge.js',

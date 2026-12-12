@@ -318,7 +318,7 @@
 		CurrentDraft.Data.PaymentId = args.Id ?? 0;
 		CurrentDraft.Data.InvoiceDto.PaymentMeans = args.Payment;
 		StateHasChanged();
-		UpdateVisuals();
+		_ = SaveDraftAsync();
 	}
 
 	private void OnSellerSelected(PartyEntity<SellerAnnotationDto> args)
@@ -327,7 +327,7 @@
 		CurrentDraft.Data.InvoiceDto.SellerParty = args.Party;
 		CurrentDraft.Data.InvoiceDto.EmbedSellerLogo(args.Logo);
 		StateHasChanged();
-		UpdateVisuals();
+		_ = SaveDraftAsync();
 	}
 
 	private void OnBuyerSelected(PartyEntity<BlazorBuyerAnnotationDto> args)
@@ -335,25 +335,28 @@
 		CurrentDraft.Data.BuyerId = args.Id ?? 0;
 		CurrentDraft.Data.InvoiceDto.BuyerParty = args.Party;
 		StateHasChanged();
-		UpdateVisuals();
+		_ = SaveDraftAsync();
 	}
 
 	private void HandleSellerDelete()
 	{
 		CurrentDraft.Data.SellerId = 0;
 		CurrentDraft.Data.InvoiceDto.SellerParty = new();
+		_ = SaveDraftAsync();
 	}
 
 	private void HandleBuyerDelete()
 	{
 		CurrentDraft.Data.BuyerId = 0;
 		CurrentDraft.Data.InvoiceDto.BuyerParty = new();
+		_ = SaveDraftAsync();
 	}
 
 	private void HandlePaymentDelete()
 	{
 		CurrentDraft.Data.PaymentId = 0;
 		CurrentDraft.Data.InvoiceDto.PaymentMeans = new();
+		_ = SaveDraftAsync();
 	}
 
 	private async Task Save()
@@ -364,14 +367,14 @@
 			if (SelectedInvoiceId.HasValue && SelectedInvoiceId.Value > 0)
 			{
 				await UpdateAsync(SelectedInvoiceId.Value, CurrentDraft.Data);
-				await DraftRepository.ClearDraftAsync(SelectedInvoiceId.Value);
+				await Drafts.Clear(DraftRepository, SelectedInvoiceId.Value);
 			}
 			else
 			{
 				var newId = await CreateAsync(CurrentDraft.Data);
 				SelectedInvoiceId = newId;
 				CurrentDraft.EntityId = newId;
-				await DraftRepository.ClearDraftAsync(0);
+				await Drafts.Clear(DraftRepository, 0);
 			}
 			ToastService.ShowSuccess(Loc["Invoice saved successfully."]);
 		}

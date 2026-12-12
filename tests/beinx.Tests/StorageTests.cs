@@ -1,6 +1,7 @@
 using beinx.db;
 using beinx.db.Services;
 using beinx.shared;
+using beinx.shared.Interfaces;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using System.Text;
@@ -34,6 +35,80 @@ public sealed class StorageTests
 
     [TestCleanup]
     public void Cleanup() => connection.Dispose();
+
+    private sealed class DelayedDrafts : IDraftRepository<string>
+    {
+        internal readonly TaskCompletionSource Pending = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal readonly List<string> Writes = [];
+        public Task<DraftState<string>?> LoadDraftAsync() => throw new NotSupportedException();
+        public async Task SaveDraftAsync(DraftState<string> draft)
+        {
+            if (draft.Data == "failure") throw new IOException();
+            await Pending.Task;
+            Writes.Add(draft.Data);
+        }
+        public Task ClearDraftAsync(int? id)
+        {
+            Writes.Add("clear");
+            return Task.CompletedTask;
+        }
+    }
+
+    [TestMethod]
+    public async Task DraftWritesAndClearsStayOrderedAndReportFailures()
+    {
+        var drafts = new DraftCoordinator();
+        var repo = new DelayedDrafts();
+        _ = drafts.Save(repo, new(null, "old"));
+        _ = drafts.Save(repo, new(null, "latest"));
+        _ = drafts.Clear(repo, 0);
+        var pending = drafts.Flush();
+        Assert.IsFalse(pending.IsCompleted);
+        repo.Pending.SetResult();
+        Assert.IsTrue(await pending);
+        CollectionAssert.AreEqual(new[] { "old", "latest", "clear" }, repo.Writes);
+        await drafts.Save(repo, new(7, "failure"));
+        Assert.IsFalse(await drafts.Flush());
+        await drafts.Save(repo, new(7, "recovered"));
+        Assert.IsTrue(await drafts.Flush());
+    }
+
+    [TestMethod]
+    public async Task PortableLimitsAndMigrationCapacity()
+    {
+        LegacyMigration.CheckCapacity(new BrowserStorage(null, null, null), 500000);
+        Assert.Throws<IOException>(() => LegacyMigration.CheckCapacity(new BrowserStorage(500, 1000, false), 500000));
+        BackupData.CheckFileSize(BackupData.MaxBytes);
+        Assert.AreEqual("BackupFileLimit", Assert.Throws<BackupData.LimitException>(
+            () => BackupData.CheckFileSize(BackupData.MaxBytes + 1L)).Message);
+        var snapshot = await store.Read(BackupData.Snapshot);
+        using var file = new MemoryStream(Encoding.ASCII.GetBytes(await snapshot.Encode()));
+        Assert.AreEqual("BackupJsonLimit", (await Assert.ThrowsAsync<BackupData.LimitException>(
+            () => BackupData.Decode(file, expandedLimit: 16))).Message);
+    }
+
+    [TestMethod]
+    public async Task RestoredDatabaseMustHaveValidRecordsMarkerAndSearchIndex()
+    {
+        var id = await invoices.CreateAsync(new() { InvoiceDto = ZugferdTests.GetInvoiceAnnDto() });
+        await store.Write(db => db.Put("StorageMetadata", "initialized", true));
+        await store.Read(async db => { await BackupData.ValidateRestored(db); return true; });
+        foreach (var sql in new[]
+        {
+            "DELETE FROM StorageMetadata",
+            "DELETE FROM InvoiceSearch",
+            "UPDATE Invoices SET Payload='{}'"
+        })
+        {
+            await Assert.ThrowsAsync<InvalidDataException>(() => store.Write(async db =>
+            {
+                await db.Execute(sql);
+                await BackupData.ValidateRestored(db);
+                return true;
+            }));
+        }
+        Assert.IsNotNull(await invoices.GetByIdAsync(id));
+    }
 
     [TestMethod]
     public async Task SearchAndLifecycle()

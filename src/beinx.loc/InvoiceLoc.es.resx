@@ -793,4 +793,46 @@
   <data name="SafetyBackup" xml:space="preserve">
     <value>Compruebe que se guardó la copia de seguridad. ¿Reemplazar todos los datos ahora?</value>
   </data>
+  <data name="BrowserStorage" xml:space="preserve">
+    <value>Almacenamiento del navegador</value>
+  </data>
+  <data name="StorageEstimate" xml:space="preserve">
+    <value>Uso estimado: {0:N1} de {1:N1} MiB</value>
+  </data>
+  <data name="Persistent" xml:space="preserve">
+    <value>Almacenamiento persistente concedido. Conserve una copia externa.</value>
+  </data>
+  <data name="BestEffort" xml:space="preserve">
+    <value>No se concedió almacenamiento persistente. El navegador puede eliminar datos locales.</value>
+  </data>
+  <data name="PersistenceUnavailable" xml:space="preserve">
+    <value>Estado del almacenamiento persistente no disponible.</value>
+  </data>
+  <data name="RequestPersistence" xml:space="preserve">
+    <value>Solicitar almacenamiento persistente</value>
+  </data>
+  <data name="StorageFull" xml:space="preserve">
+    <value>No hay suficiente espacio. Libere espacio sin borrar los datos del sitio BeInX y vuelva a intentarlo.</value>
+  </data>
+  <data name="BackupFileLimit" xml:space="preserve">
+    <value>El archivo de copia portátil supera el límite de 256 MiB.</value>
+  </data>
+  <data name="BackupJsonLimit" xml:space="preserve">
+    <value>Los datos descomprimidos superan el límite de 256 MiB.</value>
+  </data>
+  <data name="DraftWarning" xml:space="preserve">
+    <value>Es posible que falten los últimos cambios porque no se pudo guardar un borrador antes del bloqueo. Revise sus cambios.</value>
+  </data>
+  <data name="RestorePending" xml:space="preserve">
+    <value>La copia local temporal está lista. Continúe con la clave de la copia o cancele para conservar sus datos.</value>
+  </data>
+  <data name="ContinueRestore" xml:space="preserve">
+    <value>Continuar con clave de acceso</value>
+  </data>
+  <data name="RestoreRecovered" xml:space="preserve">
+    <value>La restauración no se completó. BeInX recuperó los datos y ajustes de cifrado originales.</value>
+  </data>
+  <data name="RecoveryBlocked" xml:space="preserve">
+    <value>BeInX no pudo verificar la recuperación local. Cierre otras pestañas y reintente. Conserve su copia y no borre los datos del sitio.</value>
+  </data>
 </root>

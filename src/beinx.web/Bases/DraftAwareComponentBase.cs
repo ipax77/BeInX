@@ -14,6 +14,7 @@ public abstract class DraftAwareComponentBase<TDto, TEntity> : ComponentBase, ID
     [Inject] protected ILogger<DraftAwareComponentBase<TDto, TEntity>> Logger { get; set; } = default!;
     [Inject] protected IJSRuntime JSRuntime { get; set; } = default!;
     [Inject] protected IDraftRepository<TDto> DraftRepository { get; set; } = default!;
+    [Inject] protected DraftCoordinator Drafts { get; set; } = default!;
     [Inject] protected IStringLocalizer<InvoiceLoc> Loc { get; set; } = default!;
 
     protected List<TEntity> Items = [];
@@ -42,7 +43,7 @@ public abstract class DraftAwareComponentBase<TDto, TEntity> : ComponentBase, ID
             }
             else
             {
-                await DraftRepository.ClearDraftAsync(draft.EntityId);
+                await Drafts.Clear(DraftRepository, draft.EntityId);
             }
         }
     }
@@ -90,15 +91,17 @@ public abstract class DraftAwareComponentBase<TDto, TEntity> : ComponentBase, ID
 
     private void OnFieldChanged(object? sender, FieldChangedEventArgs e)
     {
-        _ = SaveDraftAsync();
+        if (IsEditing) _ = SaveDraftAsync();
         // refresh for codeList updates
         InvokeAsync(StateHasChanged);
     }
 
-    protected virtual async Task SaveDraftAsync()
+    protected virtual Task SaveDraftAsync() => Drafts.Save(DraftRepository, CurrentDraft);
+
+    protected Task CancelEdit()
     {
-        await DraftRepository.SaveDraftAsync(CurrentDraft);
-        Logger.LogDebug("Draft saved for entity ID {Id}", CurrentDraft.EntityId);
+        IsEditing = false;
+        return Drafts.Clear(DraftRepository, CurrentDraft.EntityId);
     }
 
     protected virtual async Task SaveItemAsync()
@@ -114,8 +117,8 @@ public abstract class DraftAwareComponentBase<TDto, TEntity> : ComponentBase, ID
             await AfterUpdatedAsync(CurrentDraft.EntityId.Value, CurrentDraft.Data);
         }
 
-        await DraftRepository.ClearDraftAsync(CurrentDraft.EntityId);
         IsEditing = false;
+        await Drafts.Clear(DraftRepository, CurrentDraft.EntityId);
     }
 
     protected virtual async Task DeleteItemAsync(int id)

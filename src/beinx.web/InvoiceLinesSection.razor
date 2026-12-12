@@ -176,6 +176,7 @@
 		{
 			Invoice.InvoiceLines.RemoveAt(index);
 			Invoice.SetLineIds();
+			OnInvoiceChanged.InvokeAsync();
 		}
 	}
 

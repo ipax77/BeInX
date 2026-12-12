@@ -14,5 +14,6 @@
 
   <ItemGroup>
     <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+    <None Include="../../src/BlazorInvoice.Pdf/Typescript/testinvoiceA3.pdf" Link="testinvoiceA3.pdf" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -793,4 +793,46 @@
   <data name="SafetyBackup" xml:space="preserve">
     <value>Check that the safety backup was saved before continuing. Replace all data now?</value>
   </data>
+  <data name="BrowserStorage" xml:space="preserve">
+    <value>Browser storage</value>
+  </data>
+  <data name="StorageEstimate" xml:space="preserve">
+    <value>Estimated usage: {0:N1} of {1:N1} MiB</value>
+  </data>
+  <data name="Persistent" xml:space="preserve">
+    <value>Persistent storage granted. Keep an external backup.</value>
+  </data>
+  <data name="BestEffort" xml:space="preserve">
+    <value>Persistent storage was not granted. The browser may remove local data.</value>
+  </data>
+  <data name="PersistenceUnavailable" xml:space="preserve">
+    <value>Persistent storage status unavailable.</value>
+  </data>
+  <data name="RequestPersistence" xml:space="preserve">
+    <value>Request persistent storage</value>
+  </data>
+  <data name="StorageFull" xml:space="preserve">
+    <value>Not enough browser storage. Free up space without clearing BeInX site data, then retry.</value>
+  </data>
+  <data name="BackupFileLimit" xml:space="preserve">
+    <value>The portable backup file exceeds the 256 MiB limit.</value>
+  </data>
+  <data name="BackupJsonLimit" xml:space="preserve">
+    <value>The expanded backup data exceeds the 256 MiB limit.</value>
+  </data>
+  <data name="DraftWarning" xml:space="preserve">
+    <value>Your latest changes may be missing because a draft could not be saved before locking. Check your edits.</value>
+  </data>
+  <data name="RestorePending" xml:space="preserve">
+    <value>A temporary local recovery copy is ready. Continue with the passkey for the backup or cancel to keep your data.</value>
+  </data>
+  <data name="ContinueRestore" xml:space="preserve">
+    <value>Continue with passkey</value>
+  </data>
+  <data name="RestoreRecovered" xml:space="preserve">
+    <value>Restore did not complete. BeInX recovered your original data and encryption settings.</value>
+  </data>
+  <data name="RecoveryBlocked" xml:space="preserve">
+    <value>BeInX could not verify local recovery files. Close other tabs and retry. Keep your backup and do not clear site data.</value>
+  </data>
 </root>
