@@ -6,9 +6,11 @@ BeInX respects your privacy. This policy explains what data is (and is not) coll
 
 ## Data Collection and Storage
 
-BeInX does not collect, store, or transmit any personal data.
-All information you enter is saved locally on your device using the browser’s IndexedDB storage.
-No data is sent to any server operated by us or any third party.
+BeInX stores invoices, contacts, payment information, drafts and settings locally in your browser’s SQLite database (OPFS). Storage, search and backup operations run on your device. Your language preference is also saved in local storage.
+
+On upgrade, BeInX copies data from IndexedDB. The original unencrypted copy remains until you confirm deletion. Optional passkey encryption protects the SQLite database at rest. It does not protect data visible in an unlocked session, the old IndexedDB copy, exported invoices or plaintext backups. An encrypted database uses a local passkey identifier to request the correct credential.
+
+Your browser or credential provider manages passkeys and may sync them according to its settings. BeInX has no account server or passkey recovery service.
 
 ## Internet Access
 
@@ -29,7 +31,7 @@ BeInX does not use any form of analytics, telemetry, tracking, advertising netwo
 
 ## Permissions
 
-The app does not request access to your camera, microphone, location, contacts, filesystem, or any other sensitive permissions.
+BeInX uses browser-managed site storage, the files you select for import and browser downloads. If you enable encryption, your browser will request passkey verification. BeInX does not receive your biometric data.
 
 ## Changes to This Policy
 

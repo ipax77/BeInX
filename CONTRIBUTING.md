@@ -24,15 +24,16 @@ To get an overview of the project, read the [README](README.md). Here are some r
 * src with beinx.pwa as startup project
 * src/BlazorInvoice.Pdf/Typescript (Handles PDF generation via TypeScript/Webpack)
 
-### IndexedDb
-#### Prerequisits
-	* Node.js ( recommended: latest LTS)
-	* npm
-#### Setup
-1. Navigate to the beinx.db/Client folder.
-2. Install dependencies: `npm install`
-3. Run tests: `npm test`
-4. Build the db scripts: `npx webpack`
+### SQLite and browser tests
+
+Use the .NET 10 SDK with `dotnet workload install wasm-tools`. For newer SDKs install the workload targeting .NET 10. Run `dotnet run --project src/beinx.pwa --launch-profile http`. Use localhost or HTTPS for OPFS and WebAuthn.
+
+`beinx.db` uses SqliteWasmBlazor and its Crypto package at 0.9.5-pre. Keep schema changes in EF migrations and use asynchronous SQL. Preserve the PRF salt and derivation context across releases. The worker shares a storage pool per origin, so use a dedicated origin for deployments. The only remaining IndexedDB code reads the old stores and handles user-confirmed deletion.
+
+1. Run `dotnet test tests/beinx.Tests/beinx.Tests.csproj` and `node --test scripts/service-worker.test.cjs`.
+2. Build `tests/beinx.PlaywrightTests/beinx.PlaywrightTests.csproj`, then install Chromium with the generated `bin/Debug/net10.0/playwright.ps1 install chromium` script in that project.
+3. With the app running, run `dotnet test tests/beinx.PlaywrightTests/beinx.PlaywrightTests.csproj`. Set `BEINX_URL` to a different local test URL with a trailing slash if needed. The passkey test uses a virtual Chromium authenticator.
+4. Verify a Release publish offline at both the root and the intended deployment path. Set the base href before publishing to preserve the service worker integrity hashes.
 
 ### PDF Generation Setup
 #### Prerequisits

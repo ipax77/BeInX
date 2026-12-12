@@ -153,8 +153,6 @@ public sealed class ZugferdValidationTests
         public Task UpdateConfig(AppConfigDto configDto) => throw new NotSupportedException();
         public Task Reload() => throw new NotSupportedException();
         public Task<bool> IsBackupNeeded() => throw new NotSupportedException();
-        public Task DownloadBackup() => throw new NotSupportedException();
-        public Task RestoreBackup() => throw new NotSupportedException();
     }
 
     private sealed class Repository(InvoiceEntity entity) : IInvoiceRepository
@@ -167,7 +165,13 @@ public sealed class ZugferdValidationTests
         public Task<List<InvoiceEntity>> GetAllAsync() => throw new NotSupportedException();
         public Task<List<InvoiceEntity>> FindByYearAsync(int year) => throw new NotSupportedException();
         public Task SetPaidAsync(int id, bool isPaid) => throw new NotSupportedException();
-        public Task FinalizeAsync(int id, FinalizeResult result) => throw new NotSupportedException();
+        public Task<InvoicePage> GetPageAsync(InvoicesRequest request) => throw new NotSupportedException();
+        public Task FinalizeAsync(int id, FinalizeResult result)
+        {
+            entity.FinalizeResult = result;
+            Updates++;
+            return Task.CompletedTask;
+        }
         public Task<List<InvoiceListItem>> GetListAsync(int limit = 50, int offset = 0) => throw new NotSupportedException();
         public Task<int> GetCountAsync() => throw new NotSupportedException();
         public Task<List<InvoiceListItem>> GetFilteredListAsync(InvoicesRequest request) => throw new NotSupportedException();

@@ -1,16 +1,16 @@
-﻿using Microsoft.Playwright;
+using Microsoft.Playwright;
 using Microsoft.Playwright.MSTest;
 using System.Text.RegularExpressions;
 
 namespace beinx.PlaywrightTests;
 
 [TestClass]
-public sealed class PaymentTest : PageTest
+public sealed class PaymentTest : BeInXPageTest
 {
     [TestMethod]
     public async Task HasTitle()
     {
-        await Page.GotoAsync("https://localhost:6066/");
+        await Page.GotoAsync(AppUrl);
         await Expect(Page).ToHaveTitleAsync(new Regex("Home"));
         await Page.ClickAsync("a[href='payments']"); // or appropriate selector
         await Expect(Page).ToHaveTitleAsync(new Regex("Payments"));
@@ -20,7 +20,7 @@ public sealed class PaymentTest : PageTest
     public async Task CanCreateNewPayment()
     {
         // 1️⃣ Go to the payments page
-        await Page.GotoAsync("https://localhost:6066/");
+        await Page.GotoAsync(AppUrl);
         await Page.GetByRole(AriaRole.Link, new() { NameRegex = new Regex("Payment", RegexOptions.IgnoreCase) }).ClickAsync();
         await Expect(Page).ToHaveTitleAsync(new Regex("Payments"));
 
@@ -53,7 +53,7 @@ public sealed class PaymentTest : PageTest
         const string _paymentCode = "31";
 
         // 1️⃣ Navigate to the Payments page
-        await Page.GotoAsync("https://localhost:6066/");
+        await Page.GotoAsync(AppUrl);
         await Page.GetByRole(AriaRole.Link, new() { NameRegex = new Regex("Payment", RegexOptions.IgnoreCase) }).ClickAsync();
 
         // --- CREATE ---

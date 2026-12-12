@@ -1,10 +1,10 @@
-﻿@using Microsoft.Extensions.Localization
+@using Microsoft.Extensions.Localization
 @using Microsoft.Extensions.Logging
 @using Microsoft.JSInterop
 @using beinx.loc
 @using beinx.shared
 @using beinx.shared.Interfaces
-@inject IIndexedDbInterop IndexedDbInterop
+@inject IDraftReader Drafts
 @inject IInvoiceService InvoiceService
 @inject IInvoiceRepository InvoiceRepository
 @inject IStringLocalizer<InvoiceLoc> Loc
@@ -236,7 +236,7 @@
 
 	protected override async Task OnInitializedAsync()
 	{
-		drafts = await IndexedDbInterop.GetAllDrafts();
+		drafts = await Drafts.GetAllDrafts();
 		if (drafts.Count > 0)
 		{
 			NavigateToDraft(drafts[0]);
@@ -307,7 +307,6 @@
 		var item = statsResponse?.UnpaidInvoices.FirstOrDefault(f => f.Id == id);
 		if (item != null)
 		{
-			item.IsPaid = isPaid;
 			await InvoiceRepository.SetPaidAsync(id, isPaid);
 
 			// Refresh to maintain filter consistency

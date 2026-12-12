@@ -632,7 +632,7 @@
     <value>Alle</value>
   </data>
   <data name="SeachInvoice" xml:space="preserve">
-    <value>Suche nach ID, Verkäufer oder Käufer...</value>
+    <value>Rechnungsnummer, Parteien, Referenzen oder Positionen</value>
   </data>
   <data name="Apply Filters" xml:space="preserve">
     <value>Filter anwenden</value>
@@ -666,5 +666,131 @@
   </data>
   <data name="Refresh" xml:space="preserve">
     <value>Aktualisieren</value>
+  </data>
+  <data name="AdvancedFilters" xml:space="preserve">
+    <value>Erweiterte Filter</value>
+  </data>
+  <data name="DateFrom" xml:space="preserve">
+    <value>Ausgestellt ab</value>
+  </data>
+  <data name="DateTo" xml:space="preserve">
+    <value>Ausgestellt bis</value>
+  </data>
+  <data name="Minimum" xml:space="preserve">
+    <value>Mindestbetrag</value>
+  </data>
+  <data name="Maximum" xml:space="preserve">
+    <value>Höchstbetrag</value>
+  </data>
+  <data name="Currency" xml:space="preserve">
+    <value>Währung</value>
+  </data>
+  <data name="Origin" xml:space="preserve">
+    <value>Herkunft</value>
+  </data>
+  <data name="Imported" xml:space="preserve">
+    <value>Importiert</value>
+  </data>
+  <data name="ManualInvoice" xml:space="preserve">
+    <value>Hier erstellt</value>
+  </data>
+  <data name="Finalized" xml:space="preserve">
+    <value>Finalisiert</value>
+  </data>
+  <data name="Unfinalized" xml:space="preserve">
+    <value>Nicht finalisiert</value>
+  </data>
+  <data name="PaymentMeans" xml:space="preserve">
+    <value>Zahlungsmittel</value>
+  </data>
+  <data name="Drafts" xml:space="preserve">
+    <value>Entwürfe</value>
+  </data>
+  <data name="AppConfig" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="Lock" xml:space="preserve">
+    <value>Sperren</value>
+  </data>
+  <data name="Unlock" xml:space="preserve">
+    <value>Mit Passkey entsperren</value>
+  </data>
+  <data name="Encrypt" xml:space="preserve">
+    <value>Verschlüsseln</value>
+  </data>
+  <data name="CreateKey" xml:space="preserve">
+    <value>Passkey erstellen und verschlüsseln</value>
+  </data>
+  <data name="ExistingKey" xml:space="preserve">
+    <value>Mit vorhandenem Passkey verschlüsseln</value>
+  </data>
+  <data name="DisableEncryption" xml:space="preserve">
+    <value>Verschlüsselung deaktivieren</value>
+  </data>
+  <data name="DisableConfirm" xml:space="preserve">
+    <value>Alle BeInX-Daten auf diesem Gerät wieder unverschlüsselt speichern?</value>
+  </data>
+  <data name="ExplainEncryption" xml:space="preserve">
+    <value>Rechnungen, Entwürfe, Kontakte und Einstellungen auf diesem Gerät verschlüsseln. Beim Neustart oder nach 30 Minuten Inaktivität mit einem PRF-fähigen Passkey entsperren. Frühere Kopien und Downloads bleiben unverändert.</value>
+  </data>
+  <data name="RecoveryWarning" xml:space="preserve">
+    <value>Bei Verlust des Passkeys können Daten und verschlüsselte Sicherungen dauerhaft unzugänglich werden. Bewahren Sie eine unverschlüsselte Sicherung an einem sicheren Ort auf.</value>
+  </data>
+  <data name="PlainBackup" xml:space="preserve">
+    <value>Unverschlüsselte Sicherung herunterladen</value>
+  </data>
+  <data name="PlainWarning" xml:space="preserve">
+    <value>Jeder mit dieser Datei kann Ihre Daten ohne Passkey lesen. Herunterladen?</value>
+  </data>
+  <data name="LegacyWarning" xml:space="preserve">
+    <value>Auf diesem Gerät liegt noch eine unverschlüsselte IndexedDB-Kopie. BeInX speichert Änderungen jetzt in SQLite.</value>
+  </data>
+  <data name="DeleteLegacy" xml:space="preserve">
+    <value>Alte Kopie löschen</value>
+  </data>
+  <data name="DeleteLegacyConfirm" xml:space="preserve">
+    <value>Die alte unverschlüsselte IndexedDB-Kopie endgültig löschen? Prüfen Sie zuerst Ihre SQLite-Daten. Dies kann nicht rückgängig gemacht werden.</value>
+  </data>
+  <data name="LegacyBlocked" xml:space="preserve">
+    <value>Schließen Sie ältere BeInX-Tabs, um die alte Kopie zu löschen. Laden Sie die Seite dann neu.</value>
+  </data>
+  <data name="OpeningStorage" xml:space="preserve">
+    <value>Lokale Datenbank wird geöffnet…</value>
+  </data>
+  <data name="MigratingData" xml:space="preserve">
+    <value>Daten werden kopiert und geprüft. Lassen Sie diesen Tab geöffnet.</value>
+  </data>
+  <data name="Encrypting" xml:space="preserve">
+    <value>Daten werden verschlüsselt und geprüft…</value>
+  </data>
+  <data name="PreparingBackup" xml:space="preserve">
+    <value>Sicherung wird erstellt…</value>
+  </data>
+  <data name="RestoringData" xml:space="preserve">
+    <value>Sicherung wird geprüft und wiederhergestellt…</value>
+  </data>
+  <data name="RetryStorage" xml:space="preserve">
+    <value>Neu laden und erneut versuchen</value>
+  </data>
+  <data name="TabLocked" xml:space="preserve">
+    <value>BeInX ist in einem anderen Tab geöffnet. Schließen Sie ihn und versuchen Sie es erneut.</value>
+  </data>
+  <data name="StorageError" xml:space="preserve">
+    <value>Speicherfehler. Prüfen Sie Browserunterstützung, Speicherplatz und andere Tabs. Bewahren Sie vorhandene Sicherungen auf.</value>
+  </data>
+  <data name="NoPrf" xml:space="preserve">
+    <value>Browser oder Authentifikator unterstützt Passkey-PRF nicht. Versuchen Sie ein kompatibles Gerät.</value>
+  </data>
+  <data name="PasskeyError" xml:space="preserve">
+    <value>Passkey-Vorgang abgebrochen oder fehlgeschlagen. Mit kompatiblem Passkey erneut versuchen.</value>
+  </data>
+  <data name="RestoreError" xml:space="preserve">
+    <value>Wiederherstellung fehlgeschlagen. Prüfen Sie die Vollständigkeit der BeInX-Sicherung und den Passkey. Bewahren Sie Ihre Sicherheitskopie auf.</value>
+  </data>
+  <data name="EncryptedRestore" xml:space="preserve">
+    <value>Alle lokalen Daten und den Passkey durch diese verschlüsselte Sicherung ersetzen? Vorhandene Daten werden zuerst gesichert.</value>
+  </data>
+  <data name="SafetyBackup" xml:space="preserve">
+    <value>Prüfen Sie, ob die Sicherheitskopie gespeichert wurde. Jetzt alle Daten ersetzen?</value>
   </data>
 </root>

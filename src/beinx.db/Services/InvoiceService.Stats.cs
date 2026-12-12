@@ -1,4 +1,4 @@
-﻿using beinx.shared;
+using beinx.shared;
 
 namespace beinx.db.Services;
 
@@ -10,7 +10,7 @@ public partial class InvoiceService
         {
             Year = year,
             Page = 0,
-            PageSize = 10_000,
+            PageSize = null,
         };
 
         var invoices = await invoiceRepository.GetFilteredListAsync(request);

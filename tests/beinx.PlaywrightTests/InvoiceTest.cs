@@ -5,12 +5,12 @@ using System.Text.RegularExpressions;
 namespace beinx.PlaywrightTests;
 
 [TestClass]
-public sealed class InvoiceTest : PageTest
+public sealed class InvoiceTest : BeInXPageTest
 {
     [TestMethod]
     public async Task HasTitle()
     {
-        await Page.GotoAsync("https://localhost:6066/");
+        await Page.GotoAsync(AppUrl);
         await Expect(Page).ToHaveTitleAsync(new Regex("Home"));
         await Page.ClickAsync("a[href='invoice']");
         await Expect(Page).ToHaveTitleAsync(new Regex("Invoice"));
@@ -19,7 +19,7 @@ public sealed class InvoiceTest : PageTest
     [TestMethod]
     public async Task CanCreateInvoice()
     {
-        await Page.GotoAsync("https://localhost:6066/");
+        await Page.GotoAsync(AppUrl);
         await Expect(Page).ToHaveTitleAsync(new Regex("Home"));
         await Page.ClickAsync("a[href='invoice']");
         await Expect(Page).ToHaveTitleAsync(new Regex("Invoice"));
@@ -41,8 +41,7 @@ public sealed class InvoiceTest : PageTest
         await Page.FillAsync("#bt32", "123/4567/8901");       // Company ID
 
         await Page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
-        var sellerCount = await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Edit Seller", RegexOptions.IgnoreCase) }).CountAsync();
-        Assert.AreEqual(1, sellerCount);
+        await Expect(Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Edit Seller", RegexOptions.IgnoreCase) })).ToHaveCountAsync(1);
 
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Select or Create Buyer", RegexOptions.IgnoreCase) }).ClickAsync();
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Add New Buyer", RegexOptions.IgnoreCase) }).ClickAsync();
@@ -58,8 +57,7 @@ public sealed class InvoiceTest : PageTest
         await Page.FillAsync("#bt10", "test@example.com");    // Buyer Reference
 
         await Page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
-        var buyerCount = await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Edit Buyer", RegexOptions.IgnoreCase) }).CountAsync();
-        Assert.AreEqual(1, buyerCount);
+        await Expect(Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Edit Buyer", RegexOptions.IgnoreCase) })).ToHaveCountAsync(1);
 
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Select or Create Payment Means", RegexOptions.IgnoreCase) }).ClickAsync();
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Add New Payment Means", RegexOptions.IgnoreCase) }).ClickAsync();
@@ -70,7 +68,6 @@ public sealed class InvoiceTest : PageTest
         await Page.FillAsync("#bt81", "30");                       // Street Name
 
         await Page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
-        var paymentCount = await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Edit Payment Means", RegexOptions.IgnoreCase) }).CountAsync();
-        Assert.AreEqual(1, paymentCount);
+        await Expect(Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Edit Payment Means", RegexOptions.IgnoreCase) })).ToHaveCountAsync(1);
     }
 }

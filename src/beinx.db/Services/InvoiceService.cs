@@ -1,4 +1,4 @@
-﻿using beinx.shared;
+using beinx.shared;
 using beinx.shared.Interfaces;
 using pax.XRechnung.NET;
 using pax.XRechnung.NET.AnnotatedDtos;
@@ -232,14 +232,14 @@ public partial class InvoiceService(IConfigService configService,
         ArgumentNullException.ThrowIfNull(invoice, nameof(invoice));
 
         var xmlText = XmlInvoiceWriter.Serialize(xmlInvoice);
-        ArgumentNullException.ThrowIfNull(invoice, nameof(xmlText));
+        ArgumentNullException.ThrowIfNull(xmlText);
 
         var bytes = Encoding.UTF8.GetBytes(xmlText);
         var hash = SHA1.HashData(bytes);
 
         invoice.FinalizeResult = new FinalizeResult(DateTime.UtcNow, Convert.ToBase64String(hash), bytes);
 
-        await invoiceRepository.UpdateAsync(invoiceId, invoice.Info);
+        await invoiceRepository.FinalizeAsync(invoiceId, invoice.FinalizeResult);
         return invoice.FinalizeResult;
     }
 }

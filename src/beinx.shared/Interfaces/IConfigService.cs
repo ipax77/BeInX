@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 
 namespace beinx.shared.Interfaces;
 
@@ -10,6 +10,4 @@ public interface IConfigService
     event Action<AppConfigDto>? OnUpdate;
     Task Reload();
     Task<bool> IsBackupNeeded();
-    Task DownloadBackup();
-    Task RestoreBackup();
 }

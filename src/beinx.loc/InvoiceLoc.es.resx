@@ -632,7 +632,7 @@
     <value>Todos</value>
   </data>
   <data name="SeachInvoice" xml:space="preserve">
-    <value>Buscar id, vendedor o comprador...</value>
+    <value>Número, partes, referencias o conceptos</value>
   </data>
   <data name="Apply Filters" xml:space="preserve">
     <value>Aplicar filtros</value>
@@ -666,5 +666,131 @@
   </data>
   <data name="Refresh" xml:space="preserve">
     <value>Actualizar</value>
+  </data>
+  <data name="AdvancedFilters" xml:space="preserve">
+    <value>Filtros avanzados</value>
+  </data>
+  <data name="DateFrom" xml:space="preserve">
+    <value>Emitida desde</value>
+  </data>
+  <data name="DateTo" xml:space="preserve">
+    <value>Emitida hasta</value>
+  </data>
+  <data name="Minimum" xml:space="preserve">
+    <value>Importe mínimo</value>
+  </data>
+  <data name="Maximum" xml:space="preserve">
+    <value>Importe máximo</value>
+  </data>
+  <data name="Currency" xml:space="preserve">
+    <value>Moneda</value>
+  </data>
+  <data name="Origin" xml:space="preserve">
+    <value>Origen</value>
+  </data>
+  <data name="Imported" xml:space="preserve">
+    <value>Importada</value>
+  </data>
+  <data name="ManualInvoice" xml:space="preserve">
+    <value>Creada aquí</value>
+  </data>
+  <data name="Finalized" xml:space="preserve">
+    <value>Finalizada</value>
+  </data>
+  <data name="Unfinalized" xml:space="preserve">
+    <value>Sin finalizar</value>
+  </data>
+  <data name="PaymentMeans" xml:space="preserve">
+    <value>Medios de pago</value>
+  </data>
+  <data name="Drafts" xml:space="preserve">
+    <value>Borradores</value>
+  </data>
+  <data name="AppConfig" xml:space="preserve">
+    <value>Ajustes</value>
+  </data>
+  <data name="Lock" xml:space="preserve">
+    <value>Bloquear</value>
+  </data>
+  <data name="Unlock" xml:space="preserve">
+    <value>Desbloquear con clave de acceso</value>
+  </data>
+  <data name="Encrypt" xml:space="preserve">
+    <value>Cifrar</value>
+  </data>
+  <data name="CreateKey" xml:space="preserve">
+    <value>Crear clave de acceso y cifrar</value>
+  </data>
+  <data name="ExistingKey" xml:space="preserve">
+    <value>Cifrar con una clave existente</value>
+  </data>
+  <data name="DisableEncryption" xml:space="preserve">
+    <value>Desactivar cifrado</value>
+  </data>
+  <data name="DisableConfirm" xml:space="preserve">
+    <value>¿Volver a guardar todos los datos de BeInX sin cifrar en este dispositivo?</value>
+  </data>
+  <data name="ExplainEncryption" xml:space="preserve">
+    <value>Cifra facturas, borradores, contactos y ajustes en este dispositivo. Usa una clave compatible con PRF al volver a abrir la aplicación o tras 30 minutos de inactividad. Las copias anteriores y descargas no cambian.</value>
+  </data>
+  <data name="RecoveryWarning" xml:space="preserve">
+    <value>Si pierde la clave, puede perder el acceso a la base de datos y a las copias cifradas. Guarde una copia sin cifrar en un lugar seguro.</value>
+  </data>
+  <data name="PlainBackup" xml:space="preserve">
+    <value>Descargar copia sin cifrar</value>
+  </data>
+  <data name="PlainWarning" xml:space="preserve">
+    <value>Quien tenga este archivo podrá leer sus datos sin clave. ¿Descargarlo?</value>
+  </data>
+  <data name="LegacyWarning" xml:space="preserve">
+    <value>Queda una copia sin cifrar en IndexedDB. BeInX ahora guarda los cambios en SQLite.</value>
+  </data>
+  <data name="DeleteLegacy" xml:space="preserve">
+    <value>Eliminar copia anterior</value>
+  </data>
+  <data name="DeleteLegacyConfirm" xml:space="preserve">
+    <value>¿Eliminar definitivamente la copia sin cifrar de IndexedDB? Compruebe los datos de SQLite primero. Esta acción es irreversible.</value>
+  </data>
+  <data name="LegacyBlocked" xml:space="preserve">
+    <value>Cierre las otras pestañas de BeInX para completar el borrado y vuelva a cargar.</value>
+  </data>
+  <data name="OpeningStorage" xml:space="preserve">
+    <value>Abriendo base de datos local…</value>
+  </data>
+  <data name="MigratingData" xml:space="preserve">
+    <value>Copiando y verificando los datos. Mantenga esta pestaña abierta.</value>
+  </data>
+  <data name="Encrypting" xml:space="preserve">
+    <value>Cifrando y verificando los datos…</value>
+  </data>
+  <data name="PreparingBackup" xml:space="preserve">
+    <value>Preparando copia…</value>
+  </data>
+  <data name="RestoringData" xml:space="preserve">
+    <value>Verificando y restaurando la copia…</value>
+  </data>
+  <data name="RetryStorage" xml:space="preserve">
+    <value>Recargar y reintentar</value>
+  </data>
+  <data name="TabLocked" xml:space="preserve">
+    <value>BeInX está abierto en otra pestaña. Ciérrela e inténtelo de nuevo.</value>
+  </data>
+  <data name="StorageError" xml:space="preserve">
+    <value>Error de almacenamiento. Compruebe la compatibilidad, el espacio y otras pestañas. Conserve las copias existentes.</value>
+  </data>
+  <data name="NoPrf" xml:space="preserve">
+    <value>El navegador o autenticador no admite PRF. Pruebe otro dispositivo compatible.</value>
+  </data>
+  <data name="PasskeyError" xml:space="preserve">
+    <value>Operación cancelada o fallida. Pruebe con una clave compatible.</value>
+  </data>
+  <data name="RestoreError" xml:space="preserve">
+    <value>Error de restauración. Verifique la copia completa y la clave correcta. Conserve su copia de seguridad.</value>
+  </data>
+  <data name="EncryptedRestore" xml:space="preserve">
+    <value>¿Reemplazar los datos locales y la clave con esta copia cifrada? Primero se guardará una copia de los datos actuales.</value>
+  </data>
+  <data name="SafetyBackup" xml:space="preserve">
+    <value>Compruebe que se guardó la copia de seguridad. ¿Reemplazar todos los datos ahora?</value>
   </data>
 </root>

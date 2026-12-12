@@ -48,7 +48,7 @@ bld/
 #wwwroot/
 
 /src/beinx.db/wwwroot/js/*.js
-!/src/beinx.db/wwwroot/js/beinx-db.bundle.v*.js
+!/src/beinx.db/wwwroot/js/storage.js
 /src/beinx.db/wwwroot/js/*.js.map
 src/BlazorInvoice.Pdf/Typescript/testinvoice.pdf
 src/BlazorInvoice.Pdf/Typescript/testinvoiceA3.pdf

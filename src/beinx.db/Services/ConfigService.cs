@@ -1,101 +1,23 @@
-﻿using beinx.shared;
+using beinx.shared;
 using beinx.shared.Interfaces;
 using System.Globalization;
 
 namespace beinx.db.Services;
 
-public class ConfigService(IIndexedDbInterop _interop) : IConfigService
+public sealed class ConfigService(InvoiceStore store) : IConfigService
 {
     public event Action<AppConfigDto>? OnUpdate;
-    private AppConfigDto? _appConfig;
-    private readonly SemaphoreSlim ss = new(1, 1);
 
-    public async Task<AppConfigDto> GetConfig()
-    {
-        await ss.WaitAsync();
-        try
-        {
-            if (_appConfig is not null)
-            {
-                return _appConfig;
-            }
-            _appConfig = await _interop.CallAsync<AppConfigDto>("getConfig");
-            return _appConfig ?? new AppConfigDto();
-        }
-        finally
-        {
-            ss.Release();
-        }
-    }
+    public async Task<AppConfigDto> GetConfig() =>
+        await store.Read(db => db.Get<AppConfigDto>("AppConfig", "app")) ?? new();
 
-    public List<CultureInfo> GetSupportedCultures()
-    {
-        return [
-            new CultureInfo("en"),
-            new CultureInfo("es"),
-            new CultureInfo("de"),
-            new CultureInfo("fr"),
-        ];
-    }
-
-    public Task<bool> IsBackupNeeded()
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task Reload()
-    {
-        throw new NotImplementedException();
-    }
+    public List<CultureInfo> GetSupportedCultures() => [new("en"), new("es"), new("de"), new("fr")];
+    public async Task<bool> IsBackupNeeded() => (DateTime.UtcNow - (await GetConfig()).LastBackup).TotalDays > 7;
+    public async Task Reload() => OnUpdate?.Invoke(await GetConfig());
 
     public async Task UpdateConfig(AppConfigDto configDto)
     {
-        await ss.WaitAsync();
-        try
-        {
-            await _interop.CallVoidAsync("saveConfig", configDto);
-            _appConfig = configDto;
-            OnUpdate?.Invoke(_appConfig);
-        }
-        finally
-        {
-            ss.Release();
-        }
-    }
-
-    public async Task DownloadBackup()
-    {
-        await ss.WaitAsync();
-        try
-        {
-            await _interop.CallVoidAsync("downloadBackup");
-            if (_appConfig is null)
-            {
-                _appConfig = await _interop.CallAsync<AppConfigDto>("getConfig") ?? new();
-            }
-            _appConfig.LastBackup = DateTime.UtcNow;
-            await _interop.CallVoidAsync("saveConfig", _appConfig);
-            OnUpdate?.Invoke(_appConfig);
-        }
-        finally
-        {
-            ss.Release();
-        }
-    }
-
-    public async Task RestoreBackup()
-    {
-        await ss.WaitAsync();
-        try
-        {
-            await _interop.CallVoidAsync("uploadBackup");
-            _appConfig = await _interop.CallAsync<AppConfigDto>("getConfig");
-            _appConfig.LastBackup = DateTime.UtcNow;
-            await _interop.CallVoidAsync("saveConfig", _appConfig);
-        }
-        finally
-        {
-            ss.Release();
-        }
+        await store.Write(db => db.Put("AppConfig", "app", configDto));
+        OnUpdate?.Invoke(configDto);
     }
 }

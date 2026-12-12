@@ -190,7 +190,7 @@ PngUpload;Upload a single PNG file (maximum dimensions: 250x250).;Laden Sie eine
 Year;Year;Jahr;Año;Année
 Payment Status;Payment Status;Zahlungsstatus;Estado de pago;Statut de paiement
 All;All;Alle;Todos;Tous
-SeachInvoice;Search id, seller or buyer...;Suche nach ID, Verkäufer oder Käufer...;Buscar id, vendedor o comprador...;Rechercher par id, vendeur ou acheteur...
+SeachInvoice;Invoice number, parties, references or items;Rechnungsnummer, Parteien, Referenzen oder Positionen;Número, partes, referencias o conceptos;Numéro, parties, références ou articles
 Apply Filters;Apply Filters;Filter anwenden;Aplicar filtros;Appliquer les filtres
 Total Results;Total Results;Gesamtergebnisse;Resultados totales;Résultats totaux
 Page;Page;Seite;Página;Page
@@ -202,3 +202,45 @@ Last;Last;Letzte;Última;Dernière
 Items per page;Items per page;Elemente pro Seite;Elementos por página;Articles par page
 Disclaimer;**Disclaimer:** Creating and using invoices with this app is at your own risk. We do not take responsibility for any money losses or legal consequences resulting from their use.;**Haftungsausschluss:** Die Erstellung und Verwendung von Rechnungen mit dieser App erfolgt auf eigenes Risiko. Wir übernehmen keine Verantwortung für finanzielle Verluste oder rechtliche Konsequenzen, die sich aus deren Verwendung ergeben.;**Aviso legal:** Crear y usar facturas con esta aplicación es responsabilidad del usuario. No nos hacemos responsables de las pérdidas económicas ni de las consecuencias legales derivadas de su uso.;**Avertissement :** La création et l'utilisation de factures avec cette application se font à vos propres
 Refresh;Refresh;Aktualisieren;Actualizar;Rafraîchir
+AdvancedFilters;Advanced filters;Erweiterte Filter;Filtros avanzados;Filtres avancés
+DateFrom;Issued from;Ausgestellt ab;Emitida desde;Émise à partir du
+DateTo;Issued through;Ausgestellt bis;Emitida hasta;Émise jusqu’au
+Minimum;Minimum amount;Mindestbetrag;Importe mínimo;Montant minimum
+Maximum;Maximum amount;Höchstbetrag;Importe máximo;Montant maximum
+Currency;Currency;Währung;Moneda;Devise
+Origin;Origin;Herkunft;Origen;Origine
+Imported;Imported;Importiert;Importada;Importée
+ManualInvoice;Created here;Hier erstellt;Creada aquí;Créée ici
+Finalized;Finalized;Finalisiert;Finalizada;Finalisée
+Unfinalized;Not finalized;Nicht finalisiert;Sin finalizar;Non finalisée
+PaymentMeans;Payment methods;Zahlungsmittel;Medios de pago;Moyens de paiement
+Drafts;Drafts;Entwürfe;Borradores;Brouillons
+AppConfig;Settings;Einstellungen;Ajustes;Paramètres
+Lock;Lock;Sperren;Bloquear;Verrouiller
+Unlock;Unlock with passkey;Mit Passkey entsperren;Desbloquear con clave de acceso;Déverrouiller avec une clé d’accès
+Encrypt;Encrypt;Verschlüsseln;Cifrar;Chiffrer
+CreateKey;Create passkey and encrypt;Passkey erstellen und verschlüsseln;Crear clave de acceso y cifrar;Créer une clé d’accès et chiffrer
+ExistingKey;Encrypt with existing passkey;Mit vorhandenem Passkey verschlüsseln;Cifrar con una clave existente;Chiffrer avec une clé existante
+DisableEncryption;Disable encryption;Verschlüsselung deaktivieren;Desactivar cifrado;Désactiver le chiffrement
+DisableConfirm;Store all BeInX data unencrypted on this device again?;Alle BeInX-Daten auf diesem Gerät wieder unverschlüsselt speichern?;¿Volver a guardar todos los datos de BeInX sin cifrar en este dispositivo?;Enregistrer à nouveau toutes les données BeInX en clair sur cet appareil ?
+ExplainEncryption;Encrypt invoices, drafts, contacts and settings on this device. Use a PRF-compatible passkey to unlock after reopening or 30 minutes of inactivity. Earlier copies and downloaded files stay unchanged.;Rechnungen, Entwürfe, Kontakte und Einstellungen auf diesem Gerät verschlüsseln. Beim Neustart oder nach 30 Minuten Inaktivität mit einem PRF-fähigen Passkey entsperren. Frühere Kopien und Downloads bleiben unverändert.;Cifra facturas, borradores, contactos y ajustes en este dispositivo. Usa una clave compatible con PRF al volver a abrir la aplicación o tras 30 minutos de inactividad. Las copias anteriores y descargas no cambian.;Chiffrez les factures, brouillons, contacts et paramètres sur cet appareil. Utilisez une clé compatible PRF à la réouverture ou après 30 minutes d’inactivité. Les anciennes copies et les téléchargements restent inchangés.
+RecoveryWarning;Losing your passkey can permanently lock you out of this database and its encrypted backups. Keep a separate plaintext backup somewhere secure.;Bei Verlust des Passkeys können Daten und verschlüsselte Sicherungen dauerhaft unzugänglich werden. Bewahren Sie eine unverschlüsselte Sicherung an einem sicheren Ort auf.;Si pierde la clave, puede perder el acceso a la base de datos y a las copias cifradas. Guarde una copia sin cifrar en un lugar seguro.;La perte de votre clé peut rendre les données et les sauvegardes chiffrées définitivement inaccessibles. Conservez une copie en clair en lieu sûr.
+PlainBackup;Download plaintext backup;Unverschlüsselte Sicherung herunterladen;Descargar copia sin cifrar;Télécharger une sauvegarde en clair
+PlainWarning;Anyone who obtains this file can read all your data without a passkey. Download it?;Jeder mit dieser Datei kann Ihre Daten ohne Passkey lesen. Herunterladen?;Quien tenga este archivo podrá leer sus datos sin clave. ¿Descargarlo?;Toute personne disposant de ce fichier peut lire vos données sans clé. Le télécharger ?
+LegacyWarning;An unencrypted IndexedDB copy remains on this device. BeInX now saves changes in SQLite.;Auf diesem Gerät liegt noch eine unverschlüsselte IndexedDB-Kopie. BeInX speichert Änderungen jetzt in SQLite.;Queda una copia sin cifrar en IndexedDB. BeInX ahora guarda los cambios en SQLite.;Une copie IndexedDB en clair reste sur cet appareil. BeInX enregistre désormais les modifications dans SQLite.
+DeleteLegacy;Delete old copy;Alte Kopie löschen;Eliminar copia anterior;Supprimer l’ancienne copie
+DeleteLegacyConfirm;Delete the old unencrypted IndexedDB copy permanently? Verify your SQLite data first. This cannot be undone.;Die alte unverschlüsselte IndexedDB-Kopie endgültig löschen? Prüfen Sie zuerst Ihre SQLite-Daten. Dies kann nicht rückgängig gemacht werden.;¿Eliminar definitivamente la copia sin cifrar de IndexedDB? Compruebe los datos de SQLite primero. Esta acción es irreversible.;Supprimer définitivement la copie IndexedDB en clair ? Vérifiez d’abord les données SQLite. Cette action est irréversible.
+LegacyBlocked;Close older BeInX tabs to let the browser finish deleting the old copy, then reload.;Schließen Sie ältere BeInX-Tabs, um die alte Kopie zu löschen. Laden Sie die Seite dann neu.;Cierre las otras pestañas de BeInX para completar el borrado y vuelva a cargar.;Fermez les autres onglets BeInX pour terminer la suppression puis rechargez la page.
+OpeningStorage;Opening local database…;Lokale Datenbank wird geöffnet…;Abriendo base de datos local…;Ouverture de la base locale…
+MigratingData;Copying and verifying local data. Keep this tab open.;Daten werden kopiert und geprüft. Lassen Sie diesen Tab geöffnet.;Copiando y verificando los datos. Mantenga esta pestaña abierta.;Copie et vérification des données. Gardez cet onglet ouvert.
+Encrypting;Encrypting and verifying data…;Daten werden verschlüsselt und geprüft…;Cifrando y verificando los datos…;Chiffrement et vérification des données…
+PreparingBackup;Preparing backup…;Sicherung wird erstellt…;Preparando copia…;Préparation de la sauvegarde…
+RestoringData;Checking and restoring backup…;Sicherung wird geprüft und wiederhergestellt…;Verificando y restaurando la copia…;Vérification et restauration de la sauvegarde…
+RetryStorage;Reload and retry;Neu laden und erneut versuchen;Recargar y reintentar;Recharger et réessayer
+TabLocked;BeInX is open in another tab. Close it and retry.;BeInX ist in einem anderen Tab geöffnet. Schließen Sie ihn und versuchen Sie es erneut.;BeInX está abierto en otra pestaña. Ciérrela e inténtelo de nuevo.;BeInX est ouvert dans un autre onglet. Fermez-le et réessayez.
+StorageError;Local storage operation failed. Check browser support, available space and other tabs. Keep any existing backups.;Speicherfehler. Prüfen Sie Browserunterstützung, Speicherplatz und andere Tabs. Bewahren Sie vorhandene Sicherungen auf.;Error de almacenamiento. Compruebe la compatibilidad, el espacio y otras pestañas. Conserve las copias existentes.;Échec du stockage local. Vérifiez le navigateur, l’espace libre et les autres onglets. Gardez vos sauvegardes.
+NoPrf;This browser or authenticator does not support passkey PRF. Try another compatible device.;Browser oder Authentifikator unterstützt Passkey-PRF nicht. Versuchen Sie ein kompatibles Gerät.;El navegador o autenticador no admite PRF. Pruebe otro dispositivo compatible.;Le navigateur ou l’authentificateur ne prend pas en charge PRF. Essayez un appareil compatible.
+PasskeyError;Passkey operation cancelled or unsuccessful. Retry with a compatible passkey.;Passkey-Vorgang abgebrochen oder fehlgeschlagen. Mit kompatiblem Passkey erneut versuchen.;Operación cancelada o fallida. Pruebe con una clave compatible.;Opération annulée ou échouée. Réessayez avec une clé compatible.
+RestoreError;Restore failed. Check that you selected a complete BeInX backup and the correct passkey. Keep your safety copy.;Wiederherstellung fehlgeschlagen. Prüfen Sie die Vollständigkeit der BeInX-Sicherung und den Passkey. Bewahren Sie Ihre Sicherheitskopie auf.;Error de restauración. Verifique la copia completa y la clave correcta. Conserve su copia de seguridad.;Échec de la restauration. Vérifiez que la sauvegarde BeInX est complète et la clé correcte. Gardez votre copie de sécurité.
+EncryptedRestore;Replace all local data and the passkey with this encrypted backup? Existing data will be backed up first.;Alle lokalen Daten und den Passkey durch diese verschlüsselte Sicherung ersetzen? Vorhandene Daten werden zuerst gesichert.;¿Reemplazar los datos locales y la clave con esta copia cifrada? Primero se guardará una copia de los datos actuales.;Remplacer les données locales et la clé par cette sauvegarde chiffrée ? Les données actuelles seront d’abord sauvegardées.
+SafetyBackup;Check that the safety backup was saved before continuing. Replace all data now?;Prüfen Sie, ob die Sicherheitskopie gespeichert wurde. Jetzt alle Daten ersetzen?;Compruebe que se guardó la copia de seguridad. ¿Reemplazar todos los datos ahora?;Vérifiez que la copie de sécurité a été enregistrée. Remplacer toutes les données maintenant ?

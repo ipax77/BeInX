@@ -1,16 +1,16 @@
-﻿using Microsoft.Playwright;
+using Microsoft.Playwright;
 using Microsoft.Playwright.MSTest;
 using System.Text.RegularExpressions;
 
 namespace beinx.PlaywrightTests;
 
 [TestClass]
-public sealed class BuyersTest : PageTest
+public sealed class BuyersTest : BeInXPageTest
 {
     [TestMethod]
     public async Task HasTitle()
     {
-        await Page.GotoAsync("https://localhost:6066/");
+        await Page.GotoAsync(AppUrl);
         await Expect(Page).ToHaveTitleAsync(new Regex("Home"));
         await Page.GetByRole(AriaRole.Button, new() { Name = "Parties" }).ClickAsync();
         await Page.GetByRole(AriaRole.Link, new() { Name = "Buyers" }).ClickAsync();
@@ -21,7 +21,7 @@ public sealed class BuyersTest : PageTest
     public async Task CanCreateNewBuyer()
     {
         // 1️⃣ Navigate to Buyers
-        await Page.GotoAsync("https://localhost:6066/");
+        await Page.GotoAsync(AppUrl);
         await Page.GetByRole(AriaRole.Button, new() { Name = "Parties" }).ClickAsync();
         await Page.GetByRole(AriaRole.Link, new() { Name = "Buyers" }).ClickAsync();
         await Expect(Page).ToHaveTitleAsync(new Regex("Buyers"));

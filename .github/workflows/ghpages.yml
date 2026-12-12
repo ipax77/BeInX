@@ -18,14 +18,15 @@ jobs:
           with:
             dotnet-version: '10.0.x'
 
+        - name: Install WebAssembly build tools
+          run: dotnet workload install wasm-tools
+
+        # Set the base before generating the service worker's integrity hashes.
+        - name: Set GitHub Pages base path
+          run: sed -i 's|<base href="/" />|<base href="/BeInX/" />|' src/beinx.pwa/wwwroot/index.html
+
         - name: Publish .NET Core Project
           run: dotnet publish src/beinx.pwa/beinx.pwa.csproj -c Release -o release --nologo -p:PublishProfile=FolderProfile
-        
-        - name: Rewrite base href
-          uses: SteveSandersonMS/ghaction-rewrite-base-href@v1.1.0
-          with:
-            html_path: release/wwwroot/index.html
-            base_href: /BeInX/    
         
         - name: copy index.html to 404.html
           run: cp release/wwwroot/index.html release/wwwroot/404.html

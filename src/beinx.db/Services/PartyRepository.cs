@@ -1,79 +1,36 @@
-﻿using beinx.shared;
+using beinx.shared;
 using beinx.shared.Interfaces;
 using pax.XRechnung.NET.AnnotatedDtos;
 using pax.XRechnung.NET.BaseDtos;
 
 namespace beinx.db.Services;
 
-public abstract class BasePartyRepository<TDto> : IBasePartyRepository<TDto>, IDraftRepository<TDto> where TDto : IPartyBaseDto
+public abstract class BasePartyRepository<T>(InvoiceStore store, string table)
+    : DraftRepository<T>(store, table), IBasePartyRepository<T> where T : IPartyBaseDto
 {
-    protected readonly IIndexedDbInterop _interop;
-    protected readonly bool _isSeller;
-
-    protected BasePartyRepository(IIndexedDbInterop interop, bool isSeller)
+    public Task<int> CreateAsync(T dto) => Store.Write(async db =>
     {
-        _interop = interop;
-        _isSeller = isSeller;
-    }
+        var id = await db.NextId(Table);
+        await db.Put(Table, id, new PartyEntity<T> { Id = id, Party = dto });
+        return id;
+    });
 
-    public Task<int> CreateAsync(TDto dto)
-        => _interop.CallAsync<int>("partyRepository.createParty", dto, _isSeller);
-
-    // Update an existing party
-    public async Task UpdateAsync(int id, TDto dto)
-        => await _interop.CallVoidAsync("partyRepository.updateParty", id, dto, _isSeller);
-
-    // Delete a party
-    public async Task DeleteAsync(int id)
-        => await _interop.CallVoidAsync("partyRepository.deleteParty", id, _isSeller);
-
-    // Get all parties (sellers or buyers)
-    public Task<List<PartyEntity<TDto>>> GetAllAsync()
-        => _interop.CallAsync<List<PartyEntity<TDto>>>("partyRepository.getAllParties", _isSeller);
-
-    public Task SetPartyLogo(int id, DocumentReferenceAnnotationDto? logo)
-        => _interop.CallVoidAsync("partyRepository.setPartyLogo", id, logo, _isSeller);
-
-    // Clear all parties from both stores
-    public async Task Clear()
-        => await _interop.CallVoidAsync("partyRepository.clear");
-
-    public async Task<DraftState<TDto>?> LoadDraftAsync()
+    private Task Change(int id, Action<PartyEntity<T>> update) => Store.Write(async db =>
     {
-        var draft = await _interop.CallAsync<Draft<TDto>>("partyRepository.loadTempParty", _isSeller);
-        if (draft == null)
-            return null;
+        var entity = await db.Get<PartyEntity<T>>(Table, id) ?? throw new KeyNotFoundException();
+        update(entity);
+        return await db.Put(Table, id, entity);
+    });
 
-        return new DraftState<TDto>
-        {
-            EntityId = draft.EntityId,
-            Data = draft.Data
-        };
-    }
-
-    public async Task SaveDraftAsync(DraftState<TDto> draft)
-    {
-        await _interop.CallVoidAsync("partyRepository.saveTempParty", draft.Data, _isSeller, draft.EntityId ?? default);
-    }
-
-    public async Task ClearDraftAsync(int? entityId)
-    {
-        await _interop.CallVoidAsync("partyRepository.clearTempParty", _isSeller, entityId ?? default);
-    }
+    public Task UpdateAsync(int id, T dto) => Change(id, party => party.Party = dto);
+    public Task SetPartyLogo(int id, DocumentReferenceAnnotationDto? logo) => Change(id, party => party.Logo = logo);
+    public Task DeleteAsync(int id) => Store.Write(db => db.Delete(Table, id));
+    public Task<List<PartyEntity<T>>> GetAllAsync() => Store.Read(db => db.All<PartyEntity<T>>(Table));
+    public Task Clear() => Store.Write(db => db.Execute($"DELETE FROM {Table}"));
 }
 
-public class SellerRepository : BasePartyRepository<SellerAnnotationDto>, ISellerRepository
-{
-    public SellerRepository(IIndexedDbInterop interop)
-        : base(interop, isSeller: true)
-    {
-    }
-}
+public sealed class SellerRepository(InvoiceStore store)
+    : BasePartyRepository<SellerAnnotationDto>(store, "Sellers"), ISellerRepository;
 
-public class BuyerRepository : BasePartyRepository<BlazorBuyerAnnotationDto>, IBuyerRepository
-{
-    public BuyerRepository(IIndexedDbInterop interop)
-        : base(interop, isSeller: false)
-    {
-    }
-}
+public sealed class BuyerRepository(InvoiceStore store)
+    : BasePartyRepository<BlazorBuyerAnnotationDto>(store, "Buyers"), IBuyerRepository;

@@ -1,7 +1,8 @@
-﻿namespace beinx.shared.Interfaces;
+namespace beinx.shared.Interfaces;
 
 public interface IInvoiceRepository
 {
+    Task<InvoicePage> GetPageAsync(InvoicesRequest request);
     Task<int> CreateAsync(InvoiceDtoInfo dto, bool isImported = false);
     Task UpdateAsync(int id, InvoiceDtoInfo updatedInfo);
     Task DeleteAsync(int id);

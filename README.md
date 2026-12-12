@@ -14,7 +14,16 @@ BeInX is available as a fully **functional Progressive Web App (PWA)** hosted on
 👉 [https://ipax77.github.io/BeInX/](https://ipax77.github.io/BeInX/)
 
 BeInX can be used directly in your browser or installed as a PWA on Windows, macOS, Linux, Android, or iOS.
-After the initial load, the app continues to work offline, with all data stored locally in the browser's IndexedDB.
+After installation, BeInX works offline. It keeps your data in a local [SQLite](https://github.com/b-straub/SqliteWasmBlazor) database in the browser's Origin Private File System (OPFS). Use one BeInX tab at a time. Clearing site data can remove your database.
+
+## Finding and protecting invoices
+
+- Search by invoice number, buyer, seller, buyer reference, document reference or line item. Combine the text search with payment status, year and **Advanced filters** for dates, amount, currency, origin and finalization. Amounts use the invoice currency without conversion.
+- On first launch, BeInX automatically copies and checks the existing IndexedDB data. Close older tabs first. The original copy stays unencrypted until you select **Delete old copy** and confirm. Check the migrated records and save a backup before deleting it. An old invoice is marked finalized only if the stored record contains finalization data.
+- Select **Encrypt** in the header to protect the local database with a WebAuthn PRF-compatible passkey. Save a recovery backup first. Use **Lock** to lock immediately. BeInX also locks on reload and after 30 minutes of inactivity. You can disable encryption in Settings after unlocking.
+- Under **Settings**, **Backup** downloads a portable `.json.gz.txt` file for a plain database or an encrypted `.eds` file for an encrypted database. Keep backups outside browser storage. The encrypted file requires the matching passkey on the same relying-party domain. BeInX cannot reset your passkey.
+- **Download plaintext backup** creates a recovery copy anyone can read. Keep it somewhere secure. If you lose your passkey, restore that file in a fresh browser profile. Encryption does not cover previously downloaded files, the old IndexedDB copy or exported invoices.
+- **Restore** accepts complete BeInX backups, including older IndexedDB dumps. Review the counts and confirm replacement. Portable restore preserves the current encryption mode. Encrypted restore replaces the database and passkey binding. Save the offered safety copy before proceeding. Portable files and expanded JSON are limited to 256 MiB each.
 
 ## Supported Languages
 * English
@@ -45,9 +54,7 @@ BeInX does not collect or transmit any personal data. See our full [privacy poli
 
 # Building JavaScript bundles
 
-When bumping either npm package version, run `npm run build` in `src/beinx.db`
-and `src/BlazorInvoice.Pdf/Typescript`. Commit the versioned JavaScript bundles
-and generated `JsModule.g.cs` files together. Run
+When bumping the PDF package version, run `npm run build` in `src/BlazorInvoice.Pdf/Typescript`. Commit the versioned JavaScript bundle and generated `JsModule.g.cs` file together. Run
 `node --test scripts/service-worker.test.cjs` to verify the import paths and offline caching.
 
 # Change Log

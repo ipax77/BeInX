@@ -4,43 +4,24 @@ using pax.XRechnung.NET.AnnotatedDtos;
 
 namespace beinx.db.Services;
 
-public class PaymentsRepository(IIndexedDbInterop _interop) : IPaymentsRepository, IDraftRepository<PaymentAnnotationDto>
+public sealed class PaymentsRepository(InvoiceStore store)
+    : DraftRepository<PaymentAnnotationDto>(store, "PaymentMeans"), IPaymentsRepository
 {
-
-    public Task<int> CreateAsync(PaymentAnnotationDto dto)
-        => _interop.CallAsync<int>("paymentRepository.createPaymentMeans", dto);
-
-    public async Task UpdateAsync(PaymentMeansEntity payment)
-        => await _interop.CallVoidAsync("paymentRepository.updatePaymentMeans", payment.Id ?? 0, payment.Payment);
-
-    public async Task DeleteAsync(int id)
-        => await _interop.CallVoidAsync("paymentRepository.deletePaymentMeans", id);
-
-    public Task<List<PaymentMeansEntity>> GetAllAsync()
-        => _interop.CallAsync<List<PaymentMeansEntity>>("paymentRepository.getAllPaymentMeans");
-
-    public async Task Clear()
-        => await _interop.CallVoidAsync("paymentRepository.clea");
-
-    public async Task<DraftState<PaymentAnnotationDto>?> LoadDraftAsync()
+    public Task<int> CreateAsync(PaymentAnnotationDto dto) => Store.Write(async db =>
     {
-        var draft = await _interop.CallAsync<Draft<PaymentAnnotationDto>>("paymentRepository.loadTempPayment");
-        if (draft == null)
-            return null;
-        return new DraftState<PaymentAnnotationDto>()
-        {
-            EntityId = draft.EntityId,
-            Data = draft.Data
-        };
-    }
+        var id = await db.NextId("PaymentMeans");
+        await db.Put("PaymentMeans", id, new PaymentMeansEntity { Id = id, Payment = dto });
+        return id;
+    });
 
-    public async Task SaveDraftAsync(DraftState<PaymentAnnotationDto> draft)
+    public Task UpdateAsync(PaymentMeansEntity payment) => Store.Write(async db =>
     {
-        await _interop.CallVoidAsync("paymentRepository.saveTempPayment", draft.Data, draft.EntityId ?? default);
-    }
+        var id = payment.Id ?? throw new ArgumentException(nameof(payment));
+        if (await db.Get<PaymentMeansEntity>("PaymentMeans", id) == null) throw new KeyNotFoundException();
+        return await db.Put("PaymentMeans", id, payment);
+    });
 
-    public async Task ClearDraftAsync(int? entityId)
-    {
-        await _interop.CallVoidAsync("paymentRepository.clearTempPayment", entityId ?? default);
-    }
+    public Task DeleteAsync(int id) => Store.Write(db => db.Delete("PaymentMeans", id));
+    public Task<List<PaymentMeansEntity>> GetAllAsync() => Store.Read(db => db.All<PaymentMeansEntity>("PaymentMeans"));
+    public Task Clear() => Store.Write(db => db.Execute("DELETE FROM PaymentMeans"));
 }
