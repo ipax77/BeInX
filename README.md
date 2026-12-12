@@ -67,10 +67,6 @@ When bumping the PDF package version, run `npm run build` in `src/BlazorInvoice.
 
 # Change Log
 
-## Unreleased
-
-* Adopt pax.XRechnung.NET 0.4.0 for XRechnung 3.0.2. Preserve declared amounts, distinguish legal and tax identifiers, and check conversion totals before export. Update the localized form help and PDF renderer.
-
 <details open="open"><summary>v0.7.0</summary>
 
 >- Move local storage to SQLite with [SqliteWasmBlazor v0.9.5-pre](https://github.com/b-straub/SqliteWasmBlazor). BeInX copies and verifies IndexedDB data on first launch and keeps the original unencrypted copy until you confirm deletion.
@@ -80,6 +76,7 @@ When bumping the PDF package version, run `npm run build` in `src/BlazorInvoice.
 >- Preserve active draft fields on lock, recover interrupted encrypted restores and show migration progress and browser storage status. See the [SQLite pilot checks](docs/sqlite-readiness-v0.7.0.md).
 >- Save the XML and hash when finalizing invoices and include all invoices in dashboard statistics, even for years with more than 10,000 invoices.
 >- Fix offline loading on GitHub Pages and update MessagePack to v3.1.9.
+>- Adopt pax.XRechnung.NET 0.4.0 for XRechnung 3.0.2. Preserve declared amounts, distinguish legal and tax identifiers, and check conversion totals before export. Update the localized form help and PDF renderer.
 
 </details>
 
