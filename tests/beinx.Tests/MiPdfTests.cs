@@ -78,6 +78,19 @@ public sealed class MiPdfTests
     }
 
     [TestMethod]
+    [DataRow("Guten Tag Frau Müller,\nhier sind die vereinbarten Leistungen.")]
+    [DataRow("")]
+    [DataRow("   ")]
+    public void LetterLayoutUsesOnlyTheInvoiceNoteAsIntroduction(string note)
+    {
+        var invoice = Fixtures.SampleInvoice.Create();
+        invoice.Note = note;
+        using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "de", InvoiceLayout.Layout2));
+        var text = pdf.ExtractText().ReplaceLineEndings("\n");
+        StringAssert.Contains(text, $"\nRechnung\n{(note.Trim().Length == 0 ? "" : note + "\n")}Position");
+    }
+
+    [TestMethod]
     [DataRow(InvoiceLayout.Layout1, "Tätigkeit")]
     [DataRow(InvoiceLayout.Layout2, "Bezeichnung")]
     public async Task HybridEmbedsExactCiiAndKeepsPermanentId(InvoiceLayout layout, string heading)

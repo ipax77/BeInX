@@ -23,11 +23,7 @@ internal sealed partial class InvoiceDocument
         layout.Footer = LetterFooter;
         LetterAddresses(layout);
         layout.Add(Text(labels.Invoice, 21, after: 22));
-        var terms = labels.Letter;
-        layout.Add(Text(terms.Greeting, 10, after: 12));
-        layout.Add(Text(terms.Introduction, 10, after: 10));
-        if (!string.IsNullOrWhiteSpace(invoice.Note)) layout.Add(Text(invoice.Note, 10, after: 8));
-        layout.AddSpace(12);
+        if (!string.IsNullOrWhiteSpace(invoice.Note)) layout.Add(Text(invoice.Note, 10, after: 20));
         LetterLines(layout);
         LetterSummary(layout);
     }
