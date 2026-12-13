@@ -70,14 +70,13 @@ When bumping the PDF package version, run `npm run build` in `src/BlazorInvoice.
 
 # Change Log
 
-### Unreleased
-
-- Use the semantic invoice API from the [local prerelease](docs/zugferd-validation.md#local-development-package). New invoices use draft calculations. Imported invoices retain their source and declared amounts through edits and restore.
-- Add opt-in ZUGFeRD 2.6 EN16931, local validation and release selection on ambiguous imports. New hybrid PDFs include `factur-x.xml` and Factur-X metadata. New PDF/A-3 finalizations archive the embedded CII. Existing archives remain unchanged.
-- **Breaking change** — Invoice quantities, prices, VAT rates, balances, invoice list amounts and dashboard totals now use `decimal` instead of `double`. Use decimal literals such as `19.0m` in custom code. SQLite continues to store amounts in cents.
-
 <details open="open"><summary>v0.7.0</summary>
 
+>- **Breaking change** — Invoice quantities, prices, VAT rates, balances, invoice list amounts and dashboard totals now use `decimal` instead of `double`. Use decimal literals such as `19.0m` in custom code. SQLite stores amounts in cents.
+>- Use the semantic invoice API from [pax.XRechnung.NET 0.5.0](https://www.nuget.org/packages/pax.XRechnung.NET/0.5.0) for XRechnung 3.0.2 and ZUGFeRD. Calculate new invoices from drafts and preserve the original XML and declared amounts when editing or restoring imported invoices.
+>- Add optional ZUGFeRD 2.6 EN16931 support with local validation. If an imported invoice could match multiple releases, BeInX asks which one to use.
+>- Embed `factur-x.xml` and Factur-X metadata in new hybrid PDFs. Archive the embedded CII when finalizing a hybrid invoice. Existing archives remain unchanged.
+>- Distinguish legal and tax identifiers, check conversion totals before export, and update the localized form help and PDF renderer.
 >- Move local storage to SQLite with [SqliteWasmBlazor v0.9.5-pre](https://github.com/b-straub/SqliteWasmBlazor). BeInX copies and verifies IndexedDB data on first launch and keeps the original unencrypted copy until you confirm deletion.
 >- Search invoice numbers, parties, references and line items. Filter by issue date, amount, currency, origin and finalization status, and sort by amount.
 >- Add optional passkey encryption with manual locking and automatic locking on reload or after 30 minutes of inactivity.
@@ -85,7 +84,6 @@ When bumping the PDF package version, run `npm run build` in `src/BlazorInvoice.
 >- Preserve active draft fields on lock, recover interrupted encrypted restores and show migration progress and browser storage status. See the [SQLite pilot checks](docs/sqlite-readiness-v0.7.0.md).
 >- Save the XML and hash when finalizing invoices and include all invoices in dashboard statistics, even for years with more than 10,000 invoices.
 >- Fix offline loading on GitHub Pages and update MessagePack to v3.1.9.
->- Adopt pax.XRechnung.NET 0.4.0 for XRechnung 3.0.2. Preserve declared amounts, distinguish legal and tax identifiers, and check conversion totals before export. Update the localized form help and PDF renderer.
 
 </details>
 

@@ -2,7 +2,7 @@
 
 ## Releases and local validation
 
-BeInX uses the semantic API from `pax.XRechnung.NET` 0.6.0-beinx.2. The PWA includes the validation rules, fonts and color profile for offline use.
+BeInX uses the semantic API from [pax.XRechnung.NET 0.5.0](https://www.nuget.org/packages/pax.XRechnung.NET/0.5.0). The PWA includes the validation rules, fonts and color profile for offline use.
 
 | Operation | Default | Optional |
 |---|---|---|
@@ -26,20 +26,21 @@ The UBL mapper carries fields beyond the editor’s controls. Examples include p
 
 Use the [README limitations](../README.md#limitations) to choose between editing a reference on an existing invoice and starting a new copy. Review legal IDs, local tax numbers, VAT IDs, electronic addresses and payment details when upgrading older records.
 
-## Local development package
+## Build and test
 
-Use sibling checkouts of BeInX and pax.XRechnung.NET. The integration package is local and unpublished. Run these commands from the BeInX root. The SDK may warn about long paths in the official schema filenames.
+Run these commands from the BeInX root. NuGet restores the published package from nuget.org.
 
 ```powershell
-$feed = [IO.Path]::GetFullPath("../pax.XRechnung.NET/artifacts/beinx-feed", $PWD.Path)
-dotnet pack ../pax.XRechnung.NET/src/pax.XRechnung.NET -c Release -o $feed -p:PackageVersion=0.6.0-beinx.2 -p:WarningsNotAsErrors=NU5123
-dotnet restore src/src2.sln --force "-p:RestoreAdditionalProjectSources=$feed"
+dotnet restore src/src2.sln
 dotnet build src/src2.sln -c Release --no-restore
-$env:BEINX_UBL_SAMPLES = (Resolve-Path ../pax.XRechnung.NET/src/pax.XRechnung.NET.tests/Resources/standard).Path
-dotnet test tests/beinx.Tests -c Release --no-restore
+dotnet test tests/beinx.Tests -c Release --no-build
 node --test scripts/service-worker.test.cjs
 ```
 
-Use a new prerelease version and update the package pin when rebuilding changed library code. The optional fixture directory enables the 32 standard UBL cases and nine CII previews.
+To include the 32 standard UBL samples and nine expected CII previews, set `BEINX_UBL_SAMPLES` before running the tests. With a sibling checkout of pax.XRechnung.NET, use this PowerShell command.
+
+```powershell
+$env:BEINX_UBL_SAMPLES = (Resolve-Path ../pax.XRechnung.NET/src/pax.XRechnung.NET.tests/Resources/standard).Path
+```
 
 For [browser tests](../CONTRIBUTING.md#sqlite-and-browser-tests), point `BEINX_URL` at a running localhost site with a trailing slash. On a published PWA set `BEINX_OFFLINE=1` to disconnect after service worker installation in the hybrid export tests. Set `BEINX_PDF_OUTPUT` to an existing directory to retain both generated PDFs for independent checks. See [PDF tests](../src/BlazorInvoice.Pdf/Typescript/README.md) for the veraPDF CLI and REST options.

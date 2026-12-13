@@ -1,6 +1,6 @@
 # Migrate BeInX to the semantic invoice API
 
-**Status** — Implemented and verified on 12 December 2026. The unchanged BeInX suite passed 70/70 against local `pax.XRechnung.NET` 0.6.0-beinx.2 with the 32 standard UBL fixtures enabled, including the nine expected CII previews. No package has been published.
+**Status** — BeInX now uses [pax.XRechnung.NET 0.5.0](https://www.nuget.org/packages/pax.XRechnung.NET/0.5.0) from NuGet. On 13 December 2026, all 92 tests passed against the published package with the 32 standard UBL fixtures enabled, including the nine expected CII previews.
 
 Keep [BlazorInvoiceDto](src/beinx.shared/BlazorInvoiceDto.cs) as the Blazor form and saved JSON contract. Use `InvoiceForms.Calculate(dto)` to build an `InvoiceDraft` internally for new invoices. Use an immutable `InvoiceModel` to carry calculated or imported facts through editing, conversion and export. BeInX continues to own autosave, SQLite, PDF rendering and finalization.
 
@@ -56,7 +56,7 @@ The current mapper treats a new invoice with the default category `S` and 0% VAT
 
 ## Verification
 
-Run the following from the BeInX root with the pinned package restored. Use the [local package instructions](docs/zugferd-validation.md#local-development-package) with the chosen prerelease version. Keep the standard fixture directory enabled so the preview test runs.
+Run the following from the BeInX root with a sibling checkout of pax.XRechnung.NET for the standard fixtures. See the [build instructions](zugferd-validation.md#build-and-test) for running without the optional fixtures.
 
 ```powershell
 $env:BEINX_UBL_SAMPLES = (Resolve-Path ../pax.XRechnung.NET/src/pax.XRechnung.NET.tests/Resources/standard).Path
@@ -69,7 +69,7 @@ Follow the [browser and PDF test setup](CONTRIBUTING.md#sqlite-and-browser-tests
 
 ## Verification record · 12 December 2026
 
-All steps used the local `0.6.0-beinx.2` package for BeInX and the corresponding library source. See [build instructions and export behavior](docs/zugferd-validation.md).
+All steps used the local `0.6.0-beinx.2` package for BeInX and the corresponding library source. See [build instructions and export behavior](zugferd-validation.md).
 
 | Step | Evidence |
 |---|---|
