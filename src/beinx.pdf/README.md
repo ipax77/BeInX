@@ -65,11 +65,15 @@ or `es`) and layout together. The tool creates missing directories and replaces
 an existing output file. User-entered notes and payment terms are not translated.
 
 In `layout2`, the payment block groups the amount due, any supplied due date,
-payment reference, account holder, IBAN and BIC. If supplied, `PaymentTermsNote`
+payment reference, account holder, optional bank name, IBAN and BIC. If supplied, `PaymentTermsNote`
 appears directly below the block with its line breaks preserved. The renderer uses
 `PaymentMeans.PaymentId` when supplied and otherwise shows the invoice number
 as the reference. It reads the account holder from `PaymentMeans.Name` and
 never calculates a due date from payment terms.
+
+Both layouts display `PaymentMeans.BankName` when supplied. Layout 1 places it
+above the account holder in the footer. BeInX saves this field locally and
+omits it from the structured invoice XML and SEPA QR code.
 
 In C#, `InvoicePdf.Render(invoice, "de")` uses Layout 2. Pass
 `InvoiceLayout.Layout1` as the third argument for Layout 1. The preview

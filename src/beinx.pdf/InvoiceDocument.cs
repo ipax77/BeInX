@@ -152,6 +152,7 @@ internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string c
         if (seller.LocalTaxNumber() is { Length: > 0 } number)
             Label(page, $"{labels.TaxNumber}: {number}", Margin, 55, 210);
         const double bankX = 273;
+        Label(page, payment.BankName, bankX, 100, 270);
         Label(page, payment.Name, bankX, 85, 270);
         if (!string.IsNullOrWhiteSpace(payment.Bic)) Label(page, $"BIC: {payment.Bic}", bankX, 70, 270);
         if (!string.IsNullOrWhiteSpace(payment.Iban))

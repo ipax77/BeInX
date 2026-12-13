@@ -8,7 +8,17 @@ namespace beinx.shared;
 
 public class BlazorInvoiceDto : InvoiceAnnotationDto
 {
-    public BlazorInvoiceDto() => BuyerParty = new();
+    public BlazorInvoiceDto()
+    {
+        BuyerParty = new();
+        PaymentMeans = new();
+    }
+
+    public new BlazorPaymentAnnotationDto PaymentMeans
+    {
+        get => (BlazorPaymentAnnotationDto)base.PaymentMeans;
+        set => base.PaymentMeans = value;
+    }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public InvoiceSource? Source { get; set; }
@@ -22,19 +32,32 @@ public class BlazorInvoiceDto : InvoiceAnnotationDto
 }
 
 public class BlazorInvoiceMapper : InvoiceMapperBase<BlazorInvoiceDto, DocumentReferenceAnnotationDto,
-    SellerAnnotationDto, BlazorBuyerAnnotationDto, PaymentAnnotationDto, InvoiceLineAnnotationDto>
+    SellerAnnotationDto, BlazorBuyerAnnotationDto, BlazorPaymentAnnotationDto, InvoiceLineAnnotationDto>
 {
     public BlazorInvoiceMapper()
     : base(
         new DocumentReferenceAnnotationMapper(),
         new InvoiceSellerPartyAnnotationMapper(),
         new BlazorInvoiceBuyerPartyAnnotationMapper(),
-        new PaymentMeansAnnotationMapper(),
+        new BlazorPaymentMeansMapper(),
         new InvoiceLineAnnotationMapper()
     )
     {
     }
 }
+
+public class BlazorPaymentAnnotationDto : PaymentAnnotationDto
+{
+    // Local display information only. The inherited Name identifies the account holder.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? BankName
+    {
+        get;
+        set => field = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    }
+}
+
+public class BlazorPaymentMeansMapper : PaymentMeansMapperBase<BlazorPaymentAnnotationDto> { }
 
 public class BlazorBuyerAnnotationDto : BuyerAnnotationDto { }
 

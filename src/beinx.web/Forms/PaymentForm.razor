@@ -2,8 +2,6 @@
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.Extensions.Localization
 @using beinx.shared
-@using pax.XRechnung.NET.AnnotatedDtos
-@using pax.XRechnung.NET.BaseDtos
 @inject IStringLocalizer<InvoiceLoc> Loc
 
 <div>
@@ -24,6 +22,11 @@
             <div>
                 <ValidationMessage For="@(() => Payment.Bic)" />
             </div>
+        </div>
+        <div class="mb-3">
+            <label for="bankName" class="form-label">@Loc["BankName"]</label>
+            <InputText class="form-control" id="bankName" aria-describedby="bankNameDesc" @bind-Value="Payment.BankName" />
+            <small id="bankNameDesc" class="@descClass">@Loc["BankNameDescription"]</small>
         </div>
         <div class="mb-3">
             <label for="name" class="form-label">@Loc["AccountName"]</label>
@@ -59,10 +62,10 @@
 
 @code {
     [Parameter, EditorRequired]
-    public PaymentAnnotationDto Payment { get; set; }
+    public BlazorPaymentAnnotationDto Payment { get; set; }
 
     [Parameter]
-    public EventCallback<PaymentAnnotationDto> OnValidSubmit { get; set; }
+    public EventCallback<BlazorPaymentAnnotationDto> OnValidSubmit { get; set; }
 
     [Parameter]
     public EventCallback OnCancel { get; set; }

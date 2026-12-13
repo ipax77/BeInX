@@ -156,10 +156,18 @@ public sealed class InvoiceImportValidationTests
         var invoice = ZugferdTests.GetInvoiceAnnDto();
         invoice.GlobalTaxScheme = scheme;
 
+        invoice.PaymentMeans.BankName = "Example Bank";
         await Invoke(component, "ValidateJson", invoice);
 
         Assert.AreEqual(valid, Validation(component).IsValid);
-        Assert.AreEqual(valid, ResultProperty(component, "InvoiceDto") != null);
+        var result = (BlazorInvoiceDto?)ResultProperty(component, "InvoiceDto");
+        Assert.AreEqual(valid, result != null);
+        if (valid)
+        {
+            Assert.AreEqual("Example Bank", result!.PaymentMeans.BankName);
+            Assert.AreEqual(invoice.PaymentMeans.Name, result.PaymentMeans.Name);
+            Assert.DoesNotContain("Example Bank", (string)ResultProperty(component, "XmlText")!);
+        }
     }
 
     [TestMethod]

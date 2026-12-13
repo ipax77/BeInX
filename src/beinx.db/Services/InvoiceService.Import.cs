@@ -78,7 +78,7 @@ public partial class InvoiceService
             && string.Equals(existing.Email, incoming.Email, StringComparison.OrdinalIgnoreCase));
     }
 
-    private async Task<int> GetPaymentId(PaymentAnnotationDto payment)
+    private async Task<int> GetPaymentId(BlazorPaymentAnnotationDto payment)
     {
         var payments = await paymentsRepository.GetAllAsync();
 

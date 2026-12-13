@@ -347,12 +347,14 @@ public sealed class StorageTests
         var buyers = new BuyerRepository(store);
         var sellers = new SellerRepository(store);
         var payments = new PaymentsRepository(store);
+        dto.PaymentMeans.BankName = "  Example Bank  ";
         var config = new ConfigService(store);
         var info = new InvoiceDtoInfo
         {
             InvoiceDto = dto, BuyerId = await buyers.CreateAsync(dto.BuyerParty),
             SellerId = await sellers.CreateAsync(dto.SellerParty), PaymentId = await payments.CreateAsync(dto.PaymentMeans)
         };
+        await payments.SaveDraftAsync(new(info.PaymentId, dto.PaymentMeans));
         await sellers.SetPartyLogo(info.SellerId, new() { Id = "logo", Content = "YWJjZA==" });
         await config.UpdateConfig(new() { CultureName = "de", PdfLayout = InvoiceLayout.Layout1, ShowPaymentQrCode = true });
         var id = await invoices.CreateAsync(info);
@@ -370,6 +372,7 @@ public sealed class StorageTests
         await payments.Clear();
         await buyers.Clear();
         await invoices.ClearDraftAsync(id);
+        await payments.ClearDraftAsync(info.PaymentId);
         await config.UpdateConfig(new());
         await store.Write(data.Replace);
         var restoredConfig = await config.GetConfig();
@@ -377,7 +380,15 @@ public sealed class StorageTests
         Assert.AreEqual(InvoiceLayout.Layout1, restoredConfig.PdfLayout);
         Assert.IsTrue(restoredConfig.ShowPaymentQrCode);
         Assert.AreEqual("YWJjZA==", (await sellers.GetAllAsync()).Single().Logo!.Content);
-        Assert.AreEqual(dto.PaymentMeans.Iban, (await payments.GetAllAsync()).Single().Payment.Iban);
+        var payment = (await payments.GetAllAsync()).Single().Payment;
+        Assert.AreEqual(dto.PaymentMeans.Iban, payment.Iban);
+        Assert.AreEqual("Example Bank", payment.BankName);
+        Assert.AreEqual("Example Bank", (await payments.LoadDraftAsync())!.Data.BankName);
+        Assert.AreEqual("Example Bank", (await invoices.LoadDraftAsync())!.Data.InvoiceDto.PaymentMeans.BankName);
+        payment.BankName = null;
+        await payments.UpdateAsync(new() { Id = info.PaymentId, Payment = payment });
+        Assert.IsNull((await payments.GetAllAsync()).Single().Payment.BankName);
+        Assert.AreEqual("Example Bank", (await invoices.GetByIdAsync(id))!.Info.InvoiceDto.PaymentMeans.BankName);
         Assert.AreEqual(info.BuyerId, (await buyers.GetAllAsync()).Single().Id);
         Assert.AreEqual(info.SellerId, (await invoices.LoadDraftAsync())!.Data.SellerId);
         CollectionAssert.AreEqual(new byte[] { 1, 2, 3 }, (await invoices.GetByIdAsync(id))!.FinalizeResult!.Blob);
@@ -422,6 +433,8 @@ public sealed class StorageTests
         Assert.AreEqual("YWJjZA==", info.InvoiceDto.AdditionalDocumentReferences.Single().Content);
         Assert.AreEqual("123/456", info.InvoiceDto.SellerParty.LocalTaxNumber());
         Assert.IsNull(info.InvoiceDto.SellerParty.CompanyId);
+        Assert.IsNull(info.InvoiceDto.PaymentMeans.BankName);
+        Assert.IsNull((await new PaymentsRepository(store).GetAllAsync()).Single().Payment.BankName);
         Assert.AreEqual("Suite 12", info.InvoiceDto.BuyerParty.AdditionalStreetName);
         Assert.AreEqual("Floor 3", (await new BuyerRepository(store).LoadDraftAsync())!.Data.AdditionalStreetName);
         Assert.AreEqual(17, info.BuyerId);

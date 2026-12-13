@@ -204,12 +204,14 @@ public sealed class InvoiceTest : BeInXPageTest
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Select or Create Payment Means", RegexOptions.IgnoreCase) }).ClickAsync();
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Add New Payment Means", RegexOptions.IgnoreCase) }).ClickAsync();
 
-        await Page.FillAsync("#name", "Test Bank");                // Name
-        await Page.FillAsync("#iban", "DE12345678901234567890");   // Registration Name
-        await Page.FillAsync("#bic", "TESTDEFFXXX");               // Street Name
-        await Page.SelectOptionAsync("#bt81", "30");                       // Street Name
+        await Page.FillAsync("#name", "Test Seller");
+        await Page.FillAsync("#bankName", "Example Bank");
+        await Page.FillAsync("#iban", "DE12345678901234567890");
+        await Page.FillAsync("#bic", "TESTDEFFXXX");
+        await Page.SelectOptionAsync("#bt81", "30");
 
         await Page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+        await Expect(Page.GetByText("Test Seller · Example Bank", new() { Exact = true })).ToBeVisibleAsync();
         await Expect(Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Edit Payment Means", RegexOptions.IgnoreCase) })).ToHaveCountAsync(1);
     }
 }

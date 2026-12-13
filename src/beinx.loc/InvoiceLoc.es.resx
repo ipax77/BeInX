@@ -982,6 +982,12 @@
   <data name="ContactPoint" xml:space="preserve">
     <value>Persona de contacto</value>
   </data>
+  <data name="BankName" xml:space="preserve">
+    <value>Nombre del banco</value>
+  </data>
+  <data name="BankNameDescription" xml:space="preserve">
+    <value>Opcional. Solo aparece en la factura en PDF.</value>
+  </data>
   <data name="AccountName" xml:space="preserve">
     <value>Nombre de la cuenta</value>
   </data>

@@ -16,6 +16,30 @@ public sealed class MiPdfTests
     private const string DocumentId = "00112233445566778899aabbccddeeff";
 
     [TestMethod]
+    [DataRow(InvoiceLayout.Layout1)]
+    [DataRow(InvoiceLayout.Layout2)]
+    public void OptionalBankNameKeepsAccountHolderAndOmitsBlankRows(InvoiceLayout layout)
+    {
+        var invoice = Fixtures.SampleInvoice.Create();
+        invoice.PaymentMeans.Bic = "";
+        string Render(string? bankName)
+        {
+            invoice.PaymentMeans.BankName = bankName;
+            using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "en", layout));
+            return pdf.ExtractText();
+        }
+
+        var original = Render(null);
+        Assert.DoesNotContain("Bank", original);
+        Assert.AreEqual(original, Render(""));
+        Assert.AreEqual(original, Render("   "));
+        var text = Render("Example Bank");
+        StringAssert.Contains(text, layout == InvoiceLayout.Layout2 ? "Bank Example Bank" : "Example Bank");
+        StringAssert.Contains(text, "Seller Account");
+        StringAssert.Contains(text, "IBAN");
+    }
+
+    [TestMethod]
     [DataRow("en", "Pay by QR code")]
     [DataRow("de", "Per QR-Code bezahlen")]
     [DataRow("fr", "Payer par code QR")]
@@ -27,6 +51,7 @@ public sealed class MiPdfTests
         invoice.PaymentMeans.Bic = "";
         invoice.PaymentMeans.PaymentId = "REF-83";
         invoice.PaymentMeans.Name = "Müller & Fils";
+        invoice.PaymentMeans.BankName = "Example International Cooperative Bank for Trade and Industry Frankfurt";
         for (int i = 2; i <= 45; i++)
         {
             var line = Fixtures.SampleInvoice.Create().InvoiceLines.Single();
@@ -43,6 +68,8 @@ public sealed class MiPdfTests
             StringAssert.Contains(last, caption);
             StringAssert.Contains(last, "REF-83");
             StringAssert.Contains(last, "Müller & Fils");
+            StringAssert.Contains(last, "Example International");
+            StringAssert.Contains(last, "Frankfurt");
             Assert.AreEqual(2, pdf.ExtractText().Split(caption).Length);
         }
     }
@@ -299,12 +326,15 @@ public sealed class MiPdfTests
         invoice.Note = "Prüfung & Abnahme";
         invoice.PaymentMeans = Fixtures.SampleInvoice.CreateForQr().PaymentMeans;
         var xml = ZugferdMapper.MapToZugferd(invoice);
+        invoice.PaymentMeans.BankName = "Musterbank";
+        Assert.AreEqual(xml, ZugferdMapper.MapToZugferd(invoice));
         await using var renderer = Renderer();
         var bytes = await renderer.CreateInvoicePdfA3Bytes(invoice, "de", DocumentId, xml, layout: layout, showPaymentQrCode: true);
         Assert.AreEqual(xml, await renderer.GetXmlString(bytes));
         using var pdf = PdfDocument.Open(bytes);
         StringAssert.Contains(pdf.ExtractText(), heading);
         StringAssert.Contains(pdf.ExtractText(), "Per QR-Code bezahlen");
+        StringAssert.Contains(pdf.ExtractText(), "Musterbank");
         var attachment = pdf.Attachments.Single();
         Assert.AreEqual("factur-x.xml", attachment.FileName);
         Assert.AreEqual(AttachmentRelationship.Alternative, attachment.Relationship);

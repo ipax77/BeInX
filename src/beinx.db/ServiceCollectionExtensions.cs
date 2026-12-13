@@ -30,8 +30,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IDraftReader, DraftReader>();
         services.AddScoped<IConfigService, ConfigService>();
         services.AddScoped<IPaymentsRepository, PaymentsRepository>();
-        services.AddScoped<IDraftRepository<PaymentAnnotationDto>>(sp =>
-            (IDraftRepository<PaymentAnnotationDto>)sp.GetRequiredService<IPaymentsRepository>());
+        services.AddScoped<IDraftRepository<BlazorPaymentAnnotationDto>>(sp =>
+            (IDraftRepository<BlazorPaymentAnnotationDto>)sp.GetRequiredService<IPaymentsRepository>());
 
         // Seller repository and draft
         services.AddScoped<ISellerRepository, SellerRepository>();

@@ -307,6 +307,8 @@ LocalTax;Tax number;Steuernummer;Número fiscal;Numéro fiscal
 Endpoint;Electronic address;Elektronische Adresse;Dirección electrónica;Adresse électronique
 EndpointScheme;Address scheme;Adressschema;Esquema de dirección;Schéma d’adresse
 ContactPoint;Contact point;Ansprechpartner;Persona de contacto;Point de contact
+BankName;Bank name;Bankname;Nombre del banco;Nom de la banque
+BankNameDescription;Optional. Appears on the invoice PDF only.;Optional. Wird nur auf der PDF-Rechnung angezeigt.;Opcional. Solo aparece en la factura en PDF.;Facultatif. Apparaît uniquement sur la facture PDF.
 AccountName;Account name;Kontobezeichnung;Nombre de la cuenta;Nom du compte
 AccountId;Account identifier (IBAN);Kontokennung (IBAN);Identificador de cuenta (IBAN);Identifiant du compte (IBAN)
 ProviderId;Provider identifier (BIC);Dienstleisterkennung (BIC);Identificador del proveedor (BIC);Identifiant du prestataire (BIC)

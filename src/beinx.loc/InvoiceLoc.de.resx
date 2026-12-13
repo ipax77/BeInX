@@ -982,6 +982,12 @@
   <data name="ContactPoint" xml:space="preserve">
     <value>Ansprechpartner</value>
   </data>
+  <data name="BankName" xml:space="preserve">
+    <value>Bankname</value>
+  </data>
+  <data name="BankNameDescription" xml:space="preserve">
+    <value>Optional. Wird nur auf der PDF-Rechnung angezeigt.</value>
+  </data>
   <data name="AccountName" xml:space="preserve">
     <value>Kontobezeichnung</value>
   </data>

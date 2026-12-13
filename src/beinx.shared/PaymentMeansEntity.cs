@@ -6,7 +6,7 @@ namespace beinx.shared;
 public class PaymentMeansEntity
 {
     public int? Id { get; set; }
-    public PaymentAnnotationDto Payment { get; set; } = null!;
+    public BlazorPaymentAnnotationDto Payment { get; set; } = null!;
 }
 
 public class Draft<T>

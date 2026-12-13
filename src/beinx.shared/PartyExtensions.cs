@@ -9,8 +9,11 @@ namespace beinx.shared;
 
 public static class PartyExtensions
 {
-    public static string AccountLabel(this PaymentAnnotationDto payment) =>
-        string.IsNullOrWhiteSpace(payment.Name) ? payment.Iban : payment.Name;
+    public static string AccountLabel(this BlazorPaymentAnnotationDto payment)
+    {
+        var account = string.IsNullOrWhiteSpace(payment.Name) ? payment.Iban : payment.Name;
+        return payment.BankName == null ? account : $"{account} · {payment.BankName}";
+    }
 
     public static string DisplayName(this IPartyBaseDto party) =>
         string.IsNullOrWhiteSpace(party.Name) ? party.RegistrationName : party.Name;

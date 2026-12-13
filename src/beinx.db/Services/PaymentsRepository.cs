@@ -1,13 +1,12 @@
 using beinx.shared;
 using beinx.shared.Interfaces;
-using pax.XRechnung.NET.AnnotatedDtos;
 
 namespace beinx.db.Services;
 
 public sealed class PaymentsRepository(InvoiceStore store)
-    : DraftRepository<PaymentAnnotationDto>(store, "PaymentMeans"), IPaymentsRepository
+    : DraftRepository<BlazorPaymentAnnotationDto>(store, "PaymentMeans"), IPaymentsRepository
 {
-    public Task<int> CreateAsync(PaymentAnnotationDto dto) => Store.Write(async db =>
+    public Task<int> CreateAsync(BlazorPaymentAnnotationDto dto) => Store.Write(async db =>
     {
         var id = await db.NextId("PaymentMeans");
         await db.Put("PaymentMeans", id, new PaymentMeansEntity { Id = id, Payment = dto });

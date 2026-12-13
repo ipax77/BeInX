@@ -77,7 +77,7 @@ internal sealed class BackupData
                 value.GetProperty("entityType").GetString() switch
                 {
                     "Invoices" => value.Deserialize<Draft<InvoiceDtoInfo>>(Json)?.Data?.InvoiceDto != null,
-                    "PaymentMeans" => value.Deserialize<Draft<PaymentAnnotationDto>>(Json)?.Data != null,
+                    "PaymentMeans" => value.Deserialize<Draft<BlazorPaymentAnnotationDto>>(Json)?.Data != null,
                     "Sellers" => value.Deserialize<Draft<SellerAnnotationDto>>(Json)?.Data != null,
                     "Buyers" => value.Deserialize<Draft<BlazorBuyerAnnotationDto>>(Json)?.Data != null,
                     _ => false

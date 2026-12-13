@@ -139,8 +139,16 @@ public partial class InvoiceImportComponent
 
         var xmlInvoice = dto.Source == null ? new BlazorInvoiceMapper().ToXml(dto) : dto.Snapshot().ForUbl();
         var result = await XmlInvoiceValidator.ValidateSchematron(xmlInvoice);
-        if (SetValidationResult(result))
-            CompleteValidation(dto.Source == null ? new BlazorInvoiceMapper().FromXml(xmlInvoice) : dto);
+        if (!SetValidationResult(result)) return;
+
+        if (dto.Source == null)
+        {
+            // The local bank name is not part of the validated XML.
+            var validated = new BlazorInvoiceMapper().FromXml(xmlInvoice);
+            validated.PaymentMeans.BankName = dto.PaymentMeans.BankName;
+            dto = validated;
+        }
+        CompleteValidation(dto);
     }
 
     private Task ValidateXml(string? xml)

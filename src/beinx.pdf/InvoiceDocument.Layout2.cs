@@ -196,6 +196,7 @@ internal sealed partial class InvoiceDocument
         if (invoice.DueDate is { } due) Field(labels.DueBy, labels.LetterDate(due));
         Field(labels.Reference, PaymentReference);
         Field(labels.AccountHolder, payment.Name);
+        Field(labels.Bank, payment.BankName);
         if (!string.IsNullOrWhiteSpace(payment.Iban)) Field("IBAN", FormatIban(payment.Iban));
         Field("BIC", payment.Bic);
         table.AddCell(new Cell(2) { Background = Tint, Padding = new Thickness(0, 5) });
