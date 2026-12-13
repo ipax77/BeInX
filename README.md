@@ -84,7 +84,16 @@ uses an EPC example account for scanning only. Do not send a payment.
 
 # Change Log
 
-<details open="open"><summary>v0.7.0</summary>
+<details open="open"><summary>v0.7.1</summary>
+
+>- Choose between two invoice PDF layouts and preview them in Settings.
+>- Add optional SEPA payment QR codes to both layouts for unpaid invoices. New sample invoices use EPC example bank details so you can test scanning.
+>- Use miPDFlib for offline PDF previews, exports and embedded invoice extraction.
+>- Fix language switching and restore the saved language on startup.
+
+</details>
+
+<details><summary>v0.7.0</summary>
 
 >- **Breaking change** — Invoice quantities, prices, VAT rates, balances, invoice list amounts and dashboard totals now use `decimal` instead of `double`. Use decimal literals such as `19.0m` in custom code. SQLite stores amounts in cents.
 >- Use the semantic invoice API from [pax.XRechnung.NET 0.5.0](https://www.nuget.org/packages/pax.XRechnung.NET/0.5.0) for XRechnung 3.0.2 and ZUGFeRD. Calculate new invoices from drafts and preserve the original XML and declared amounts when editing or restoring imported invoices.

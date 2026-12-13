@@ -1,4 +1,4 @@
-// v0.7.0
+// v0.7.1
 function waitForBrowserPaint() {
     // The second frame runs after the preceding frame has been painted.
     return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
