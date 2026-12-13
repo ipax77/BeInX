@@ -5,7 +5,7 @@ namespace beinx.shared;
 public sealed class DraftCoordinator
 {
     private Task tail = Task.CompletedTask;
-    private readonly HashSet<string> failed = [];
+    private readonly HashSet<string> unsaved = [];
     private readonly Dictionary<string, IDraftSession> sessions = [];
     public static string Key(string table, int? id) => id is > 0 ? $"{table}-{id}" : $"{table}-draft";
 
@@ -23,7 +23,7 @@ public sealed class DraftCoordinator
     public Task<bool> Save<T>(IDraftRepository<T> repository, DraftState<T> draft)
     {
         string snapshot = draft.Snapshot();
-        return Enqueue(Key(repository.Table, draft.EntityId),
+        return EnqueueSnapshot(Key(repository.Table, draft.EntityId),
             () => repository.SaveDraftAsync(DraftState<T>.FromSnapshot(snapshot)));
     }
 
@@ -43,7 +43,11 @@ public sealed class DraftCoordinator
 
     public Task<bool> Enqueue(string key, Func<Task> write) => Enqueue([key], write);
 
-    private Task<bool> Enqueue(string[] keys, Func<Task> write)
+    // Failed user commands (delete, discard, commit) report to their caller.
+    // Only an outstanding recovery snapshot should block a backup or lock flush.
+    internal Task<bool> EnqueueSnapshot(string key, Func<Task> write) => Enqueue([key], write, snapshot: true);
+
+    private Task<bool> Enqueue(string[] keys, Func<Task> write, bool snapshot = false)
     {
         var previous = tail;
         var operation = Run();
@@ -56,12 +60,12 @@ public sealed class DraftCoordinator
             try
             {
                 await write();
-                failed.ExceptWith(keys);
+                unsaved.ExceptWith(keys);
                 return true;
             }
             catch (Exception ex)
             {
-                failed.UnionWith(keys);
+                if (snapshot) unsaved.UnionWith(keys);
                 Console.Error.WriteLine($"Draft operation failed: {ex.GetType().Name}");
                 return false;
             }
@@ -70,14 +74,14 @@ public sealed class DraftCoordinator
 
     public async Task<bool> Flush()
     {
-        await Task.WhenAll(Active.ToArray().Select(s => s.Flush()));
+        var results = await Task.WhenAll(Active.ToArray().Select(s => s.Flush()));
         Task pending;
         do
         {
             pending = tail;
             await pending;
         } while (pending != tail);
-        return failed.Count == 0;
+        return results.All(ok => ok) && unsaved.Count == 0;
     }
 
     // One-shot intent for dashboard Resume. Never persist it in a URL or across reloads.
@@ -147,7 +151,7 @@ public sealed class DraftSession<T> : IDraftSession
         get
         {
             var value = Working.EditingSnapshot();
-            return value != baseline && value != original;
+            return !DraftState<T>.Equivalent(value, baseline) && !DraftState<T>.Equivalent(value, original);
         }
     }
 
@@ -204,8 +208,9 @@ public sealed class DraftSession<T> : IDraftSession
         string value = Working.EditingSnapshot();
         // Reverting to saved values clears a stale autosave. A resumed session
         // that has not changed must preserve its original recovery timestamp.
-        string? target = value == original && !(resumed && baseline == original) ? null : value;
-        if (target == persisted && pending.IsCompletedSuccessfully && pending.Result && Status != DraftStatus.Failed)
+        string? target = DraftState<T>.Equivalent(value, original) &&
+            !(resumed && DraftState<T>.Equivalent(baseline, original)) ? null : value;
+        if (DraftState<T>.Equivalent(target, persisted) && pending.IsCompletedSuccessfully && pending.Result && Status != DraftStatus.Failed)
         {
             SetStatus(revision, true, target);
             return pending;
@@ -215,7 +220,7 @@ public sealed class DraftSession<T> : IDraftSession
 
         async Task<bool> Write()
         {
-            bool ok = await coordinator.Enqueue(Key, () => target == null
+            bool ok = await coordinator.EnqueueSnapshot(Key, () => target == null
                 ? repository.ClearDraftAsync(Working.EntityId)
                 : repository.SaveDraftAsync(DraftState<T>.FromSnapshot(target)));
             if (ok)

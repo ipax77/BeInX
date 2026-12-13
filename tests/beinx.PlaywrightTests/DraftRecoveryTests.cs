@@ -207,15 +207,148 @@ public sealed class DraftRecoveryTests : BeInXPageTest
     }
 
     [TestMethod]
+    public async Task ClearedTaxSurvivesRecoveryAndBlocksInvoiceSaveAndExport()
+    {
+        await Page.GotoAsync(AppUrl + "invoice");
+        await Button("Create Sample Invoice").ClickAsync();
+        var tax = Page.Locator("#tax");
+        var original = await tax.InputValueAsync();
+        await tax.FillAsync("");
+        await Expect(Button("Save")).ToBeDisabledAsync();
+        await Expect(Button("Export")).ToBeDisabledAsync();
+        await Button("Cancel").ClickAsync();
+        await Button("Keep draft").ClickAsync();
+        await Expect(Page).ToHaveURLAsync(AppUrl + "invoices");
+        await Page.GotoAsync(AppUrl);
+        await Button("Resume draft").ClickAsync();
+        await Expect(tax).ToHaveValueAsync("");
+        await Expect(tax).ToHaveAttributeAsync("aria-invalid", "true");
+        await Expect(Button("Save")).ToBeDisabledAsync();
+        await Expect(Button("Export")).ToBeDisabledAsync();
+        await tax.FillAsync(original);
+        await Expect(Button("Save")).ToBeEnabledAsync();
+        await Button("Cancel").ClickAsync();
+        await Expect(Page).ToHaveURLAsync(AppUrl + "invoices");
+        await Expect(Page.GetByText("Draft", new() { Exact = true })).ToHaveCountAsync(0);
+    }
+
+    [TestMethod]
+    [DataRow("#bt129")]
+    [DataRow("#bt146")]
+    public async Task ClearingLineNumberAloneSurvivesReloadUntilCorrected(string selector)
+    {
+        await Page.GotoAsync(AppUrl + "invoice");
+        await Button("Create Sample Invoice").ClickAsync();
+        await Button("Edit").First.ClickAsync();
+        var field = Page.Locator(selector);
+        var original = await field.InputValueAsync();
+        await field.FillAsync("");
+        await Expect(Saved).ToBeVisibleAsync();
+        await Page.ReloadAsync();
+        await Button("Resume draft").ClickAsync();
+        await Expect(field).ToHaveValueAsync("");
+        var saveLine = Page.Locator("form").Filter(new() { Has = field })
+            .GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true });
+        await saveLine.ClickAsync();
+        await Expect(field).ToBeVisibleAsync();
+        await Expect(field).ToHaveAttributeAsync("aria-invalid", "true");
+        await field.FillAsync(original);
+        await saveLine.ClickAsync();
+        await Expect(field).ToHaveCountAsync(0);
+        await Button("Cancel").ClickAsync();
+        await Expect(Page).ToHaveURLAsync(AppUrl + "invoices");
+    }
+
+    [TestMethod]
+    public async Task RevertingLinePriceWithExtraZeroDoesNotPrompt()
+    {
+        await Page.GotoAsync(AppUrl + "invoice");
+        await Button("Create Sample Invoice").ClickAsync();
+        await Button("Edit").First.ClickAsync();
+        await Page.FillAsync("#bt146", "4.25");
+        await Expect(Saved).ToBeVisibleAsync();
+        await Page.FillAsync("#bt146", "100.00");
+        await Page.ClickAsync("a[href='invoices']");
+        await Expect(Page).ToHaveURLAsync(AppUrl + "invoices");
+        await Expect(Page.GetByText("Draft", new() { Exact = true })).ToHaveCountAsync(0);
+    }
+
+    [TestMethod]
+    public async Task BuyerEditPreservesInvoiceReferenceAcrossRecovery()
+    {
+        await Page.GotoAsync(AppUrl + "invoice");
+        await Button("Create Sample Invoice").ClickAsync();
+        var reference = Page.Locator("#invoiceReference");
+        await reference.FillAsync("Only for this invoice");
+        await Button("Edit Buyer").ClickAsync();
+        var buyer = Page.Locator("#buyerSelectModal");
+        await buyer.Locator("#bt45").FillAsync("Renamed buyer");
+        await buyer.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
+        await Expect(buyer).ToBeHiddenAsync();
+        await Expect(reference).ToHaveValueAsync("Only for this invoice");
+        await Expect(Saved).ToBeVisibleAsync();
+        await Page.ReloadAsync();
+        await Button("Resume draft").ClickAsync();
+        await Expect(reference).ToHaveValueAsync("Only for this invoice");
+        await Button("Edit Buyer").ClickAsync();
+        await Expect(buyer.Locator("#bt45")).ToHaveValueAsync("Renamed buyer");
+        await Expect(buyer.Locator("#bt10")).Not.ToHaveValueAsync("Only for this invoice");
+    }
+
+    private static FilePayload Logo() => new()
+    {
+        Name = "logo.png", MimeType = "image/png",
+        Buffer = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=")
+    };
+
+    [TestMethod]
+    public async Task RemovedLogoIsAbsentFromRecoveredAndSavedInvoiceXml()
+    {
+        await Page.GotoAsync(AppUrl + "invoice");
+        await Button("Create Sample Invoice").ClickAsync();
+        var seller = Page.Locator("#sellerSelectModal");
+        var saveSeller = seller.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true });
+        await Button("Edit Seller").ClickAsync();
+        await seller.Locator("input[type=file]").SetInputFilesAsync(Logo());
+        await Expect(seller.Locator("img")).ToBeVisibleAsync();
+        await saveSeller.ClickAsync();
+        await Expect(seller).ToBeHiddenAsync();
+        await Button("Save").ClickAsync();
+        await Expect(Page.GetByText("Invoice saved successfully.")).ToBeVisibleAsync();
+        await Page.ReloadAsync();
+        var xmlToggle = Page.Locator("button[aria-controls=xmlText]");
+        var xml = Page.Locator("#xmlText textarea");
+        var content = Convert.ToBase64String(Logo().Buffer);
+        await xmlToggle.ClickAsync();
+        await Expect(xml).ToHaveValueAsync(new System.Text.RegularExpressions.Regex(System.Text.RegularExpressions.Regex.Escape(content)));
+        await Button("Edit Seller").ClickAsync();
+        await seller.GetByRole(AriaRole.Button, new() { Name = "Delete", Exact = true }).ClickAsync();
+        await saveSeller.ClickAsync();
+        await Expect(seller).ToBeHiddenAsync();
+        await Expect(Saved).ToBeVisibleAsync();
+        await Page.ReloadAsync();
+        await Button("Resume draft").ClickAsync();
+        await CheckXml();
+        await Button("Save").ClickAsync();
+        await Expect(Page.GetByText("Invoice saved successfully.")).ToBeVisibleAsync();
+        await Page.ReloadAsync();
+        await CheckXml();
+
+        async Task CheckXml()
+        {
+            await xmlToggle.ClickAsync();
+            var value = await xml.InputValueAsync();
+            StringAssert.Contains(value, "Invoice");
+            Assert.IsFalse(value.Contains("logo.png") || value.Contains(content));
+        }
+    }
+
+    [TestMethod]
     public async Task NewSellerLogoSurvivesReload()
     {
         await Page.GotoAsync(AppUrl + "sellers");
         await Button("Add New Seller").ClickAsync();
-        await Page.Locator("input[type=file]").SetInputFilesAsync(new FilePayload
-        {
-            Name = "logo.png", MimeType = "image/png",
-            Buffer = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=")
-        });
+        await Page.Locator("input[type=file]").SetInputFilesAsync(Logo());
         await Expect(Saved).ToBeVisibleAsync();
         await Page.ReloadAsync();
         await Button("Add New Seller").ClickAsync();

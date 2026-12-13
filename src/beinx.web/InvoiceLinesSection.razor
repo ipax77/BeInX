@@ -17,7 +17,7 @@
 				<button class="btn btn-sm btn-outline-secondary" @onclick="CancelLineEdit">@Loc["Back to Lines"]</button>
 			</div>
 			<CascadingValue Value="invoiceEditContext" Name="invoiceEditContext">
-				<InvoiceLineForm Line="pending.Line"
+				<InvoiceLineForm Pending="pending"
 								 OnValidSubmit="OnLineSaved"
 								 OnCancel="CancelLineEdit"
 								 OnCodeListRequested="OnCodeListRequested" />

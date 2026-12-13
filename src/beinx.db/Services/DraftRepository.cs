@@ -80,7 +80,7 @@ public abstract class DraftRepository<T>(InvoiceStore store, string type) : IDra
         {
             Id = Key(draft.EntityId), EntityType = Table, EntityId = draft.EntityId,
             Data = draft.Data, UpdatedAt = DateTime.UtcNow,
-            LogoChange = draft.LogoChange, PendingLine = draft.PendingLine
+            LogoChange = draft.LogoChange, PendingLine = draft.PendingLine, InvalidTax = draft.InvalidTax
         };
         return Store.Write(db => db.Put("Drafts", item.Id, item));
     }
@@ -91,7 +91,7 @@ public abstract class DraftRepository<T>(InvoiceStore store, string type) : IDra
     // Imports and copies use ordinary CreateAsync, which never consumes an editor slot.
     public Task<int> SaveEditorAsync(DraftState<T> draft) => Store.Write(async db =>
     {
-        if (draft.PendingLine != null || !draft.IsValid()) throw new InvalidDataException();
+        if (draft.PendingLine != null || draft.InvalidTax != null || !draft.IsValid()) throw new InvalidDataException();
         int id = await Persist(db, draft);
         await db.Delete("Drafts", Key(draft.EntityId));
         return id;

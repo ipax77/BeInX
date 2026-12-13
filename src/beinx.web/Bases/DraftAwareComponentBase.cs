@@ -145,7 +145,13 @@ public abstract class DraftAwareComponentBase<TDto, TEntity> : LocalizedComponen
         Refresh();
     }
 
-    protected virtual void Changed(bool immediate = true) => Session?.Touch(immediate);
+    protected virtual void Changed(bool immediate = true)
+    {
+        // A failed submit validated only the previous values. Further edits,
+        // including code-list and logo changes, require a fresh form submission.
+        RetryAction = null;
+        Session?.Touch(immediate);
+    }
 
     protected virtual async Task CancelEdit()
     {

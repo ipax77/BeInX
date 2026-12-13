@@ -1,6 +1,7 @@
 using beinx.db;
 using beinx.db.Services;
 using beinx.shared;
+using beinx.web.Bases;
 using Microsoft.Data.Sqlite;
 using System.Text;
 
@@ -47,7 +48,8 @@ public sealed partial class StorageTests
         var invoice = new InvoiceDtoInfo { InvoiceDto = MapTests.GetInvoiceAnnDto() };
         await invoices.SaveDraftAsync(new(null, invoice)
         {
-            PendingLine = new(0, new() { Name = "working line" })
+            InvalidTax = "",
+            PendingLine = new(0, new() { Name = "working line" }) { InvalidQuantity = "", InvalidUnitPrice = "1e90" }
         });
         await invoices.CreateAsync(invoice, true);
         var backup = await store.Read(BackupData.Snapshot);
@@ -55,8 +57,14 @@ public sealed partial class StorageTests
         await store.Write((await BackupData.Decode(file)).Replace);
         var restored = (await invoices.LoadDraftAsync(null))!;
         Assert.AreEqual("working line", restored.PendingLine!.Line.Name);
+        Assert.AreEqual("", restored.InvalidTax);
+        Assert.AreEqual("", restored.PendingLine.InvalidQuantity);
+        Assert.AreEqual("1e90", restored.PendingLine.InvalidUnitPrice);
         Assert.AreNotEqual("working line", restored.Data.InvoiceDto.InvoiceLines[0].Name);
         await Assert.ThrowsAsync<InvalidDataException>(() => invoices.SaveEditorAsync(restored));
+        restored.PendingLine = null;
+        await Assert.ThrowsAsync<InvalidDataException>(() => invoices.SaveEditorAsync(restored));
+        Assert.IsNotNull(await invoices.LoadDraftAsync(null));
 
         int id = await sellers.SaveEditorAsync((await sellers.LoadDraftAsync(0))!);
         var saved = (await sellers.GetAllAsync()).Single();
@@ -65,6 +73,113 @@ public sealed partial class StorageTests
         Assert.IsNotNull((await sellers.GetAllAsync()).Single().Logo);
         await sellers.SaveEditorAsync(new(id, saved.Party) { LogoChange = new(null) });
         Assert.IsNull((await sellers.GetAllAsync()).Single().Logo);
+    }
+
+    [TestMethod]
+    public void ReplacingAndUnlinkingSellerOnlyRemovesOwnedLogo()
+    {
+        var dto = MapTests.GetInvoiceAnnDto();
+        var docs = dto.AdditionalDocumentReferences;
+        docs.Clear();
+        docs.Add(new() { Id = null!, FileName = "notes.txt" });
+        docs.Add(new() { Id = "other", FileName = "contract.pdf" });
+        dto.EmbedSellerLogo(new() { Id = "first", FileName = "first.png" });
+        dto.ReplaceSeller(new(), new() { Id = "other", FileName = "replacement.png" });
+        Assert.HasCount(3, docs);
+        Assert.AreEqual("replacement.png", docs.Single(d => d.Id == dto.SellerParty.LogoReferenceId).FileName);
+        dto.ReplaceSeller(new(), null);
+        Assert.IsNull(dto.SellerParty.LogoReferenceId);
+        CollectionAssert.AreEqual(new[] { "notes.txt", "contract.pdf" }, docs.Select(d => d.FileName).ToArray());
+    }
+
+    [TestMethod]
+    public async Task RevertingDecimalScaleClearsAutosaveAndPreservesResumedBaseline()
+    {
+        var info = new InvoiceDtoInfo { InvoiceDto = MapTests.GetInvoiceAnnDto() };
+        info.InvoiceDto.GlobalTax = 19.0m;
+        var queue = new DraftCoordinator();
+        using var session = new DraftSession<InvoiceDtoInfo>(queue, invoices, new(null, info));
+        session.Working.Data.InvoiceDto.GlobalTax = 7m;
+        Assert.IsTrue(await session.Flush());
+        var restored = await invoices.LoadDraftAsync(null);
+        Assert.IsNotNull(restored);
+        session.Working.Data.InvoiceDto.GlobalTax = 19.00m;
+        Assert.IsFalse(session.Changed);
+        Assert.IsTrue(await session.Flush());
+        Assert.IsNull(await invoices.LoadDraftAsync(null));
+
+        await invoices.SaveDraftAsync(restored);
+        using var resumed = new DraftSession<InvoiceDtoInfo>(queue, invoices, new(null, info), restored);
+        resumed.Working.Data.InvoiceDto.GlobalTax = 7.00m;
+        Assert.IsFalse(resumed.Changed);
+        Assert.IsTrue(await resumed.Flush());
+        Assert.AreEqual(7m, (await invoices.LoadDraftAsync(null))!.Data.InvoiceDto.GlobalTax);
+        resumed.Working.Data.InvoiceDto.GlobalTax = 7.000001m;
+        Assert.IsTrue(resumed.Changed);
+    }
+
+    [TestMethod]
+    public async Task FailedCommandsDoNotBlockBackupButUnwrittenEditsDo()
+    {
+        var queue = new DraftCoordinator();
+        var repo = new DelayedDrafts();
+        repo.Pending.SetResult();
+        Assert.IsFalse(await queue.Enqueue("Buyers-1", () => throw new IOException()));
+        Assert.IsTrue(await queue.Flush());
+        using var session = new DraftSession<string>(queue, repo, new(null, "start"));
+        session.Working.Data = "failure";
+        Assert.IsFalse(await queue.Flush());
+        Assert.IsFalse(await queue.Enqueue(session.Key, () => throw new IOException()));
+        Assert.IsFalse(await queue.Flush());
+        session.Working.Data = "safe";
+        Assert.IsTrue(await queue.Flush());
+        Assert.IsFalse(await queue.Enqueue("Invoices-draft", () => throw new IOException()));
+        Assert.IsTrue(await queue.Flush());
+    }
+
+    private sealed class PaymentEditor : DraftAwareComponentBase<BlazorPaymentAnnotationDto, PaymentMeansEntity>
+    {
+        public void Open(PaymentsRepository payments)
+        {
+            Drafts = new();
+            Session = new(Drafts, payments, new(null, new() { Iban = "DE123", PaymentMeansTypeCode = "30" }));
+            CurrentDraft = Session.Working;
+        }
+
+        public Task Submit() => SaveItemAsync();
+        public bool CanRetry => RetryAction != null;
+        public Task RetrySave() => Retry();
+        public void ClearIban()
+        {
+            CurrentDraft.Data.Iban = "";
+            Changed(false);
+        }
+
+        protected override Task<List<PaymentMeansEntity>> GetAllAsync() => throw new NotSupportedException();
+        protected override Task DeleteAsync(int id) => throw new NotSupportedException();
+        protected override BlazorPaymentAnnotationDto CreateNewDto() => new();
+        protected override BlazorPaymentAnnotationDto GetData(PaymentMeansEntity entity) => entity.Payment;
+        protected override int GetEntityId(PaymentMeansEntity entity) => entity.Id!.Value;
+    }
+
+    [TestMethod]
+    public async Task EditingAfterFailedSubmitInvalidatesRetryAndRetainsDraft()
+    {
+        var payments = new PaymentsRepository(store);
+        using var editor = new PaymentEditor();
+        editor.Open(payments);
+        await store.Write(db => db.Execute("""
+            CREATE TRIGGER reject_payment BEFORE INSERT ON PaymentMeans
+            BEGIN SELECT RAISE(ABORT,'write failed'); END
+            """));
+        await editor.Submit();
+        Assert.IsTrue(editor.CanRetry);
+        await store.Write(db => db.Execute("DROP TRIGGER reject_payment"));
+        editor.ClearIban();
+        Assert.IsFalse(editor.CanRetry);
+        await editor.RetrySave();
+        Assert.IsEmpty(await payments.GetAllAsync());
+        Assert.AreEqual("", (await payments.LoadDraftAsync(null))!.Data.Iban);
     }
 
     [TestMethod]

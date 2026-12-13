@@ -30,7 +30,8 @@
                     <button type="button" class="btn btn-sm btn-outline-warning" @onclick="CalculateQuantity">@Loc["Calculate"]</button>
                 }
             </label>
-            <DraftNumber class="form-control" id="bt129" aria-describedby="bt129desc" min="0" step=".01" placeholder="0.00" @bind-Value="Line.Quantity" />
+            <DraftNumber class="form-control" id="bt129" aria-describedby="bt129desc" min="0" step=".01" placeholder="0.00"
+                         @bind-Value="Line.Quantity" @bind-InvalidText="Pending.InvalidQuantity" />
             <small id="bt129desc" class="@descClass">@Loc["BT-129"]</small>
             <div>
                 <ValidationMessage For="@(() => Line.Quantity)" />
@@ -49,7 +50,8 @@
         </div>
         <div class="mb-3">
             <label for="bt146" class="form-label">@Loc["Unit Price"] · @Loc["LineNet"] <b>@Line.NetAmount</b></label>
-            <DraftNumber class="form-control" id="bt146" aria-describedby="bt146desc" min="0" step=".01" placeholder="0.00" @bind-Value="Line.UnitPrice" />
+            <DraftNumber class="form-control" id="bt146" aria-describedby="bt146desc" min="0" step=".01" placeholder="0.00"
+                         @bind-Value="Line.UnitPrice" @bind-InvalidText="Pending.InvalidUnitPrice" />
             <small id="bt146desc" class="@descClass">@Loc["BT-146"]</small>
             <div>
                 <ValidationMessage For="@(() => Line.UnitPrice)" />
@@ -98,7 +100,8 @@
 
 @code {
     [Parameter, EditorRequired]
-    public InvoiceLineAnnotationDto Line { get; set; } = null!;
+    public PendingLine Pending { get; set; } = default!;
+    private InvoiceLineAnnotationDto Line => Pending.Line;
 
     [Parameter]
     public EventCallback<InvoiceLineAnnotationDto> OnValidSubmit { get; set; }
@@ -137,6 +140,7 @@
         }
 
         TimeSpan diff = (Line.EndDate.Value - Line.StartDate.Value);
+        Pending.InvalidQuantity = null;
         Line.Quantity = Math.Round((decimal)diff.Ticks / TimeSpan.TicksPerHour, 2);
         invoiceEditContext.NotifyFieldChanged(new FieldIdentifier(Line, nameof(InvoiceLineAnnotationDto.Quantity)));
     }

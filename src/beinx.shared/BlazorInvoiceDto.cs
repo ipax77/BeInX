@@ -98,22 +98,27 @@ public static class BlazorInvoiceDtoExtensions
         }
     }
 
-    public static void EmbedSellerLogo(this BlazorInvoiceDto invoice, DocumentReferenceAnnotationDto? doc)
+    public static void EmbedSellerLogo(this BlazorInvoiceDto invoice, DocumentReferenceAnnotationDto? logo) =>
+        invoice.ReplaceSeller(invoice.SellerParty, logo);
+
+    public static void ReplaceSeller(this BlazorInvoiceDto invoice, BlazorSellerAnnotationDto seller,
+        DocumentReferenceAnnotationDto? logo)
     {
-        var existingDoc = invoice.AdditionalDocumentReferences.FirstOrDefault(d => d.Id == doc?.Id);
-        if (existingDoc != null)
+        // Only the outgoing seller's explicit link identifies an attachment we own.
+        var previousId = invoice.SellerParty.LogoReferenceId;
+        var documents = invoice.AdditionalDocumentReferences;
+        if (!string.IsNullOrWhiteSpace(previousId) &&
+            documents.FirstOrDefault(d => d.Id == previousId) is { } previous)
+            documents.Remove(previous);
+
+        invoice.SellerParty = seller;
+        if (logo != null)
         {
-            invoice.AdditionalDocumentReferences.Remove(existingDoc);
+            if (string.IsNullOrWhiteSpace(logo.Id) || documents.Any(d => d.Id == logo.Id))
+                logo.Id = Guid.NewGuid().ToString();
+            documents.Add(logo);
         }
-        if (doc != null)
-        {
-            invoice.AdditionalDocumentReferences.Add(doc);
-            invoice.SellerParty.LogoReferenceId = doc.Id;
-        }
-        else
-        {
-            invoice.SellerParty.LogoReferenceId = null;
-        }
+        seller.LogoReferenceId = logo?.Id;
     }
 
     public static bool HasDeclaredAmounts(this BlazorInvoiceDto invoice) =>

@@ -87,7 +87,7 @@
 				{
 					<CascadingValue Value="EditContext" Name="invoiceEditContext">
 						<div>
-							<InvoiceForm Invoice="@CurrentDraft.Data.InvoiceDto"
+							<InvoiceForm Draft="CurrentDraft"
 										 OnCodeListRequested="HandleCodeListRequest" />
 						</div>
 						<hr />
@@ -113,11 +113,11 @@
 						<!-- Save & Export Buttons -->
 						<div class="d-flex flex-column flex-sm-row gap-2 mb-3 p-2 border rounded bg-dark-subtle">
 							<button type="button" class="btn btn-outline-success flex-grow-1"
-									disabled="@(CurrentDraft.PendingLine != null)" @onclick="Save">
+									disabled="@UnfinishedInput" @onclick="Save">
 								@Loc["Save"]
 							</button>
 							<button type="button" class="btn btn-outline-warning flex-grow-1"
-									disabled="@(CurrentDraft.PendingLine != null || !hasLines || (exportType != ExportType.Xml && !canPreviewPdf))" @onclick="Export">
+									disabled="@(UnfinishedInput || !hasLines || (exportType != ExportType.Xml && !canPreviewPdf))" @onclick="Export">
 								@Loc["Export"]
 							</button>
 						</div>
@@ -350,14 +350,16 @@
 	private void OnSellerSelected(PartyEntity<BlazorSellerAnnotationDto> args)
 	{
 		CurrentDraft.Data.SellerId = args.Id ?? 0;
-		CurrentDraft.Data.InvoiceDto.SellerParty = args.Party;
-		CurrentDraft.Data.InvoiceDto.EmbedSellerLogo(args.Logo);
+		CurrentDraft.Data.InvoiceDto.ReplaceSeller(args.Party, args.Logo);
 		StateHasChanged();
 		Changed();
 	}
 
 	private void OnBuyerSelected(PartyEntity<BlazorBuyerAnnotationDto> args)
 	{
+		// Editing this buyer's master data must preserve the invoice-specific BT-10.
+		if (args.Id is > 0 && args.Id == CurrentDraft.Data.BuyerId)
+			args.Party.BuyerReference = CurrentDraft.Data.InvoiceDto.BuyerParty.BuyerReference;
 		CurrentDraft.Data.BuyerId = args.Id ?? 0;
 		CurrentDraft.Data.InvoiceDto.BuyerParty = args.Party;
 		StateHasChanged();
@@ -367,7 +369,7 @@
 	private void HandleSellerDelete()
 	{
 		CurrentDraft.Data.SellerId = 0;
-		CurrentDraft.Data.InvoiceDto.SellerParty = new();
+		CurrentDraft.Data.InvoiceDto.ReplaceSeller(new(), null);
 		Changed();
 	}
 
@@ -385,9 +387,11 @@
 		Changed();
 	}
 
+    private bool UnfinishedInput => CurrentDraft.PendingLine != null || CurrentDraft.InvalidTax != null;
+
 	private async Task<bool> Save()
     {
-        if (Busy || Session == null || CurrentDraft.PendingLine != null) return false;
+        if (Busy || Session == null || UnfinishedInput) return false;
         Busy = true;
         try
 		{

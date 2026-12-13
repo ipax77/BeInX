@@ -42,7 +42,8 @@
             </div>
             <div class="mb-3">
                 <label for="tax" class="form-label">@Loc["TaxRate"]</label>
-                <DraftNumber min="0" step="any" max="100" class="form-control" id="tax" aria-describedby="taxdesc" @bind-Value="Invoice.GlobalTax" />
+                <DraftNumber min="0" step="any" max="100" class="form-control" id="tax" aria-describedby="taxdesc"
+                             @bind-Value="Invoice.GlobalTax" @bind-InvalidText="Draft.InvalidTax" />
                 <small id="taxdesc" class="@descClass">@Loc["GlobalTax"]</small>
                 <div>
                     <ValidationMessage For="@(() => Invoice.GlobalTax)" />
@@ -130,7 +131,8 @@
 
 @code {
     [Parameter, EditorRequired]
-    public BlazorInvoiceDto Invoice { get; set; } = new();
+    public DraftState<InvoiceDtoInfo> Draft { get; set; } = default!;
+    private BlazorInvoiceDto Invoice => Draft.Data.InvoiceDto;
 
     [Parameter]
     public EventCallback<CodeListRequest> OnCodeListRequested { get; set; }
