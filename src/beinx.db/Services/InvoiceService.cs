@@ -35,7 +35,7 @@ public partial class InvoiceService(IConfigService configService,
                 return new(null, "", "BalanceMismatch");
             var amounts = config.ExportType == ExportType.Xml ? null : InvoiceConversion.Require(invoiceDto, model, pdf: true);
             var xmlText = config.ExportType == ExportType.PdfA3 ? ZugferdMapper.Export(invoiceDto, model, config) : "";
-            var pdfBytes = await GetPdfBytes(invoiceDto, config.ExportType, config.CultureName, xmlText, amounts);
+            var pdfBytes = await GetPdfBytes(invoiceDto, config, xmlText, amounts);
 
             var embed = config.ExportEmbedPdf && config.ExportType is ExportType.XmlAndPdf or ExportType.Pdf;
             if (embed)
@@ -120,13 +120,14 @@ public partial class InvoiceService(IConfigService configService,
         return output.Xml;
     }
 
-    private async Task<byte[]> GetPdfBytes(BlazorInvoiceDto invoiceDto, ExportType exportType, string cultureName,
-        string xmlText, InvoiceConversion? amounts) => exportType switch
+    private async Task<byte[]> GetPdfBytes(BlazorInvoiceDto invoiceDto, AppConfigDto config,
+        string xmlText, InvoiceConversion? amounts) => config.ExportType switch
     {
         ExportType.Xml => [],
-        ExportType.Pdf or ExportType.XmlAndPdf => await pdfJsInterop.CreateInvoicePdfBytes(invoiceDto, cultureName, amounts!),
-        ExportType.PdfA3 => await pdfJsInterop.CreateInvoicePdfA3Bytes(invoiceDto, cultureName, GenerateHexDocumentId(), xmlText, amounts!),
-        _ => throw new NotSupportedException($"Export type {exportType} is not supported.")
+        ExportType.Pdf or ExportType.XmlAndPdf => await pdfJsInterop.CreateInvoicePdfBytes(invoiceDto, config.CultureName, amounts, config.PdfLayout),
+        ExportType.PdfA3 => await pdfJsInterop.CreateInvoicePdfA3Bytes(invoiceDto, config.CultureName,
+            GenerateHexDocumentId(), xmlText, amounts, config.PdfLayout),
+        _ => throw new NotSupportedException($"Export type {config.ExportType} is not supported.")
     };
 
     private static string GenerateHexDocumentId()

@@ -2,8 +2,6 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const path = require('node:path');
-const pdfVersion = require('../src/BlazorInvoice.Pdf/Typescript/package.json').version;
 
 const source = fs.readFileSync(require('node:path').join(__dirname, '../src/beinx.pwa/wwwroot/service-worker.published.js'), 'utf8');
 
@@ -15,15 +13,14 @@ for (const base of ['/', '/BeInX/']) {
             '_content/beinx.db/js/storage.js',
             '_content/beinx.db/js/recovery.js',
             '_content/beinx.web/images/beinx.svg',
+            '_content/beinx.web/images/layout1.png',
+            '_content/beinx.web/images/layout2.png',
             '_content/beinx.web/css/bootstrap-icons/font/fonts/bootstrap-icons.woff2',
             '_content/SqliteWasmBlazor.Crypto/sqlite-wasm-bridge.js',
             '_content/SqliteWasmBlazor.Crypto/crypto-bridge.js',
             '_content/SqliteWasmBlazor.Crypto/sqlite-wasm-worker.js',
             '_content/SqliteWasmBlazor.Crypto/sqlite3.wasm',
-            '_content/beinx.pdf/preview.js',
-            '_content/BlazorInvoice.Pdf/fonts/Inter-Light.ttf',
-            '_content/BlazorInvoice.Pdf/colorprofiles/sRGB2014.icc',
-            `_content/BlazorInvoice.Pdf/dist/pdf-generator.v${pdfVersion}.js`];
+            '_content/beinx.pdf/preview.js'];
         const cacheEntries = new Map();
         const listeners = {};
         const cache = {
@@ -62,15 +59,3 @@ for (const base of ['/', '/BeInX/']) {
         await assert.rejects(request(`https://other.test${base}${assets[1]}?v=1`), /Offline/);
     });
 }
-
-test('generated imports match the package versions and available bundles', () => {
-    for (const [project, bundle, version] of [
-        ['BlazorInvoice.Pdf', 'dist/pdf-generator', pdfVersion],
-    ]) {
-        const relativePath = `${bundle}.v${version}.js`;
-        const projectPath = path.join(__dirname, '../src', project);
-        assert.ok(fs.existsSync(path.join(projectPath, 'wwwroot', relativePath)));
-        assert.ok(fs.readFileSync(path.join(projectPath, 'JsModule.g.cs'), 'utf8')
-            .includes(`"_content/${project}/${relativePath}"`));
-    }
-});

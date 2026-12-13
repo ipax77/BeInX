@@ -1,4 +1,4 @@
-@using BlazorInvoice.Pdf
+@using beinx.pdf
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.JSInterop
 @using beinx.shared
@@ -138,7 +138,7 @@
 						@if (ShowPdfComponent && canPreviewPdf)
 						{
 							<div class="mt-2 mb-3">
-								<InvoicePdfComponent @ref="invoicePdfComponent" Invoice="CurrentDraft.Data.InvoiceDto" />
+								<InvoicePdfComponent @ref="invoicePdfComponent" Layout="pdfLayout" Invoice="CurrentDraft.Data.InvoiceDto" />
 							</div>
 						}
 
@@ -292,6 +292,7 @@
 	private string editOrCreateText = string.Empty;
 
 	private ExportType exportType;
+	private InvoiceLayout pdfLayout;
 	private ZugferdRelease release;
 	private bool ShowPdfComponent = true;
 	private bool ShowJsonComponent = false;
@@ -307,6 +308,7 @@
 	{
 		var config = await Config.GetConfig();
 		exportType = config.ExportType;
+		pdfLayout = config.PdfLayout;
 		release = config.ZugferdRelease;
 		if (SelectedInvoiceId.HasValue)
 		{

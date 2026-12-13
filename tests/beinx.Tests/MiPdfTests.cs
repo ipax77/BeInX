@@ -1,7 +1,7 @@
 using System.Text;
 using beinx.db.Services;
 using beinx.shared;
-using BlazorInvoice.Pdf;
+using beinx.pdf;
 using MiPdf;
 using MiPdf.Objects;
 using MiPdf.Text;
@@ -12,7 +12,7 @@ namespace beinx.Tests;
 public sealed class MiPdfTests
 {
     // Byte generation and extraction must never require the browser module.
-    private static PdfJsInterop Renderer(InvoiceLayout layout = InvoiceLayout.Layout1) => new(null!, null!) { Layout = layout };
+    private static PdfJsInterop Renderer() => new(null!, null!);
     private const string DocumentId = "00112233445566778899aabbccddeeff";
 
     [TestMethod]
@@ -53,7 +53,7 @@ public sealed class MiPdfTests
     {
         await using var renderer = Renderer();
         var invoice = ZugferdTests.GetInvoiceAnnDto();
-        var data = await renderer.CreateInvoicePdfBytes(invoice, locale);
+        var data = await renderer.CreateInvoicePdfBytes(invoice, locale, layout: InvoiceLayout.Layout1);
         Assert.IsNull(await renderer.GetXmlString(data));
         using var pdf = PdfDocument.Open(data);
         var text = pdf.ExtractText();
@@ -72,7 +72,7 @@ public sealed class MiPdfTests
         string amount, string vat, string page)
     {
         var invoice = Fixtures.SampleInvoice.Create();
-        using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, locale, InvoiceLayout.Layout2));
+        using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, locale));
         Assert.AreEqual(1, pdf.Pages.Count);
         var text = pdf.ExtractText();
         foreach (var value in new[] { headers, total, amount, vat, page, "Test Job", "Buyer Name", "Seller Name", "09:00–10:00",
@@ -228,8 +228,8 @@ public sealed class MiPdfTests
         var invoice = ZugferdTests.GetInvoiceAnnDto();
         invoice.Note = "Prüfung & Abnahme";
         var xml = ZugferdMapper.MapToZugferd(invoice);
-        await using var renderer = Renderer(layout);
-        var bytes = await renderer.CreateInvoicePdfA3Bytes(invoice, "de", DocumentId, xml);
+        await using var renderer = Renderer();
+        var bytes = await renderer.CreateInvoicePdfA3Bytes(invoice, "de", DocumentId, xml, layout: layout);
         Assert.AreEqual(xml, await renderer.GetXmlString(bytes));
         using var pdf = PdfDocument.Open(bytes);
         StringAssert.Contains(pdf.ExtractText(), heading);
@@ -288,8 +288,8 @@ public sealed class MiPdfTests
             invoice.InvoiceLines.Add(new() { Id = i.ToString(), QuantityCode = "HUR", Name = $"Position-{i:000}",
                 Quantity = 1.5m, UnitPrice = 100m, StartDate = new(2025, 2, 1, 8, 0, 0), EndDate = new(2025, 2, 1, 9, 30, 0) });
         var amounts = new InvoiceConversion(12750m, 2422.50m, 15172.50m, "S", "Special note");
-        await using var renderer = Renderer(layout);
-        var bytes = await renderer.CreateInvoicePdfBytes(invoice, "en", amounts);
+        await using var renderer = Renderer();
+        var bytes = await renderer.CreateInvoicePdfBytes(invoice, "en", amounts, layout);
         using var pdf = PdfDocument.Open(bytes);
         var text = pdf.ExtractText();
         Assert.IsTrue(pdf.Pages.Count > 1);

@@ -1,3 +1,5 @@
+using MiPdf;
+using MiPdf.Text;
 using Microsoft.Playwright;
 using System.Xml.Linq;
 using Microsoft.Playwright.MSTest;
@@ -36,9 +38,9 @@ public sealed class InvoiceTest : BeInXPageTest
     }
 
     [TestMethod]
-    [DataRow("V233", "2.3.3")]
-    [DataRow("V26", "2.6")]
-    public async Task ExportAndReopenHybridInvoice(string version, string label)
+    [DataRow("V233", "2.3.3", "Layout2", "Item Description")]
+    [DataRow("V26", "2.6", "Layout1", "Activity")]
+    public async Task ExportAndReopenHybridInvoice(string version, string label, string layout, string heading)
     {
         ILocator Button(string name) => Page.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
         await Page.GotoAsync(AppUrl + "config");
@@ -50,18 +52,38 @@ public sealed class InvoiceTest : BeInXPageTest
             await Page.ReloadAsync();
             await Expect(Page.Locator("#zugferd-release")).ToHaveValueAsync("V233");
         }
-        if (version == "V26")
+        await Expect(Page.Locator("#pdf-layout")).ToHaveValueAsync("Layout2");
+        if (layout == "Layout1")
         {
+            var sample = Page.Locator("#pdf-layout-preview img");
+            await Expect(sample).ToBeHiddenAsync();
+            await Page.Locator("#pdf-layout-preview summary").ClickAsync();
+            await Expect(sample).ToBeVisibleAsync();
+            await Expect(sample).ToHaveAttributeAsync("src", new Regex("layout2[.]png$"));
+            await sample.EvaluateAsync("img => img.decode()");
+            await Page.SelectOptionAsync("#pdf-layout", layout);
+            await Expect(sample).ToHaveAttributeAsync("src", new Regex("layout1[.]png$"));
+            await sample.EvaluateAsync("img => img.decode()");
+            await Expect(sample).ToBeVisibleAsync();
             await Page.SelectOptionAsync("#zugferd-release", version);
             await Button("Save").ClickAsync();
             await Expect(Page.GetByText("Settings have been saved successfully.")).ToBeVisibleAsync();
+            await Page.ReloadAsync();
+            await Expect(Page.Locator("#pdf-layout")).ToHaveValueAsync(layout);
         }
         await Page.GotoAsync(AppUrl + "invoice");
         await Button("Create Sample Invoice").ClickAsync();
-        await Expect(Page.Locator("iframe[src^='blob:']")).ToBeVisibleAsync();
+        var preview = Page.Locator("iframe[src^='blob:']");
+        await Expect(preview).ToBeVisibleAsync();
+        var encoded = await preview.EvaluateAsync<string>(
+            "async frame => (await (await fetch(frame.src)).bytes()).toBase64()");
+        using var previewPdf = PdfDocument.Open(Convert.FromBase64String(encoded));
+        StringAssert.Contains(previewPdf.ExtractText(), heading);
         var download = await Page.RunAndWaitForDownloadAsync(() => Button("Export").ClickAsync(), new() { Timeout = 60000 });
         Assert.EndsWith(".pdf", download.SuggestedFilename);
         var pdf = await File.ReadAllBytesAsync((await download.PathAsync())!);
+        using var exportedPdf = PdfDocument.Open(pdf);
+        StringAssert.Contains(exportedPdf.ExtractText(), heading);
         if (Environment.GetEnvironmentVariable("BEINX_PDF_OUTPUT") is { Length: > 0 } directory)
             await File.WriteAllBytesAsync(Path.Combine(directory, $"sample-{version}.pdf"), pdf);
         await Page.GotoAsync(AppUrl + "import");

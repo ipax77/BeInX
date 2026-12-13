@@ -26,6 +26,17 @@
 			</div>
 			<div class="mb-3 p-3 border rounded">
 				<h3>@Loc["Export Options"]</h3>
+				<label for="pdf-layout" class="form-label">@Loc["PdfLayout"]</label>
+				<InputSelect id="pdf-layout" class="form-select mb-2" @bind-Value="appConfig.PdfLayout">
+					<option value="@InvoiceLayout.Layout2">@Loc["PdfLayout2"]</option>
+					<option value="@InvoiceLayout.Layout1">@Loc["PdfLayout1"]</option>
+				</InputSelect>
+				<details id="pdf-layout-preview" class="mb-3">
+					<summary class="text-primary-emphasis">@Loc["PdfLayoutPreview"]</summary>
+					<img class="img-fluid d-block mx-auto mt-2 border rounded shadow-sm" width="480" height="679"
+						 loading="lazy" src="./_content/beinx.web/images/@(appConfig.PdfLayout == InvoiceLayout.Layout1 ? "layout1.png" : "layout2.png")"
+						 alt="@Loc[appConfig.PdfLayout == InvoiceLayout.Layout1 ? "PdfLayout1" : "PdfLayout2"]" />
+				</details>
 				<label for="zugferd-release" class="form-label">@Loc["ZugferdRelease"]</label>
 				<InputSelect id="zugferd-release" class="form-select mb-2" @bind-Value="appConfig.ZugferdRelease">
 					<option value="V233">ZUGFeRD 2.3.3 EN16931</option>

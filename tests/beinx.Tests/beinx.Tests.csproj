@@ -8,21 +8,18 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Condition="'$(UseMiPdf)' != 'true'" Include="..\..\src\BlazorInvoice.Pdf\BlazorInvoice.Pdf.csproj" />
-    <ProjectReference Condition="'$(UseMiPdf)' == 'true'" Include="..\..\src\beinx.pdf\beinx.pdf.csproj" />
     <PackageReference Include="MSTest" Version="4.5.3" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\beinx.pdf\beinx.pdf.csproj" />
     <ProjectReference Include="..\..\src\beinx.db\beinx.db.csproj" />
     <ProjectReference Include="..\..\src\beinx.shared\beinx.shared.csproj" />
     <ProjectReference Include="..\..\src\beinx.web\beinx.web.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Condition="'$(UseMiPdf)' == 'true'" Include="../../src/BlazorInvoice.Pdf/Typescript/testinvoiceA3.pdf" LogicalName="legacy-invoice.pdf" />
-    <EmbeddedResource Condition="'$(UseMiPdf)' == 'true'" Include="../../src/BlazorInvoice.Pdf/Typescript/__tests__/data/sample.xml" LogicalName="legacy-invoice.xml" />
-    <Compile Remove="MiPdfTests.cs" Condition="'$(UseMiPdf)' != 'true'" />
+    <EmbeddedResource Include="Fixtures/legacy-invoice.pdf" LogicalName="legacy-invoice.pdf" />
     <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
     <EmbeddedResource Include="Fixtures/legacy-*.xml" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>

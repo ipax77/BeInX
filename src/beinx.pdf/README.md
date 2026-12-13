@@ -1,44 +1,40 @@
 # beinx.pdf
 
-This experimental .NET 10 Razor class library uses the local WebAssembly
-fork of miPDFlib. It keeps the `BlazorInvoice.Pdf` namespace and implements
-`IPdfJsInterop` so the editor, import screen and export service can use
-either implementation. The preview component, DI registration and Inter
-fonts are shared with the existing project. Only Blob URL creation and
-revocation need JavaScript.
+This .NET 10 Razor class library uses the local WebAssembly fork of
+miPDFlib for invoice preview, PDF export and XML extraction. Only Blob
+URL creation and revocation need JavaScript.
 
-## Try it locally
+Choose **Settings → Export Options → PDF layout** and save to change
+the layout for previews and exports. New installations and existing
+settings without a layout use Layout 2.
+
+## Run locally
 
 [NuGet.Config](../../NuGet.Config) restores `miPDFlib` version `1.9.0-wasm.1`
 from [LocalPackages](../../LocalPackages/). This build includes the fork's
 browser checksum changes. No separate miPDFlib checkout is required.
 
 To develop against the fork's source, pass
-`-p:MiPdfProject=/absolute/path/to/MiPdf.csproj` alongside the opt-in flag.
+`-p:MiPdfProject=/absolute/path/to/MiPdf.csproj`.
 
 From the BeInX repository root, run the app with
 
 ```powershell
-dotnet run --project src/beinx.pwa -p:UseMiPdf=true
+dotnet run --project src/beinx.pwa
 ```
 
 For tests and a local Release publish, use
 
 ```powershell
 $env:BEINX_UBL_SAMPLES = (Resolve-Path ../pax.XRechnung.NET/src/pax.XRechnung.NET.tests/Resources/standard).Path
-dotnet test tests/beinx.Tests -c Release -p:UseMiPdf=true
-dotnet publish src/beinx.pwa -c Release -p:UseMiPdf=true -o artifacts/mipdf-pwa
+dotnet test tests/beinx.Tests -c Release
+dotnet publish src/beinx.pwa -c Release -o artifacts/mipdf-pwa
 ```
-
-Leave restore enabled when switching renderers. The flag selects project
-references at build time. Omitting it selects the existing pdf-lib renderer
-without requiring the fork. The alternative project builds through these
-references and can also be opened directly.
 
 ## Generate a sample PDF
 
 From the BeInX root, run the [console sample](../../tools/beinx.pdf.sample/Program.cs).
-It references `beinx.pdf` directly and needs no browser or `UseMiPdf` flag.
+It references `beinx.pdf` directly and runs without a browser.
 
 ```powershell
 dotnet run --project tools/beinx.pdf.sample
@@ -51,8 +47,8 @@ The first command writes a German PDF to `artifacts/pdf/sample-invoice.pdf`.
 Use a layout name alone to create `sample-invoice-layout1.pdf` or
 `sample-invoice-layout2.pdf` in the same directory.
 
-- `layout1` (default) shows start, end and duration in separate columns.
-- `layout2` puts the invoice number alongside the title. The five-column table
+- `layout1` shows start, end and duration in separate columns.
+- `layout2` (default) puts the invoice number alongside the title. The five-column table
   shows service dates and times under each description and combines hours
   with quantity. Column widths use the localized headings and the widest
   formatted values across all pages. The description gets the remaining
@@ -73,9 +69,9 @@ appears directly below the block with its line breaks preserved. The renderer us
 as the reference. It reads the account holder from `PaymentMeans.Name` and
 never calculates a due date from payment terms.
 
-In C#, use `InvoicePdf.Render(invoice, "de", InvoiceLayout.Layout2)` for a plain
-PDF. For preview and hybrid exports, set `Layout = InvoiceLayout.Layout2` when
-constructing `PdfJsInterop`. Both APIs default to `InvoiceLayout.Layout1`.
+In C#, `InvoicePdf.Render(invoice, "de")` uses Layout 2. Pass
+`InvoiceLayout.Layout1` as the third argument for Layout 1. The preview
+and export methods on `PdfJsInterop` also accept a layout per call.
 
 To include a seller logo in the upper-right corner of each page, place a PNG
 at `tools/beinx.pdf.sample/artifacts/pHlogo.png` before running the sample.

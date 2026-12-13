@@ -169,11 +169,15 @@ public sealed class ZugferdValidationTests
         var dto = ZugferdTests.GetInvoiceAnnDto();
         var entity = new InvoiceEntity { Id = 1, Info = new() { InvoiceDto = dto } };
         var pdf = new Pdf();
-        var config = new Config(new() { ExportType = type, ExportFinalize = finalize, ZugferdRelease = ZugferdRelease.V26 });
+        var config = new Config(new()
+        {
+            ExportType = type, ExportFinalize = finalize, ZugferdRelease = ZugferdRelease.V26, PdfLayout = InvoiceLayout.Layout1
+        });
         var service = new InvoiceService(config, new Repository(entity), pdf, null!, null!, null!);
         var output = await service.ExportInvoice(1);
         Assert.IsNotNull(output.FinalizeResult, output.Error);
         Assert.AreEqual(finalize, entity.FinalizeResult != null);
+        Assert.AreEqual(type == ExportType.Xml ? null : InvoiceLayout.Layout1, pdf.Layout);
         var bytes = output.FinalizeResult.Blob;
         if (type == ExportType.XmlAndPdf)
         {
@@ -246,14 +250,21 @@ public sealed class ZugferdValidationTests
     private sealed class Pdf : IPdfJsInterop
     {
         public string? Xml { get; private set; }
-        public ValueTask<byte[]> CreateInvoicePdfA3Bytes(BlazorInvoiceDto invoice, string cultureName, string hexId, string xmlText)
+        public InvoiceLayout? Layout { get; private set; }
+        public ValueTask<byte[]> CreateInvoicePdfA3Bytes(BlazorInvoiceDto invoice, string cultureName, string hexId, string xmlText,
+            InvoiceConversion? amounts, InvoiceLayout layout)
         {
             Xml = xmlText;
+            return CreateInvoicePdfBytes(invoice, cultureName, amounts, layout);
+        }
+        public ValueTask<string> CreateInvoicePdf(BlazorInvoiceDto invoice, string cultureName, InvoiceLayout layout) => throw new NotSupportedException();
+        public ValueTask<byte[]> CreateInvoicePdfBytes(BlazorInvoiceDto invoice, string cultureName,
+            InvoiceConversion? amounts, InvoiceLayout layout)
+        {
+            Layout = layout;
             return ValueTask.FromResult(new byte[] { 1, 2, 3 });
         }
-        public ValueTask<string> CreateInvoicePdf(BlazorInvoiceDto invoice, string cultureName) => throw new NotSupportedException();
-        public ValueTask<byte[]> CreateInvoicePdfBytes(BlazorInvoiceDto invoice, string cultureName) => ValueTask.FromResult(new byte[] { 1, 2, 3 });
-        public ValueTask<string> CreateInvoicePdfA3(BlazorInvoiceDto invoice, string cultureName, string hexId, string xmlText) => throw new NotSupportedException();
+        public ValueTask<string> CreateInvoicePdfA3(BlazorInvoiceDto invoice, string cultureName, string hexId, string xmlText, InvoiceLayout layout) => throw new NotSupportedException();
         public ValueTask<string?> GetXmlString(byte[] pdfBytes) => throw new NotSupportedException();
     }
 

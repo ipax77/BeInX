@@ -1,6 +1,6 @@
 using beinx.db;
 using beinx.pwa;
-using BlazorInvoice.Pdf;
+using beinx.pdf;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;

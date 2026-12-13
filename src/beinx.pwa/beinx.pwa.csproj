@@ -27,8 +27,7 @@
     <ProjectReference Include="..\beinx.db\beinx.db.csproj" />
     <ProjectReference Include="..\beinx.web\beinx.web.csproj" />
     <ProjectReference Include="..\beinx.shared\beinx.shared.csproj" />
-    <ProjectReference Condition="'$(UseMiPdf)' != 'true'" Include="..\BlazorInvoice.Pdf\BlazorInvoice.Pdf.csproj" />
-    <ProjectReference Condition="'$(UseMiPdf)' == 'true'" Include="..\beinx.pdf\beinx.pdf.csproj" />
+    <ProjectReference Include="..\beinx.pdf\beinx.pdf.csproj" />
   </ItemGroup>
 
 </Project>

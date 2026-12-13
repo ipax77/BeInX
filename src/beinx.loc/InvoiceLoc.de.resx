@@ -463,6 +463,18 @@
   <data name="ExemptionReason" xml:space="preserve">
     <value>Grund der Steuerbefreiung (BT-120)</value>
   </data>
+  <data name="PdfLayout" xml:space="preserve">
+    <value>PDF-Layout</value>
+  </data>
+  <data name="PdfLayoutPreview" xml:space="preserve">
+    <value>Ausgewähltes Layout ansehen</value>
+  </data>
+  <data name="PdfLayout2" xml:space="preserve">
+    <value>Layout 2 – Zeiten unter Positionen</value>
+  </data>
+  <data name="PdfLayout1" xml:space="preserve">
+    <value>Layout 1 – Zeitspalten</value>
+  </data>
   <data name="ZugferdRelease" xml:space="preserve">
     <value>ZUGFeRD-Exportversion</value>
   </data>

@@ -1,7 +1,7 @@
 ﻿using beinx.shared.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace BlazorInvoice.Pdf;
+namespace beinx.pdf;
 
 public static class ServiceCollectionExtensions
 {

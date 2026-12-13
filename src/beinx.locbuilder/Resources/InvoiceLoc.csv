@@ -134,6 +134,10 @@ EmbedPDF;Embed invoice as PDF in the XML document.;Rechnung als PDF im XML-Dokum
 Validate XML;Validate XML;XML validieren;Validar XML;Valider XML
 ValidateXML;Validate locally before export. ZUGFeRD 2.6 always requires local validation.;Vor Export lokal prüfen. ZUGFeRD 2.6 wird immer lokal geprüft.;Validar localmente antes de exportar. ZUGFeRD 2.6 siempre se valida localmente.;Valider localement avant l’export. ZUGFeRD 2.6 est toujours validé localement.
 ExemptionReason;VAT exemption reason (BT-120);Grund der Steuerbefreiung (BT-120);Motivo de exención del IVA (BT-120);Motif d’exonération de TVA (BT-120)
+PdfLayout;PDF layout;PDF-Layout;Diseño del PDF;Mise en page du PDF
+PdfLayoutPreview;Preview selected layout;Ausgewähltes Layout ansehen;Vista previa del diseño seleccionado;Aperçu de la mise en page sélectionnée
+PdfLayout2;Layout 2 – Times below items;Layout 2 – Zeiten unter Positionen;Diseño 2 – Horas bajo cada línea;Modèle 2 – Horaires sous le libellé
+PdfLayout1;Layout 1 – Time columns;Layout 1 – Zeitspalten;Diseño 1 – Columnas de horas;Modèle 1 – Horaires en colonnes
 ZugferdRelease;ZUGFeRD export version;ZUGFeRD-Exportversion;Versión de exportación ZUGFeRD;Version d’export ZUGFeRD
 ChooseSource;These versions share an identifier. Select the version used by the sender.;Diese Versionen haben dieselbe Kennung. Wählen Sie die Version des Absenders.;Estas versiones comparten identificador. Seleccione la versión del emisor.;Ces versions partagent un identifiant. Choisissez la version de l’émetteur.
 MappingFailed;The XML is valid but some fields cannot be imported.;Das XML ist gültig, aber einige Felder können nicht importiert werden.;El XML es válido, pero no se pueden importar algunos campos.;Le XML est valide, mais certains champs ne peuvent pas être importés.

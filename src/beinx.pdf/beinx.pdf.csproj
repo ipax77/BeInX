@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <RootNamespace>BlazorInvoice.Pdf</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
@@ -14,13 +13,8 @@
     <ProjectReference Condition="'$(MiPdfProject)' != ''" Include="$(MiPdfProject)" />
   </ItemGroup>
 
-  <!-- Share the preview lifecycle, registration and Inter assets, without the pdf-lib bundle. -->
   <ItemGroup>
-    <Content Include="../BlazorInvoice.Pdf/InvoicePdfComponent.razor" Link="InvoicePdfComponent.razor" />
-    <Compile Include="../BlazorInvoice.Pdf/ServiceCollectionExtensions.cs" Link="ServiceCollectionExtensions.cs" />
-    <EmbeddedResource Include="../BlazorInvoice.Pdf/wwwroot/fonts/Inter-Light.ttf;../BlazorInvoice.Pdf/wwwroot/fonts/Inter-Bold.ttf"
-                      LogicalName="beinx.pdf.%(Filename)%(Extension)" />
-    <EmbeddedResource Include="Fonts/Inter-Regular.ttf;Fonts/Inter-Medium.ttf" LogicalName="beinx.pdf.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Fonts/Inter-*.ttf" LogicalName="beinx.pdf.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Fonts/LICENSE.txt" LogicalName="beinx.pdf.Inter-LICENSE.txt" />
   </ItemGroup>
 </Project>

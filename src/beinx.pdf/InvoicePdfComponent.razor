@@ -21,6 +21,9 @@
     [Parameter]
     public BlazorInvoiceDto? Invoice { get; set; }
 
+    [Parameter]
+    public InvoiceLayout Layout { get; set; } = InvoiceLayout.Layout2;
+
     public string ObjectUrl { get; set; } = string.Empty;
     string error = string.Empty;
     private long generation;
@@ -54,7 +57,7 @@
             if (invoice is not null)
             {
                 newUrl = await pdfJsInterop
-                    .CreateInvoicePdf(invoice, CultureInfo.CurrentCulture.TwoLetterISOLanguageName);
+                    .CreateInvoicePdf(invoice, CultureInfo.CurrentCulture.TwoLetterISOLanguageName, Layout);
             }
         }
         catch (Exception ex)

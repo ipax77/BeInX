@@ -463,6 +463,18 @@
   <data name="ExemptionReason" xml:space="preserve">
     <value>Motivo de exención del IVA (BT-120)</value>
   </data>
+  <data name="PdfLayout" xml:space="preserve">
+    <value>Diseño del PDF</value>
+  </data>
+  <data name="PdfLayoutPreview" xml:space="preserve">
+    <value>Vista previa del diseño seleccionado</value>
+  </data>
+  <data name="PdfLayout2" xml:space="preserve">
+    <value>Diseño 2 – Horas bajo cada línea</value>
+  </data>
+  <data name="PdfLayout1" xml:space="preserve">
+    <value>Diseño 1 – Columnas de horas</value>
+  </data>
   <data name="ZugferdRelease" xml:space="preserve">
     <value>Versión de exportación ZUGFeRD</value>
   </data>

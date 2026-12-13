@@ -4,7 +4,7 @@ using MiPdf.Graphics;
 using MiPdf.Images;
 using MiPdf.Layout;
 
-namespace BlazorInvoice.Pdf;
+namespace beinx.pdf;
 
 internal sealed partial class InvoiceDocument
 {

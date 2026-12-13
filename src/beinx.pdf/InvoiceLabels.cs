@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace BlazorInvoice.Pdf;
+namespace beinx.pdf;
 
 internal sealed class InvoiceLabels
 {

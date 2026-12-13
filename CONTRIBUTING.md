@@ -22,7 +22,7 @@ To get an overview of the project, read the [README](README.md). Here are some r
 
 ### Project Structure
 * src with beinx.pwa as startup project
-* src/BlazorInvoice.Pdf/Typescript (Handles PDF generation via TypeScript/Webpack)
+* [src/beinx.pdf](src/beinx.pdf/README.md) for invoice previews, PDF exports and XML extraction
 
 ### SQLite and browser tests
 
@@ -34,16 +34,6 @@ From the repository root, run `dotnet workload install wasm-tools` and then `dot
 2. Build `tests/beinx.PlaywrightTests/beinx.PlaywrightTests.csproj`, then install Chromium with the generated `bin/Debug/net10.0/playwright.ps1 install chromium` script in that project.
 3. With the app running, run `dotnet test tests/beinx.PlaywrightTests/beinx.PlaywrightTests.csproj`. Set `BEINX_URL` to a different local test URL with a trailing slash if needed. The passkey test uses a virtual Chromium authenticator.
 4. Verify a Release publish offline at both the root and the intended deployment path. Set the base href before publishing to preserve the service worker integrity hashes.
-
-### PDF Generation Setup
-#### Prerequisits
-	* Node.js ( recommended: latest LTS)
-	* npm
-#### Setup
-1. Navigate to the BlazorInvoice.Pdf/Typescript folder.
-2. Install dependencies: `npm install`
-3. Run tests: `npm test`
-4. Build the PDF scripts: `npx webpack`
 
 ### Localization
 Localization strings are maintained in a centralized CSV file:

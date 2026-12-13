@@ -1,6 +1,6 @@
 using beinx.shared;
 using beinx.Tests.Fixtures;
-using BlazorInvoice.Pdf;
+using beinx.pdf;
 
 const string usage = "Usage: dotnet run --project tools/beinx.pdf.sample -- [output.pdf] [de|en|fr|es] [layout1|layout2]";
 if (args is ["-h" or "--help"])
@@ -14,7 +14,7 @@ if (args is ["layout1" or "layout2"])
 
 var output = args.Length > 0 ? args[0] : Path.Combine("artifacts", "pdf", "sample-invoice.pdf");
 var language = args.Length > 1 ? args[1].ToLowerInvariant() : "de";
-var layout = args.Length > 2 ? args[2].ToLowerInvariant() : "layout1";
+var layout = args.Length > 2 ? args[2].ToLowerInvariant() : "layout2";
 if (args.Length > 3 || layout is not ("layout1" or "layout2") || !output.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)
     || language is not ("de" or "en" or "fr" or "es"))
 {

@@ -463,6 +463,18 @@
   <data name="ExemptionReason" xml:space="preserve">
     <value>VAT exemption reason (BT-120)</value>
   </data>
+  <data name="PdfLayout" xml:space="preserve">
+    <value>PDF layout</value>
+  </data>
+  <data name="PdfLayoutPreview" xml:space="preserve">
+    <value>Preview selected layout</value>
+  </data>
+  <data name="PdfLayout2" xml:space="preserve">
+    <value>Layout 2 – Times below items</value>
+  </data>
+  <data name="PdfLayout1" xml:space="preserve">
+    <value>Layout 1 – Time columns</value>
+  </data>
   <data name="ZugferdRelease" xml:space="preserve">
     <value>ZUGFeRD export version</value>
   </data>

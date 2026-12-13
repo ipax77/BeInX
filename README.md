@@ -63,17 +63,15 @@ We welcome contributions! If you're interested in helping improve BeInX, please 
 # Privacy Policy
 BeInX does not collect or transmit any personal data. See our full [privacy policy](./PRIVACY_POLICY.md) for more information.
 
-# Trying miPDFlib in WebAssembly
+# Invoice PDF layouts
 
-The [optional beinx.pdf project](src/beinx.pdf/README.md) uses the local
-miPDFlib fork for preview, PDF export and invoice extraction. Pass
-`-p:UseMiPdf=true` when running the PWA to try it. The default build
-continues to use BlazorInvoice.Pdf.
-
-# Building JavaScript bundles
-
-When bumping the PDF package version, run `npm run build` in `src/BlazorInvoice.Pdf/Typescript`. Commit the versioned JavaScript bundle and generated `JsModule.g.cs` file together. Run
-`node --test scripts/service-worker.test.cjs` to verify the import paths and offline caching.
+BeInX uses [beinx.pdf](src/beinx.pdf/README.md) for previews, exports and
+invoice extraction. Layout 2 shows service times below each description.
+Layout 1 has separate start, end and duration columns. Choose a layout
+under **Settings → Export Options → PDF layout**. Expand **Preview selected
+layout** to see a sample invoice before selecting **Save**.
+The selection applies to previews, PDF downloads, PDFs included in ZIP
+files or embedded in XML, and ZUGFeRD invoices.
 
 # Change Log
 

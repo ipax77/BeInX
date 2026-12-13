@@ -8,7 +8,7 @@ using MiPdf.Images;
 using MiPdf.Layout;
 using pax.XRechnung.NET.AnnotatedDtos;
 
-namespace BlazorInvoice.Pdf;
+namespace beinx.pdf;
 
 internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string culture, InvoiceConversion amounts, InvoiceLayout style)
 {

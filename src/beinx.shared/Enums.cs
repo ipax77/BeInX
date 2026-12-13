@@ -9,6 +9,12 @@ public enum BackupInterval
     Every90Days = 3,
 }
 
+public enum InvoiceLayout
+{
+    Layout1 = 1,
+    Layout2 = 2
+}
+
 public enum ExportType
 {
     XmlAndPdf = 0,

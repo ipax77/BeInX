@@ -3,7 +3,7 @@ using MiPdf;
 using MiPdf.Invoicing;
 using MiPdf.Objects;
 
-namespace BlazorInvoice.Pdf;
+namespace beinx.pdf;
 
 internal static class InvoiceAttachment
 {

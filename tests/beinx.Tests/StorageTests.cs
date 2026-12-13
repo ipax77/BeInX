@@ -354,7 +354,7 @@ public sealed class StorageTests
             SellerId = await sellers.CreateAsync(dto.SellerParty), PaymentId = await payments.CreateAsync(dto.PaymentMeans)
         };
         await sellers.SetPartyLogo(info.SellerId, new() { Id = "logo", Content = "YWJjZA==" });
-        await config.UpdateConfig(new() { CultureName = "de" });
+        await config.UpdateConfig(new() { CultureName = "de", PdfLayout = InvoiceLayout.Layout1 });
         var id = await invoices.CreateAsync(info);
         await invoices.SaveDraftAsync(new(id, info));
         await invoices.FinalizeAsync(id, new(DateTime.UtcNow, "hash", [1, 2, 3]));
@@ -372,7 +372,9 @@ public sealed class StorageTests
         await invoices.ClearDraftAsync(id);
         await config.UpdateConfig(new());
         await store.Write(data.Replace);
-        Assert.AreEqual("de", (await config.GetConfig()).CultureName);
+        var restoredConfig = await config.GetConfig();
+        Assert.AreEqual("de", restoredConfig.CultureName);
+        Assert.AreEqual(InvoiceLayout.Layout1, restoredConfig.PdfLayout);
         Assert.AreEqual("YWJjZA==", (await sellers.GetAllAsync()).Single().Logo!.Content);
         Assert.AreEqual(dto.PaymentMeans.Iban, (await payments.GetAllAsync()).Single().Payment.Iban);
         Assert.AreEqual(info.BuyerId, (await buyers.GetAllAsync()).Single().Id);
@@ -409,7 +411,9 @@ public sealed class StorageTests
         using var file = new MemoryStream(Encoding.ASCII.GetBytes(Convert.ToBase64String(compressed.ToArray())));
         var backup = await BackupData.Decode(file);
         await store.Write(backup.Replace);
-        Assert.AreEqual("es", (await new ConfigService(store).GetConfig()).CultureName);
+        var restoredConfig = await new ConfigService(store).GetConfig();
+        Assert.AreEqual("es", restoredConfig.CultureName);
+        Assert.AreEqual(InvoiceLayout.Layout2, restoredConfig.PdfLayout);
         Assert.AreEqual("Unfinished", (await new BuyerRepository(store).LoadDraftAsync())!.Data.Name);
         Assert.AreEqual(123, (await invoices.GetPageAsync(new() { Search = "sult", Year = 2025, IsPaid = true })).Items.Single().Id);
         var info = (await invoices.GetByIdAsync(123))!.Info;
