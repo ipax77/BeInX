@@ -20,17 +20,15 @@ After installation, BeInX works offline. It keeps your data in a local [SQLite](
 
 ## Finding and protecting invoices
 
-- Search by invoice number, buyer, seller, buyer reference, document reference or line item. Combine the text search with payment status, year and **Advanced filters** for dates, amount, currency, origin and finalization. Amounts use the invoice currency without conversion.
-- On first launch, close older tabs and leave BeInX open while it copies and verifies IndexedDB records in batches. If interrupted, reopen BeInX to retry. Check the migrated records and save a backup before selecting **Delete old copy**. The original stays unencrypted until you confirm deletion. An old invoice is marked finalized only if the stored record contains finalization data.
-- Under **Settings → Browser storage**, check estimated usage and whether the browser granted persistent storage. You can request persistence again. If storage is low, free space without clearing BeInX site data. Keep an external backup even when persistence is granted.
-- Select **Encrypt** in the header to protect the local database with a WebAuthn PRF-compatible passkey. Save a recovery backup first. Use **Lock** to lock immediately. BeInX also locks on reload and after 30 minutes of inactivity. You can disable encryption in Settings after unlocking.
-- BeInX saves drafts locally as you type. Open **Unfinished drafts** on the dashboard or edit the same record and choose **Resume draft** or **Discard draft**. Opening a page never redirects you to a draft. Each record has its own draft, plus one slot for a new record of each type.
-- When cancelling or leaving an editor with changes, choose **Keep draft**, **Discard draft** or **Stay**. Keeping a draft leaves the saved invoice or contact unchanged. Finish or cancel an open invoice line before saving or exporting. If export fails after a successful save, you can retry the export.
-- Autosave runs after a half-second pause or every three seconds during continuous typing. A sudden shutdown may lose changes that have not reached storage. Manual and idle locks allow up to five seconds to finish saving and locking. If BeInX warns after unlocking, check the most recent edits. Backups wait for pending drafts and stop if a draft cannot be saved.
-- Under **Settings**, **Backup** downloads a portable `.json.gz.txt` file for a plain database or an encrypted `.eds` file for an encrypted database. Keep backups outside browser storage. The encrypted file requires the matching passkey on the same relying-party domain. BeInX cannot reset your passkey.
-- **Download plaintext backup** creates a recovery copy anyone can read. Keep it somewhere secure. If you lose your passkey, restore that file in a fresh browser profile. Encryption does not cover previously downloaded files, the old IndexedDB copy or exported invoices.
-- **Restore** accepts complete BeInX backups, including older IndexedDB dumps. For portable backups, review the counts and confirm replacement. This keeps the current encryption mode. Both the portable file and expanded JSON must fit within 256 MiB each.
-- For an encrypted restore, save the offered safety copy first. BeInX needs extra local space for the incoming file and a temporary copy of your current database. After the page reloads, select **Continue with passkey** and use the backup’s passkey. A successful restore replaces both the database and passkey binding. If replacement fails or is interrupted, reopen BeInX to recover the original. If recovery is blocked, keep your safety copy, close other tabs and retry without clearing site data.
+- **Find an invoice** by number, buyer, seller, reference or line item. Filter by year and payment status. **Advanced filters** cover dates, amounts, currency, origin and finalization.
+- **Resume a draft** from **Unfinished drafts** on the dashboard. BeInX saves changes locally as you type.
+- **Back up your data** with **Settings → Backup**. Keep the file outside your browser. Use **Settings → Restore** to replace your data from a backup.
+- **Protect your invoices** with a compatible passkey. Select **Encrypt** in the header, then use **Lock** whenever you step away.
+
+> [!IMPORTANT]
+> Save a recovery backup **before enabling encryption**. Encrypted backups require the matching passkey, and BeInX cannot reset it.
+
+See the [storage and recovery guide](docs/storage-and-recovery.md) for draft recovery, backup formats, restore instructions and upgrades from older versions.
 
 ## Supported Languages
 * English
@@ -45,7 +43,7 @@ After installation, BeInX works offline. It keeps your data in a local [SQLite](
 * Imported XML is retained inside invoice JSON and backups to preserve fields outside the editor. These files can contain the original values and attachments even after edits. Share the intended export instead of the working JSON.
 * PDF output is designed for **time-based services** in EUR with one hourly rate (HUR). BeInX disables unsupported PDF and ZUGFeRD conversions, including multiple VAT groups, adjustments, prepayments and rounding. Select XML in Settings to export supported UBL data without a PDF.
 * When an invoice includes declared totals, the editor locks its lines, type, currency and tax settings. You can change the buyer reference or first note and keep the declared breakdown, other notes and balance. Copying keeps the parties, VAT defaults and a single selected bank transfer account. The new draft starts without references or lines. You can preview an empty EUR draft with zero totals. Check the account, enter a new buyer reference and add lines before exporting.
-* The invoice list, sorting and amount filters use the amount due (BT-115). Dashboard totals use net after adjustments (BT-109) or gross including VAT (BT-112). Marking an invoice paid changes its status separately.
+* The invoice list, sorting and amount filters use the amount due (BT-115) in the invoice currency without conversion. Dashboard totals use net after adjustments (BT-109) or gross including VAT (BT-112). Marking an invoice paid changes its status separately.
 * UBL contains dates only for line periods. Times in the editor help calculate hours locally. Keep the original file if you need to retain data outside the supported mapping.
 * A legal name is required. Trading names are optional. Without an explicit electronic address, BeInX uses a valid contact email with scheme EM. Changing contact email leaves a separately entered address unchanged. For a seller without a trading name, specify a contact point.
 * Review older tax numbers before exporting. In legacy BeInX JSON without `PartyTaxSchemes`, the old `CompanyId` is read as a local tax number. Enter a legal registration ID separately if applicable. VAT registration has its own field.
