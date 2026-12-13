@@ -20,5 +20,7 @@
     <Compile Include="../BlazorInvoice.Pdf/ServiceCollectionExtensions.cs" Link="ServiceCollectionExtensions.cs" />
     <EmbeddedResource Include="../BlazorInvoice.Pdf/wwwroot/fonts/Inter-Light.ttf;../BlazorInvoice.Pdf/wwwroot/fonts/Inter-Bold.ttf"
                       LogicalName="beinx.pdf.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Fonts/Inter-Regular.ttf;Fonts/Inter-Medium.ttf" LogicalName="beinx.pdf.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Fonts/LICENSE.txt" LogicalName="beinx.pdf.Inter-LICENSE.txt" />
   </ItemGroup>
 </Project>

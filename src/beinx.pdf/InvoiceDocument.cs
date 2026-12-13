@@ -20,8 +20,11 @@ internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string c
         .ThenBy(line => line.Id, StringComparer.Ordinal).ToList();
 
     // Share parsed fonts across renders. miPDFlib keeps glyph subsets and Unicode maps per document.
-    private static readonly PdfFont regular = Font("Light");
+    private static readonly Lazy<PdfFont> light = new(() => Font("Light"));
+    private static readonly Lazy<PdfFont> regular = new(() => Font("Regular"));
+    private static readonly Lazy<PdfFont> medium = new(() => Font("Medium"));
     private static readonly PdfFont bold = Font("Bold");
+    private PdfFont BodyFont => style == InvoiceLayout.Layout2 ? regular.Value : light.Value;
 
     private static PdfFont Font(string weight)
     {
@@ -73,7 +76,7 @@ internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string c
 
     private Paragraph Text(string? value, double size = 11, PdfFont? font = null,
         bool right = false, double after = 0) =>
-        new(Printable(value, font ?? regular), font ?? regular, size)
+        new(Printable(value, font ?? BodyFont), font ?? BodyFont, size)
         {
             Alignment = right ? TextAlignment.Right : TextAlignment.Left,
             SpacingAfter = after, LineSpacing = 1.05, Kerning = false
@@ -84,7 +87,7 @@ internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string c
         PdfFont? font = null, bool right = false, PdfColor? color = null)
     {
         if (string.IsNullOrWhiteSpace(value)) return;
-        font ??= regular;
+        font ??= BodyFont;
         var text = Printable(value, font).Replace('\n', ' ');
         double measured = font.GetTextWidth(text, size);
         if (measured > width) size *= width / measured;
@@ -123,9 +126,9 @@ internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string c
         Label(page, $"{page.PageNumber}/{page.TotalPages}", page.ContentArea.Right, top - 50, 38, right: true);
     }
 
-    private static double DrawLogo(PageContext page, PdfImage logo, double centerY)
+    private static double DrawLogo(PageContext page, PdfImage logo, double centerY, double maxWidth = 75, double maxHeight = 62)
     {
-        double scale = Math.Min(75d / logo.Width, 62d / logo.Height);
+        double scale = Math.Min(maxWidth / logo.Width, maxHeight / logo.Height);
         double width = logo.Width * scale, height = logo.Height * scale;
         page.Canvas.DrawImage(logo, page.ContentArea.Right - width, centerY - height / 2, width, height);
         return width;
@@ -213,7 +216,7 @@ internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string c
         layout.Canvas.DrawLine(right - 205, layout.CurrentY, right, layout.CurrentY, lineWidth: 1.5);
         var table = new Table(55, 25, 20) { BorderWidth = 0, CellPadding = 2, SpacingBefore = 4, SpacingAfter = 16 };
         Total(labels.Net, amounts.Net, bold);
-        Total($"{labels.Tax} {labels.Decimal(invoice.GlobalTax)}%", amounts.Vat, regular);
+        Total($"{labels.Tax} {labels.Decimal(invoice.GlobalTax)}%", amounts.Vat, BodyFont);
         Total(labels.Total, amounts.Gross, bold);
         layout.Add(table);
         if (!string.IsNullOrWhiteSpace(invoice.PaymentTermsNote)) layout.Add(Text(invoice.PaymentTermsNote, after: 12));

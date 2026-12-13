@@ -7,31 +7,89 @@ internal sealed record InvoiceLabels(
     string Net, string Tax, string Total, string Regards, string Number, string Start, string End,
     string Duration, string Activity, string VatId, string TaxNumber, string Registration)
 {
-    internal static InvoiceLabels For(string culture) => culture.Split('-')[0].ToLowerInvariant() switch
-    {
-        "de" => new("de", "Rechnung", "Datum", "Telefon", "E-Mail", "Internet",
-            "Summe Netto", "Zzgl. USt.", "Gesamtsumme", "Mit freundlichen Grüßen", "Rechnungsnummer",
-            "Start", "Ende", "Dauer/h", "Tätigkeit", "USt-IdNr.", "St.-Nr.", "Registernummer"),
-        "fr" => new("fr", "Facture", "Date", "Téléphone", "Email", "Site web",
-            "Total HT", "TVA", "Total TTC", "Cordialement", "Numéro de facture",
-            "Début", "Fin", "Durée/h", "Activité", "N° de TVA", "N° fiscal", "N° d’immatriculation"),
-        "es" => new("es", "Factura", "Fecha", "Teléfono", "Correo electrónico", "Sitio web",
-            "Total neto", "IVA", "Total", "Atentamente", "Número de factura",
-            "Inicio", "Fin", "Dur./h", "Actividad", "NIF-IVA", "NIF", "N.º de registro"),
-        _ => new("en", "Invoice", "Date", "Phone", "Email", "Website",
-            "Net total", "VAT", "Total", "Best regards", "Invoice number",
-            "Start", "End", "Dur./h", "Activity", "VAT ID", "Tax number", "Registration ID")
-    };
+    internal static InvoiceLabels For(string culture) =>
+        culture.Split('-')[0].ToLowerInvariant() switch
+        {
+            "de" => new(
+                "de", "Rechnung", "Rechnungsdatum",
+                "Telefon", "E-Mail", "Website",
+                "Nettobetrag", "USt.", "Rechnungsbetrag",
+                "Mit freundlichen Grüßen", "Rechnungsnummer",
+                "Start", "Ende", "Dauer (h)", "Tätigkeit",
+                "USt-IdNr.", "Steuernummer", "Registernummer"),
 
-    internal record LetterLabels(string Position, string Quantity,
-        string Unit, string Description, string Price, string Amount, string Hours, string Net, string Total);
+            "fr" => new(
+                "fr", "Facture", "Date de facture",
+                "Téléphone", "E-mail", "Site web",
+                "Total HT", "TVA", "Total TTC",
+                "Cordialement", "Numéro de facture",
+                "Début", "Fin", "Durée (h)", "Activité",
+                "N° de TVA", "N° fiscal", "N° d’immatriculation"),
+
+            "es" => new(
+                "es", "Factura", "Fecha de factura",
+                "Teléfono", "Correo electrónico", "Sitio web",
+                "Total neto", "IVA", "Total factura",
+                "Atentamente", "Número de factura",
+                "Inicio", "Fin", "Duración (h)", "Actividad",
+                "NIF-IVA", "NIF", "N.º de registro"),
+
+            _ => new(
+                "en", "Invoice", "Invoice date",
+                "Phone", "Email", "Website",
+                "Net total", "VAT", "Invoice total",
+                "Best regards", "Invoice number",
+                "Start", "End", "Duration (h)", "Activity",
+                "VAT ID", "Tax number", "Registration number")
+        };
+
+    internal record LetterLabels(
+        string Description,
+        string Quantity,
+        string Price,
+        string Amount,
+        string Hours,
+        string Net,
+        string Total,
+        string AmountDue,
+        string DueBy,
+        string Reference,
+        string AccountHolder);
 
     internal LetterLabels Letter => Language switch
     {
-        "de" => new("Position", "Anzahl", "Einheit", "Bezeichnung", "Einzelpreis", "Gesamtpreis", "Std.", "Nettopreis", "Rechnungsbetrag"),
-        "fr" => new("N°", "Qté", "Unité", "Désignation", "Prix unitaire", "Montant", "h", Net, Total),
-        "es" => new("N.º", "Cant.", "Unidad", "Descripción", "Precio unit.", "Importe", "h", Net, Total),
-        _ => new("Item", "Qty", "Unit", "Description", "Unit price", "Amount", "hr", Net, Total)
+        "de" => new(
+            "Bezeichnung", "Menge", "Einzelpreis", "Gesamtpreis",
+            "Std.", Net, Total,
+            "Zu zahlen", "Fällig am",
+            "Verwendungszweck", "Kontoinhaber"),
+
+        "fr" => new(
+            "Désignation", "Quantité", "Prix unitaire", "Montant",
+            "h", Net, Total,
+            "Net à payer", "Date d’échéance",
+            "Référence de paiement", "Titulaire du compte"),
+
+        "es" => new(
+            "Descripción", "Cantidad", "Precio unitario", "Importe",
+            "h", Net, Total,
+            "Importe a pagar", "Fecha de vencimiento",
+            "Referencia de pago", "Titular de la cuenta"),
+
+        _ => new(
+            "Description", "Quantity", "Unit price", "Amount",
+            "hr", Net, Total,
+            "Amount due", "Due date",
+            "Payment reference", "Account holder")
+    };
+
+    internal string FormatVatLabel(string percentage) =>
+    Language switch
+    {
+        "de" => $"zzgl. {percentage} USt.",
+        "fr" => $"TVA ({percentage})",
+        "es" => $"IVA ({percentage})",
+        _ => $"VAT ({percentage})"
     };
 
     private readonly CultureInfo culture = CultureInfo.GetCultureInfo(Language);
@@ -42,6 +100,19 @@ internal sealed record InvoiceLabels(
     }
 
     internal string Decimal(decimal value) => value.ToString("0.############################", culture);
+
+    internal string LetterDate(DateTime date, bool abbreviated = false)
+    {
+        var format = (Language, abbreviated) switch
+        {
+            ("de", true) => "d. MMM yyyy",
+            ("de", false) => "d. MMMM yyyy",
+            ("es", false) => "d 'de' MMMM 'de' yyyy",
+            (_, true) => "d MMM yyyy",
+            _ => "d MMMM yyyy"
+        };
+        return date.ToString(format, culture);
+    }
 
     internal string FormatDate(DateTime date, bool fullYear = false)
     {
@@ -57,7 +128,10 @@ internal sealed record InvoiceLabels(
             return $"{from.Day:00}-{FormatDate(to)}";
         var pattern = Language switch
         {
-            "de" => "dd.MM.", "en" => "MM'/'dd", "es" => "d'/'M", _ => "dd'/'MM"
+            "de" => "dd.MM.",
+            "en" => "MM'/'dd",
+            "es" => "d'/'M",
+            _ => "dd'/'MM"
         };
         return from.ToString(pattern, CultureInfo.InvariantCulture) + "-" + to.ToString(pattern, CultureInfo.InvariantCulture);
     }

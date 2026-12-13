@@ -53,13 +53,21 @@ Use a layout name alone to create `sample-invoice-layout1.pdf` or
 `sample-invoice-layout2.pdf` in the same directory.
 
 - `layout1` (default) shows start, end and duration in separate columns.
-- `layout2` uses a letter-style address block, a six-column table with service
-  times below the description, a shaded invoice total and a three-column footer.
+- `layout2` puts the invoice number alongside the title. The five-column table
+  shows service dates and times under each description and combines hours
+  with quantity. The sample uses an invoice number like `INV-2026-0001`,
+  assumes receipt on the issue date and shows a due date 14 days later.
+  The sample seller is the account holder.
 
 The last command shows how to set the output path, language (`de`, `en`, `fr`,
 or `es`) and layout together. The tool creates missing directories and replaces
-an existing output file. Invoice text, including the German payment terms, stays
-as supplied.
+an existing output file. User-entered notes and payment terms are not translated.
+
+In `layout2`, the payment block groups the amount due, any supplied due date
+and terms, payment reference, account holder, IBAN and BIC. The renderer uses
+`PaymentMeans.PaymentId` when supplied and otherwise shows the invoice number
+as the reference. It reads the account holder from `PaymentMeans.Name` and
+never calculates a due date from payment terms.
 
 In C#, use `InvoicePdf.Render(invoice, "de", InvoiceLayout.Layout2)` for a plain
 PDF. For preview and hybrid exports, set `Layout = InvoiceLayout.Layout2` when
@@ -78,8 +86,11 @@ quantity.
 
 - The existing conversion rules apply, including EUR hourly lines with a
   single rate. The renderer uses the supplied net, tax, gross and exemption.
-- Both layouts reuse the parsed Inter Light and Bold fonts across previews
-  and exports. Each PDF embeds its own glyph subsets and Unicode maps.
+- The renderer caches each font weight on first use. Layout 1 uses Inter
+  Light and Bold. Layout 2 uses Regular, Medium and Bold. The additional
+  [Inter 4.1](https://github.com/rsms/inter/releases/tag/v4.1) weights are
+  distributed under the [SIL Open Font License](Fonts/LICENSE.txt).
+  Each PDF embeds its own glyph subsets and Unicode maps.
   The preview supports English, German, French and Spanish. Other locales
   fall back to English.
 - Hybrid exports attach the supplied EN 16931 CII as UTF-8 `factur-x.xml`.

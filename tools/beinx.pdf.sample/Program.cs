@@ -23,6 +23,15 @@ if (args.Length > 3 || layout is not ("layout1" or "layout2") || !output.EndsWit
 }
 
 var invoice = SampleInvoice.Create();
+if (layout == "layout2")
+{
+    // This example assumes receipt on the issue date and expresses the 14-day terms as a date.
+    invoice.Id = $"INV-{invoice.IssueDate.Year}-0001";
+    invoice.DueDate = invoice.IssueDate.Date.AddDays(14);
+    invoice.PaymentTermsNote = "";
+    invoice.PaymentMeans.Name = invoice.SellerParty.DisplayName();
+}
+
 var logoPath = Path.Combine(AppContext.BaseDirectory, "artifacts", "pHlogo.png");
 if (File.Exists(logoPath))
 {

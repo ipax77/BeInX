@@ -24,13 +24,14 @@ public sealed class MiPdfTests
         static void Verify(InvoiceLayout layout, char included, char excluded)
         {
             var invoice = Fixtures.SampleInvoice.Create();
-            // The seller name and note exercise bold and light in both layouts.
+            // Exercise every weight, including the medium invoice heading in layout 2.
             invoice.SellerParty.Name = $"Seller {included}";
+            invoice.Id = $"INV-{included}";
             invoice.Note = $"Note {included}";
             using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "en", layout));
             StringAssert.Contains(pdf.ExtractText(), invoice.Note);
             var fonts = pdf.GetPage(1).Resources.GetDictionary(PdfName.Font)!;
-            Assert.AreEqual(2, fonts.Count);
+            Assert.AreEqual(layout == InvoiceLayout.Layout1 ? 2 : 3, fonts.Count);
             foreach (var key in fonts.Keys)
             {
                 var map = fonts.GetDictionary(key)!.GetStream(PdfName.ToUnicode)!;
@@ -87,7 +88,68 @@ public sealed class MiPdfTests
         invoice.Note = note;
         using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "de", InvoiceLayout.Layout2));
         var text = pdf.ExtractText().ReplaceLineEndings("\n");
-        StringAssert.Contains(text, $"\nRechnung\n{(note.Trim().Length == 0 ? "" : note + "\n")}Position");
+        var heading = text.IndexOf("\nRechnung ", StringComparison.Ordinal);
+        Assert.IsGreaterThanOrEqualTo(0, heading);
+        var start = text.IndexOf('\n', heading + 1) + 1;
+        var end = text.IndexOf("# Bezeichnung", start, StringComparison.Ordinal);
+        Assert.AreEqual(note.Trim(), text[start..end].Trim());
+    }
+
+    [TestMethod]
+    public void LetterLayoutGroupsTransferDetailsAndUsesExplicitDatesAndReference()
+    {
+        var invoice = Fixtures.SampleInvoice.Create();
+        invoice.Id = "INV-2026-0001";
+        invoice.IssueDate = new(2026, 12, 13);
+        invoice.DueDate = new(2027, 1, 5);
+        invoice.PaymentMeans.PaymentId = "REF-83";
+        invoice.PaymentTermsNote = "Please use the reference below.";
+        var line = invoice.InvoiceLines.Single();
+        line.StartDate = invoice.IssueDate.AddHours(9);
+        line.EndDate = invoice.IssueDate.AddHours(10);
+        using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "en", InvoiceLayout.Layout2));
+        var text = pdf.ExtractText();
+        StringAssert.Contains(text, "# Description Quantity Unit price Amount");
+        StringAssert.Contains(text, "Test Job 1 hr €100.00 €100.00");
+        StringAssert.Contains(text, "13 Dec 2026 · 09:00–10:00");
+        var start = text.IndexOf("Amount due", StringComparison.Ordinal);
+        StringAssert.Contains(text[..start], "Total €119.00");
+        var payment = text[start..text.IndexOf("Best regards", StringComparison.Ordinal)];
+        foreach (var value in new[] { "€119.00", "Payment due by 5 January 2027", invoice.PaymentTermsNote,
+                     "Payment reference REF-83", "Account holder Seller Account", "IBAN DE12 1234 1234 1234 1234 12", "BIC BICABCDE" })
+            StringAssert.Contains(payment, value);
+    }
+
+    [TestMethod]
+    public void LetterLayoutKeepsFreeTextTermsWithoutInventingADueDate()
+    {
+        var invoice = Fixtures.SampleInvoice.Create();
+        invoice.Id = "INV-1234";
+        invoice.PaymentMeans.Name = "";
+        using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "en", InvoiceLayout.Layout2));
+        var text = pdf.ExtractText();
+        StringAssert.Contains(text, "Payment reference INV-1234");
+        StringAssert.Contains(text, invoice.PaymentTermsNote);
+        Assert.DoesNotContain("Payment due by", text);
+        Assert.DoesNotContain("Account holder", text);
+    }
+
+    [TestMethod]
+    public void LetterLayoutKeepsPaymentDetailsWithClosing()
+    {
+        var invoice = Fixtures.SampleInvoice.Create();
+        invoice.DueDate = invoice.IssueDate.AddDays(14);
+        for (int i = 2; i <= 5; i++)
+        {
+            var line = Fixtures.SampleInvoice.Create().InvoiceLines.Single();
+            line.Id = i.ToString();
+            invoice.InvoiceLines.Add(line);
+        }
+        invoice.PayableAmount = 595m;
+        using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "en", InvoiceLayout.Layout2));
+        var lastPage = pdf.Pages.Last().ExtractText();
+        foreach (var value in new[] { "Total €595.00", "Amount due", "IBAN", "Best regards" })
+            StringAssert.Contains(lastPage, value);
     }
 
     [TestMethod]
