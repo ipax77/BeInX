@@ -9,12 +9,12 @@ revocation need JavaScript.
 
 ## Try it locally
 
-Use the [local BeInX development package](../../docs/zugferd-validation.md#local-development-package)
-and a checkout of the fork containing commit `f59a4dd`. The default path is
-`../../git/miPDFlib/src/MiPdf/MiPdf.csproj` relative to the BeInX repository
-root. To use another location, pass `-p:MiPdfProject=/absolute/path/to/MiPdf.csproj`
-alongside the opt-in flag. The published miPDFlib 1.9.0 package lacks the
-fork's browser checksum changes.
+[NuGet.Config](../../NuGet.Config) restores `miPDFlib` version `1.9.0-wasm.1`
+from [LocalPackages](../../LocalPackages/). This build includes the fork's
+browser checksum changes. No separate miPDFlib checkout is required.
+
+To develop against the fork's source, pass
+`-p:MiPdfProject=/absolute/path/to/MiPdf.csproj` alongside the opt-in flag.
 
 From the BeInX repository root, run the app with
 
@@ -37,9 +37,8 @@ references and can also be opened directly.
 
 ## Generate a sample PDF
 
-From the BeInX root, run the [console sample](../../tools/beinx.pdf.sample/Program.cs)
-with the local miPDFlib checkout described above. It references `beinx.pdf`
-directly and needs no browser or `UseMiPdf` flag.
+From the BeInX root, run the [console sample](../../tools/beinx.pdf.sample/Program.cs).
+It references `beinx.pdf` directly and needs no browser or `UseMiPdf` flag.
 
 ```powershell
 dotnet run --project tools/beinx.pdf.sample
