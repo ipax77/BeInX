@@ -1,4 +1,4 @@
-/* Manifest version: HxfKS+ws */
+/* Manifest version: Y3F/MBZk */
 // Caution! Be sure you understand the caveats before publishing an application with
 // offline support. See https://aka.ms/blazor-offline-considerations
 
@@ -9,7 +9,7 @@ self.addEventListener('fetch', event => event.respondWith(onFetch(event)));
 
 const cacheNamePrefix = 'offline-cache-';
 const cacheName = `${cacheNamePrefix}${self.assetsManifest.version}`;
-const offlineAssetsInclude = [ /\.dll$/, /\.pdb$/, /\.wasm/, /\.html/, /\.js$/, /\.json$/, /\.css$/, /\.woff$/, /\.png$/, /\.jpe?g$/, /\.gif$/, /\.ico$/, /\.blat$/, /\.dat$/, /\.webmanifest$/ ];
+const offlineAssetsInclude = [ /\.dll$/, /\.pdb$/, /\.wasm/, /\.html/, /\.js$/, /\.json$/, /\.css$/, /\.woff2?$/, /\.(ttf|icc)$/, /\/beinx(icon)?\.svg$/, /\.png$/, /\.jpe?g$/, /\.gif$/, /\.ico$/, /\.blat$/, /\.dat$/, /\.webmanifest$/ ];
 const offlineAssetsExclude = [ /^service-worker\.js$/ ];
 
 // The registration scope also covers deployments under a subfolder such as /BeInX/.
@@ -50,10 +50,12 @@ async function onFetch(event) {
         const cache = await caches.open(cacheName);
         cachedResponse = await cache.match(request);
         // Version queries on precached scripts must still work on the first offline load.
-        // Restrict normalization to manifest scripts with only a v query parameter.
+        // Only normalize known asset version parameters for files in this manifest.
         if (!cachedResponse && !shouldServeIndexHtml) {
             const url = new URL(event.request.url);
-            if (url.pathname.endsWith('.js') && url.searchParams.size === 1 && url.searchParams.has('v')) {
+            const script = url.pathname.endsWith('.js') && url.searchParams.size === 1 && url.searchParams.has('v');
+            const icons = /\/bootstrap-icons\.woff2?$/.test(url.pathname) && /^\?[a-f0-9]{32}$/i.test(url.search);
+            if (script || icons) {
                 url.search = '';
                 if (manifestUrlList.includes(url.href)) {
                     cachedResponse = await cache.match(url.href);
