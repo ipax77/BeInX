@@ -1,0 +1,52 @@
+@using beinx.shared
+@using beinx.loc
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<InvoiceLoc> Loc
+
+@if (Recovery)
+{
+    <section class="alert alert-info" aria-live="polite">
+        <p>@(Invalid ? Loc["DraftUnavailable"].Value : Loc["DraftAvailable", When.ToLocalTime().ToString("g")].Value)</p>
+        <div class="d-flex gap-3 flex-wrap">
+            @if (!Invalid)
+            {
+                <button class="btn btn-primary" disabled="@Busy" @onclick="Resume">@Loc["ResumeDraft"]</button>
+            }
+            <button class="btn btn-outline-danger" disabled="@Busy" @onclick="Discard">@Loc["DiscardDraft"]</button>
+            <button class="btn btn-outline-secondary" disabled="@Busy" @onclick="Cancel">@Loc["Cancel"]</button>
+        </div>
+    </section>
+}
+@if (Error || Status == DraftStatus.Failed)
+{
+    <div class="alert alert-warning" role="alert">
+        @Loc[Error ? "DraftActionFailed" : "DraftFailed"]
+        <button class="btn btn-sm btn-outline-secondary" disabled="@Busy" @onclick="Retry">@Loc["RetryDraft"]</button>
+    </div>
+}
+else if (!Recovery && Status != DraftStatus.None)
+{
+    <small role="status" class="text-body-secondary d-block my-2" data-draft="@Status">
+        @if (Status == DraftStatus.Saving)
+        {
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> @Loc["DraftSaving"]
+        }
+        else
+        {
+            <i class="bi bi-check2" aria-hidden="true"></i> @Loc["DraftSaved", When.ToLocalTime().ToString("t")]
+        }
+    </small>
+}
+
+@code {
+    [Parameter] public bool Recovery { get; set; }
+    [Parameter] public bool Invalid { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public bool Error { get; set; }
+    [Parameter] public DraftStatus Status { get; set; }
+    [Parameter] public DateTime When { get; set; }
+    [Parameter] public EventCallback Resume { get; set; }
+    [Parameter] public EventCallback Discard { get; set; }
+    [Parameter] public EventCallback Cancel { get; set; }
+    [Parameter] public EventCallback Retry { get; set; }
+}

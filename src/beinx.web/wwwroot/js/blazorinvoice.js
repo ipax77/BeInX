@@ -4,32 +4,49 @@ function waitForBrowserPaint() {
     return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 }
 
-let dsmodal = null;
-function openModalById(id) {
-    const modalElement = document.getElementById(id);
-
-    if (!modalElement) {
-        return;
+function openModalById(id, editor) {
+    const element = document.getElementById(id);
+    if (!element) return;
+    if (editor) {
+        // Bootstrap's hide event covers Escape and backdrop clicks as well.
+        element.editor = editor;
+        if (!element.guardInstalled) {
+            element.guardInstalled = true;
+            // Do not let the same Escape also dismiss the new decision dialog.
+            element.addEventListener("keydown", event => {
+                if (event.key === "Escape" && element.editor) event.preventDefault();
+            });
+            element.addEventListener("hide.bs.modal", event => {
+                if (!element.editor) return;
+                event.preventDefault();
+                element.editor.invokeMethodAsync("CancelPicker");
+            });
+        }
     }
-
-    dsmodal = new bootstrap.Modal(modalElement);
-    dsmodal.show();
+    bootstrap.Modal.getOrCreateInstance(element, { focus: !editor }).show();
+    if (editor) element.focus();
 }
 
 function closeModalById(id) {
-    if (dsmodal !== undefined && dsmodal !== null) {
-        dsmodal.hide();
-        dsmodal = null;
-    } else {
-        const modalEl = document.getElementById(id);
-        const myModal = bootstrap.Modal.getInstance(modalEl);
-        if (myModal !== undefined && myModal != null) {
-            myModal.hide();
-            modalEl.addEventListener('hidden.bs.modal', () => {
-                modal.dispose();
-            }, { once: true });
-        }
-    }
+    const element = document.getElementById(id);
+    if (!element) return;
+    element.editor = null;
+    bootstrap.Modal.getInstance(element)?.hide();
+}
+
+function closeEditorModals() {
+    document.querySelectorAll(".modal.show").forEach(element => closeModalById(element.id));
+}
+
+function showDraftDecision(dialog) {
+    const stay = () => dialog.querySelector("[autofocus]").click();
+    dialog.oncancel = event => { event.preventDefault(); stay(); };
+    dialog.onclick = event => { if (event.target === dialog) stay(); };
+    dialog.showModal();
+}
+
+function closeDraftDecision(dialog) {
+    dialog.close();
 }
 
 function createPdfBlobUrl(base64) {

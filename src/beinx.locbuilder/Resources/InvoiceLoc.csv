@@ -191,7 +191,27 @@ ExportPdf;Export only PDF file.;Nur PDF-Datei exportieren.;Exportar solo archivo
 ExportPdfA3;Export PDF with embedded XML for ZUGFeRD compatibility (PDF/A3b).;PDF mit eingebettetem XML für ZUGFeRD-Kompatibilität exportieren (PDF/A3b).;Exportar PDF con XML incrustado para compatibilidad con ZUGFeRD (PDF/A3b).;Exporter le PDF avec XML intégré pour compatibilité ZUGFeRD (PDF/A3b).
 Parse;Parse;Parsen;Analizar;Analyser
 Clear;Clear;Löschen;Limpiar;Effacer
-DraftRestore;A draft was found. Restore it?;Es wurde ein Entwurf gefunden. Wiederherstellen?;Se encontró un borrador. ¿Restaurarlo?;Un brouillon a été trouvé. Le restaurer ?
+UnfinishedDrafts;Unfinished drafts;Offene Entwürfe;Borradores pendientes;Brouillons en cours
+ResumeDraft;Resume draft;Entwurf fortsetzen;Continuar borrador;Reprendre le brouillon
+DiscardDraft;Discard draft;Entwurf verwerfen;Descartar borrador;Supprimer le brouillon
+KeepDraft;Keep draft;Entwurf behalten;Conservar borrador;Conserver le brouillon
+KeepBoth;Keep both drafts;Beide Entwürfe behalten;Conservar ambos borradores;Conserver les deux brouillons
+DiscardBoth;Discard both;Beide verwerfen;Descartar ambos;Supprimer les deux
+StayEditing;Stay;Hier bleiben;Quedarme;Rester
+DraftLabel;Draft;Entwurf;Borrador;Brouillon
+DraftToday;Today, {0};Heute, {0};Hoy, {0};Aujourd’hui, {0}
+DraftYesterday;Yesterday, {0};Gestern, {0};Ayer, {0};Hier, {0}
+ShowDrafts;Show all;Alle anzeigen;Mostrar todos;Tout afficher
+UnnamedDraft;Untitled;Ohne Titel;Sin título;Sans titre
+DraftLeaveTitle;You have unsaved changes;Ungespeicherte Änderungen;Cambios sin guardar;Modifications non enregistrées
+DraftLeave;Keep your changes for later? ({0});Änderungen für später behalten? ({0});¿Conservar los cambios para más tarde? ({0});Conserver les modifications pour plus tard ? ({0})
+DraftAvailable;An unfinished draft from {0} is available.;Ein Entwurf vom {0} ist verfügbar.;Hay un borrador del {0} disponible.;Un brouillon du {0} est disponible.
+DraftUnavailable;This draft or its original record is unavailable.;Der Entwurf oder der ursprüngliche Eintrag ist nicht verfügbar.;El borrador o el registro original no está disponible.;Ce brouillon ou son enregistrement d’origine est indisponible.
+DraftSaving;Saving draft…;Entwurf wird gespeichert…;Guardando borrador…;Enregistrement du brouillon…
+DraftSaved;Draft saved at {0};Entwurf um {0} gespeichert;Borrador guardado a las {0};Brouillon enregistré à {0}
+DraftFailed;Draft could not be saved.;Entwurf konnte nicht gespeichert werden.;No se pudo guardar el borrador.;Impossible d’enregistrer le brouillon.
+DraftActionFailed;The operation failed. Please try again.;Der Vorgang ist fehlgeschlagen. Bitte erneut versuchen.;La operación ha fallado. Inténtelo de nuevo.;L’opération a échoué. Veuillez réessayer.
+RetryDraft;Retry;Erneut versuchen;Reintentar;Réessayer
 PaymentSelect;Select a payment;Zahlung auswählen;Seleccionar un pago;Sélectionner un paiement
 BuyerSelect;Select a buyer;Käufer auswählen;Seleccionar un comprador;Sélectionner un acheteur
 SellerSelect;Select a seller;Verkäufer auswählen;Seleccionar un vendedor;Sélectionner un vendeur

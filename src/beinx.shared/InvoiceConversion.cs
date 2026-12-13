@@ -32,6 +32,12 @@ public sealed record InvoiceConversion(decimal Net, decimal Vat, decimal Gross, 
     public static (bool Pdf, bool Cii) PreviewOptions(BlazorInvoiceDto invoice)
     {
         if (invoice.InvoiceLines.Count == 0) return (CanPreviewEmptyDraft(invoice), false);
+        // These declarations always rule out both previews. Avoid parsing the
+        // original XML on editor load just to rediscover that restriction.
+        if (invoice.LegalMonetaryTotal is { } totals &&
+            (totals.PrepaidAmount?.Value is not (null or 0) ||
+             totals.PayableRoundingAmount?.Value is not (null or 0)))
+            return (false, false);
         try
         {
             var model = invoice.OutputSnapshot();

@@ -15,6 +15,8 @@ public partial class InvoiceEditComponent
     protected override void UpdateEditContext()
     {
         base.UpdateEditContext();
+        CancelPreview();
+        previewOptions = InvoiceConversion.PreviewOptions(CurrentDraft.Data.InvoiceDto);
         findings = new(EditContext);
         invoiceValidationResult = null;
     }

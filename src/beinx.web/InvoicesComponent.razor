@@ -6,6 +6,7 @@
 @using beinx.web.Bases
 @using beinx.web.Forms
 @using pax.XRechnung.NET.AnnotatedDtos
+@inject IDraftReader Drafts
 @inject IInvoiceRepository InvoiceRepository
 @inject IStringLocalizer<InvoiceLoc> Loc
 @inject NavigationManager NavigationManager
@@ -138,6 +139,7 @@
 					{
 						<tr>
 							<td>@inv.InvoiceId
+                                @if (draftKeys.Contains(DraftCoordinator.Key("Invoices", inv.Id))) { <span class="badge text-bg-secondary">@Loc["DraftLabel"]</span> }
 								@if (inv.IsImported) { <i aria-hidden="true" class="bi bi-download ms-2" title="@Loc["Imported"]"></i> }
 								@if (inv.IsFinalized) { <i aria-hidden="true" class="bi bi-file-earmark-check ms-2" title="@Loc["Finalized"]"></i> }
 							</td>
@@ -268,7 +270,8 @@
 	private List<InvoiceListItem> Items = new();
 	private int totalCount;
 	private int currentPage = 1;
-	private int pageSize = 50;
+	private HashSet<string> draftKeys = [];
+    private int pageSize = 50;
 	private int totalPages => totalCount > 0 ? (int)Math.Ceiling((double)totalCount / pageSize) : 1;
 
 	// Filter fields
@@ -322,6 +325,7 @@
 			SortAsc = sortAsc
 		};
 
+		draftKeys = await Drafts.Keys();
 		var result = await InvoiceRepository.GetPageAsync(request);
 		totalCount = result.TotalCount;
 		Items = result.Items;

@@ -345,6 +345,7 @@ public sealed class StorageTest : BeInXPageTest
         await Button("Create Sample Invoice").ClickAsync();
         await Page.FillAsync("#bt1", "ORIGINAL-DATA");
         await Button("Save").ClickAsync();
+        await Expect(Page.GetByText("Invoice saved successfully.")).ToBeVisibleAsync();
         await Page.ClickAsync("a[href='config']");
         await Page.Locator("#restoreBackup").SetInputFilesAsync(backup);
         await Button("Continue with passkey").ClickAsync();
@@ -531,8 +532,44 @@ public sealed class StorageTest : BeInXPageTest
         if (manual) await Button("Lock").ClickAsync();
         else await Page.EvaluateAsync("() => { const now = Date.now; Date.now = () => now() + 31*60000; }");
         await Button("Unlock with passkey").ClickAsync();
+        if (!invoice) await Button("Add New Payment Means").ClickAsync();
+        await Button("Resume draft").ClickAsync();
+        Assert.IsFalse(messages.Any(m => m.Contains("A draft was found")));
         await Expect(first).ToHaveValueAsync(value);
         await Expect(focused).ToHaveValueAsync("Uncommitted edit");
+    }
+
+    [TestMethod]
+    public async Task IdleLockWhileLeaveDecisionIsOpen()
+    {
+        await UsePasskey();
+        await Page.GotoAsync(AppUrl + "payments");
+        await Encrypt();
+        await Button("Add New Payment Means").ClickAsync();
+        await Page.FillAsync("#name", "Pending decision");
+        await Button("Cancel").ClickAsync();
+        await Expect(Page.Locator("dialog[open]")).ToBeVisibleAsync();
+        await Page.EvaluateAsync("() => { const now = Date.now; Date.now = () => now() + 31*60000; }");
+        await Button("Unlock with passkey").ClickAsync();
+        await Button("Add New Payment Means").ClickAsync();
+        await Button("Resume draft").ClickAsync();
+        await Expect(Page.Locator("#name")).ToHaveValueAsync("Pending decision");
+    }
+
+    [TestMethod]
+    public async Task BackupFlushesFocusedDraftBeforeReadingStorage()
+    {
+        await Page.GotoAsync(AppUrl + "payments");
+        await Button("Add New Payment Means").ClickAsync();
+        await Page.FillAsync("#name", "Backup pending");
+        var download = await Page.RunAndWaitForDownloadAsync(() =>
+            Page.GetByText("Your backup is older", new() { Exact = false }).ClickAsync());
+        using var gzip = new GZipStream(new MemoryStream(Convert.FromBase64String(
+            await File.ReadAllTextAsync((await download.PathAsync())!))), CompressionMode.Decompress);
+        using var dump = await JsonDocument.ParseAsync(gzip);
+        var draft = dump.RootElement.GetProperty("stores").GetProperty("Drafts")[0].GetProperty("value");
+        Assert.AreEqual("Backup pending", draft.GetProperty("data").GetProperty("name").GetString());
+        await Expect(Page.Locator("#name")).ToHaveValueAsync("Backup pending");
     }
 
     [TestMethod]

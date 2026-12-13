@@ -1,9 +1,9 @@
-﻿@page "/invoice"
+@page "/invoice"
 @page "/invoice/{Id:int}"
 
 <PageTitle>Invoice</PageTitle>
 
-<beinx.web.InvoiceEditComponent SelectedInvoiceId="Id" />
+<beinx.web.InvoiceEditComponent @key="Id" SelectedInvoiceId="Id" />
 
 @code {
 	[Parameter]

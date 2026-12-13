@@ -634,8 +634,68 @@
   <data name="Clear" xml:space="preserve">
     <value>Löschen</value>
   </data>
-  <data name="DraftRestore" xml:space="preserve">
-    <value>Es wurde ein Entwurf gefunden. Wiederherstellen?</value>
+  <data name="UnfinishedDrafts" xml:space="preserve">
+    <value>Offene Entwürfe</value>
+  </data>
+  <data name="ResumeDraft" xml:space="preserve">
+    <value>Entwurf fortsetzen</value>
+  </data>
+  <data name="DiscardDraft" xml:space="preserve">
+    <value>Entwurf verwerfen</value>
+  </data>
+  <data name="KeepDraft" xml:space="preserve">
+    <value>Entwurf behalten</value>
+  </data>
+  <data name="KeepBoth" xml:space="preserve">
+    <value>Beide Entwürfe behalten</value>
+  </data>
+  <data name="DiscardBoth" xml:space="preserve">
+    <value>Beide verwerfen</value>
+  </data>
+  <data name="StayEditing" xml:space="preserve">
+    <value>Hier bleiben</value>
+  </data>
+  <data name="DraftLabel" xml:space="preserve">
+    <value>Entwurf</value>
+  </data>
+  <data name="DraftToday" xml:space="preserve">
+    <value>Heute, {0}</value>
+  </data>
+  <data name="DraftYesterday" xml:space="preserve">
+    <value>Gestern, {0}</value>
+  </data>
+  <data name="ShowDrafts" xml:space="preserve">
+    <value>Alle anzeigen</value>
+  </data>
+  <data name="UnnamedDraft" xml:space="preserve">
+    <value>Ohne Titel</value>
+  </data>
+  <data name="DraftLeaveTitle" xml:space="preserve">
+    <value>Ungespeicherte Änderungen</value>
+  </data>
+  <data name="DraftLeave" xml:space="preserve">
+    <value>Änderungen für später behalten? ({0})</value>
+  </data>
+  <data name="DraftAvailable" xml:space="preserve">
+    <value>Ein Entwurf vom {0} ist verfügbar.</value>
+  </data>
+  <data name="DraftUnavailable" xml:space="preserve">
+    <value>Der Entwurf oder der ursprüngliche Eintrag ist nicht verfügbar.</value>
+  </data>
+  <data name="DraftSaving" xml:space="preserve">
+    <value>Entwurf wird gespeichert…</value>
+  </data>
+  <data name="DraftSaved" xml:space="preserve">
+    <value>Entwurf um {0} gespeichert</value>
+  </data>
+  <data name="DraftFailed" xml:space="preserve">
+    <value>Entwurf konnte nicht gespeichert werden.</value>
+  </data>
+  <data name="DraftActionFailed" xml:space="preserve">
+    <value>Der Vorgang ist fehlgeschlagen. Bitte erneut versuchen.</value>
+  </data>
+  <data name="RetryDraft" xml:space="preserve">
+    <value>Erneut versuchen</value>
   </data>
   <data name="PaymentSelect" xml:space="preserve">
     <value>Zahlung auswählen</value>

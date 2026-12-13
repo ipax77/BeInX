@@ -1,4 +1,4 @@
-﻿@using beinx.web
+@using beinx.web
 @using beinx.loc
 @using beinx.shared
 @using System.Globalization
@@ -15,7 +15,7 @@
             <div class="container-fluid">
                 <CascadingValue Name="Language" Value="@settings.CultureName">
                     <CascadingValue Name="ShowDescriptions" Value="settings.ShowFormDescriptions">
-                        @Body
+                        <DraftGuard>@Body</DraftGuard>
                     </CascadingValue>
                 </CascadingValue>
             </div>

@@ -634,8 +634,68 @@
   <data name="Clear" xml:space="preserve">
     <value>Effacer</value>
   </data>
-  <data name="DraftRestore" xml:space="preserve">
-    <value>Un brouillon a été trouvé. Le restaurer ?</value>
+  <data name="UnfinishedDrafts" xml:space="preserve">
+    <value>Brouillons en cours</value>
+  </data>
+  <data name="ResumeDraft" xml:space="preserve">
+    <value>Reprendre le brouillon</value>
+  </data>
+  <data name="DiscardDraft" xml:space="preserve">
+    <value>Supprimer le brouillon</value>
+  </data>
+  <data name="KeepDraft" xml:space="preserve">
+    <value>Conserver le brouillon</value>
+  </data>
+  <data name="KeepBoth" xml:space="preserve">
+    <value>Conserver les deux brouillons</value>
+  </data>
+  <data name="DiscardBoth" xml:space="preserve">
+    <value>Supprimer les deux</value>
+  </data>
+  <data name="StayEditing" xml:space="preserve">
+    <value>Rester</value>
+  </data>
+  <data name="DraftLabel" xml:space="preserve">
+    <value>Brouillon</value>
+  </data>
+  <data name="DraftToday" xml:space="preserve">
+    <value>Aujourd’hui, {0}</value>
+  </data>
+  <data name="DraftYesterday" xml:space="preserve">
+    <value>Hier, {0}</value>
+  </data>
+  <data name="ShowDrafts" xml:space="preserve">
+    <value>Tout afficher</value>
+  </data>
+  <data name="UnnamedDraft" xml:space="preserve">
+    <value>Sans titre</value>
+  </data>
+  <data name="DraftLeaveTitle" xml:space="preserve">
+    <value>Modifications non enregistrées</value>
+  </data>
+  <data name="DraftLeave" xml:space="preserve">
+    <value>Conserver les modifications pour plus tard ? ({0})</value>
+  </data>
+  <data name="DraftAvailable" xml:space="preserve">
+    <value>Un brouillon du {0} est disponible.</value>
+  </data>
+  <data name="DraftUnavailable" xml:space="preserve">
+    <value>Ce brouillon ou son enregistrement d’origine est indisponible.</value>
+  </data>
+  <data name="DraftSaving" xml:space="preserve">
+    <value>Enregistrement du brouillon…</value>
+  </data>
+  <data name="DraftSaved" xml:space="preserve">
+    <value>Brouillon enregistré à {0}</value>
+  </data>
+  <data name="DraftFailed" xml:space="preserve">
+    <value>Impossible d’enregistrer le brouillon.</value>
+  </data>
+  <data name="DraftActionFailed" xml:space="preserve">
+    <value>L’opération a échoué. Veuillez réessayer.</value>
+  </data>
+  <data name="RetryDraft" xml:space="preserve">
+    <value>Réessayer</value>
   </data>
   <data name="PaymentSelect" xml:space="preserve">
     <value>Sélectionner un paiement</value>

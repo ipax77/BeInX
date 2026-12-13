@@ -1,4 +1,4 @@
-﻿@using beinx.loc
+@using beinx.loc
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.Extensions.Localization
 @using beinx.shared
@@ -9,7 +9,7 @@
         <DataAnnotationsValidator />
         <div class="mb-3">
             <label for="iban" class="form-label">@Loc["AccountId"]</label>
-            <InputText class="form-control" id="iban" aria-describedby="ibandesc" @bind-Value="Payment.Iban" />
+            <DraftText class="form-control" id="iban" aria-describedby="ibandesc" @bind-Value="Payment.Iban" />
             <small id="ibandesc" class="@descClass">@Loc["BT-84"]</small>
             <div>
                 <ValidationMessage For="@(() => Payment.Iban)" />
@@ -17,7 +17,7 @@
         </div>
         <div class="mb-3">
             <label for="bic" class="form-label">@Loc["ProviderId"]</label>
-            <InputText class="form-control" id="bic" aria-describedby="bicdesc" @bind-Value="Payment.Bic" />
+            <DraftText class="form-control" id="bic" aria-describedby="bicdesc" @bind-Value="Payment.Bic" />
             <small id="bicdesc" class="@descClass">@Loc["BT-86"]</small>
             <div>
                 <ValidationMessage For="@(() => Payment.Bic)" />
@@ -25,12 +25,12 @@
         </div>
         <div class="mb-3">
             <label for="bankName" class="form-label">@Loc["BankName"]</label>
-            <InputText class="form-control" id="bankName" aria-describedby="bankNameDesc" @bind-Value="Payment.BankName" />
+            <DraftText class="form-control" id="bankName" aria-describedby="bankNameDesc" @bind-Value="Payment.BankName" />
             <small id="bankNameDesc" class="@descClass">@Loc["BankNameDescription"]</small>
         </div>
         <div class="mb-3">
             <label for="name" class="form-label">@Loc["AccountName"]</label>
-            <InputText class="form-control" id="name" aria-describedby="namedesc" @bind-Value="Payment.Name" />
+            <DraftText class="form-control" id="name" aria-describedby="namedesc" @bind-Value="Payment.Name" />
             <small id="namedesc" class="@descClass">@Loc["BT-85"]</small>
             <div>
                 <ValidationMessage For="@(() => Payment.Name)" />

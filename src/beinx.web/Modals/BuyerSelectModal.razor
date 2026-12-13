@@ -1,4 +1,4 @@
-﻿@using Microsoft.JSInterop
+@using Microsoft.JSInterop
 @using beinx.shared
 @using beinx.shared.Interfaces
 @using beinx.web.Bases
@@ -10,24 +10,30 @@
 	<div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen">
 		<div class="modal-content">
 			<div class="modal-body">
-				@if (IsLoading)
+                <DraftNotice Recovery="@HasNotice" Invalid="@InvalidDraft" Busy="@Busy" Error="@(RetryAction != null)"
+                             Status="@(Session?.Status ?? DraftStatus.None)" When="@(Recovery?.UpdatedAt ?? Session?.SavedAt ?? default)"
+                             Resume="Resume" Discard="DiscardNotice" Cancel="CancelEdit" Retry="Retry" />
+                @if (IsLoading)
 				{
 					<p><em>Loading...</em></p>
 				}
 				else if (IsEditing)
 				{
-					<CascadingValue Value="EditContext" Name="partyEditContext">
+					<fieldset disabled="@Busy">
+                        <CascadingValue Value="EditContext" Name="partyEditContext">
 						<BuyerForm Party="@CurrentDraft.Data"
 								   OnValidSubmit="@SaveItemAsync"
 								   OnCodeListRequested="OnCodeListRequested"
-								   OnCancel="@(async () => { await CancelEdit(); Close(); })" />
+								   OnCancel="CancelEdit" />
 					</CascadingValue>
+                    </fieldset>
 				}
-				else
+				else if (!HasNotice && PickerOpen)
 				{
 					<button class="btn btn-primary mb-3" @onclick="NewItem">@Loc["Add New Buyer"]</button>
+                    <button class="btn btn-secondary mb-3" @onclick="CancelEdit">@Loc["Cancel"]</button>
 
-					<select class="form-select" @bind="SelectedBuyerId" @bind:after="BuyerSelected">
+					<select class="form-select" @bind="selection" @bind:after="BuyerSelected">
 						<option value="">-- @Loc["BuyerSelect"] --</option>
 						@foreach (var payment in Items)
 						{
@@ -41,83 +47,37 @@
 </div>
 
 @code {
-	private string modalId = "buyerSelectModal";
+    protected override Task<List<PartyEntity<BlazorBuyerAnnotationDto>>> GetAllAsync() => BuyerRepository.GetAllAsync();
+    protected override Task DeleteAsync(int id) => BuyerRepository.DeleteAsync(id);
+    protected override BlazorBuyerAnnotationDto CreateNewDto() => new();
+    protected override int GetEntityId(PartyEntity<BlazorBuyerAnnotationDto> entity) => entity.Id ?? 0;
+    protected override BlazorBuyerAnnotationDto GetData(PartyEntity<BlazorBuyerAnnotationDto> entity) => entity.Party;
 
-	[Parameter, EditorRequired]
-	public int? SelectedBuyerId { get; set; }
+    private const string modalId = "buyerSelectModal";
+    protected override bool IsPicker => true;
+    private int? selection;
 
-	[Parameter]
-	public EventCallback<CodeListRequest> OnCodeListRequested { get; set; }
+    [Parameter] public EventCallback<CodeListRequest> OnCodeListRequested { get; set; }
+    [Parameter] public EventCallback<PartyEntity<BlazorBuyerAnnotationDto>> OnBuyerSelected { get; set; }
 
-	[Parameter]
-	public EventCallback<PartyEntity<BlazorBuyerAnnotationDto>> OnBuyerSelected { get; set; }
+    public Task Show(int? id)
+    {
+        selection = id;
+        return ShowPicker(modalId, id);
+    }
 
-	[Parameter]
-	public EventCallback OnClose { get; set; }
+    protected override void OnClosed() => ClosePicker(modalId);
 
-	public void Show(int? selectedPaymentId)
-	{
-		SelectedBuyerId = selectedPaymentId;
-		if (SelectedBuyerId.HasValue)
-		{
-			var seller = Items.FirstOrDefault(p => p.Id == SelectedBuyerId.Value);
-			if (seller != null)
-			{
-				EditItem(SelectedBuyerId.Value, seller.Party);
-			}
-		}
-		InvokeAsync(StateHasChanged);
-		JSRuntime.InvokeVoidAsync("openModalById", modalId);
-	}
+    protected override async Task OnSaved(PartyEntity<BlazorBuyerAnnotationDto> item)
+    {
+        // Detach the selected item from the picker's cache before editing the invoice.
+        var copy = System.Text.Json.JsonSerializer.Serialize(item, InvoiceJson.Options);
+        await OnBuyerSelected.InvokeAsync(System.Text.Json.JsonSerializer.Deserialize<PartyEntity<BlazorBuyerAnnotationDto>>(copy, InvoiceJson.Options)!);
+        OnClosed();
+    }
 
-	public void Close()
-	{
-		IsEditing = false;
-		JSRuntime.InvokeVoidAsync("closeModalById", modalId);
-		OnClose.InvokeAsync();
-	}
-
-	protected override Task<List<PartyEntity<BlazorBuyerAnnotationDto>>> GetAllAsync()
-	=> BuyerRepository.GetAllAsync();
-
-	protected override Task<int> CreateAsync(BlazorBuyerAnnotationDto dto)
-		=> BuyerRepository.CreateAsync(dto);
-
-	protected override Task UpdateAsync(int id, BlazorBuyerAnnotationDto dto)
-		=> BuyerRepository.UpdateAsync(id, dto);
-
-	protected override Task DeleteAsync(int id)
-		=> BuyerRepository.DeleteAsync(id);
-
-	protected override BlazorBuyerAnnotationDto CreateNewDto()
-		=> new();
-
-	protected override async Task AfterCreatedAsync(int id, BlazorBuyerAnnotationDto dto)
-	{
-		Items.Add(new PartyEntity<BlazorBuyerAnnotationDto> { Id = id, Party = dto });
-		await InvokeAsync(StateHasChanged);
-		var existing = Items.FirstOrDefault(p => p.Id == id);
-		await OnBuyerSelected.InvokeAsync(existing);
-		Close();
-	}
-
-	protected override int GetEntityId(PartyEntity<BlazorBuyerAnnotationDto> entity) => entity.Id ?? 0;
-
-	protected override async Task AfterUpdatedAsync(int id, BlazorBuyerAnnotationDto dto)
-	{
-		var existing = Items.FirstOrDefault(p => p.Id == id);
-		if (existing != null) existing.Party = dto;
-		await InvokeAsync(StateHasChanged);
-		await OnBuyerSelected.InvokeAsync(existing);
-		Close();
-	}
-
-	private void BuyerSelected()
-	{
-		var existing = Items.FirstOrDefault(p => p.Id == SelectedBuyerId);
-		OnBuyerSelected.InvokeAsync(existing);
-		Close();
-	}
+    private async Task BuyerSelected()
+    {
+        if (Items.FirstOrDefault(i => i.Id == selection) is { } item) await OnSaved(item);
+    }
 }
-
-

@@ -10,9 +10,37 @@
 @inject IStringLocalizer<InvoiceLoc> Loc
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JSRuntime
-@inject ILogger<Dashboard> Logger
+@inject DraftCoordinator Coordinator
 
 <div class="container-fluid mt-3">
+    @if (drafts.Count > 0)
+    {
+        <section class="mb-4" aria-labelledby="unfinished">
+            <h2 class="h5" id="unfinished">@Loc["UnfinishedDrafts"]</h2>
+            @if (discardFailed) { <p class="alert alert-warning" role="alert">@Loc["DraftActionFailed"]</p> }
+            <ul class="list-group">
+                @foreach (var draft in drafts.Take(showAll ? drafts.Count : 5))
+                {
+                    <li class="list-group-item d-flex gap-3 flex-wrap align-items-center" @key="draft.Key">
+                        <div class="me-auto text-break">
+                            <strong>@Loc[draft.Table] · @(string.IsNullOrWhiteSpace(draft.Name) ? Loc["UnnamedDraft"].Value : draft.Name)</strong>
+                            @if (draft.UpdatedAt != default) { <small class="d-block text-body-secondary">@LocalDate(draft.UpdatedAt)</small> }
+                            @if (!draft.Available) { <span class="d-block text-warning">@Loc["DraftUnavailable"]</span> }
+                        </div>
+                        @if (draft.Available)
+                        {
+                            <button class="btn btn-primary btn-sm" disabled="@busy" @onclick="() => Resume(draft)">@Loc["ResumeDraft"]</button>
+                        }
+                        <button class="btn btn-outline-danger btn-sm" disabled="@busy" @onclick="() => Discard(draft)">@Loc["DiscardDraft"]</button>
+                    </li>
+                }
+            </ul>
+            @if (!showAll && drafts.Count > 5)
+            {
+                <button class="btn btn-link" @onclick="() => showAll = true">@Loc["ShowDrafts"]</button>
+            }
+        </section>
+    }
 	<div class="row">
 		<!-- Header Section - Full width on mobile -->
 		<div class="col-12 col-lg-4 mb-3">
@@ -101,6 +129,7 @@
 								<tr>
 									<td>
 										<span class="text-truncate d-inline-block" style="max-width: 100px">@inv.InvoiceId</span>
+                                        @if (drafts.Any(d => d.Key == DraftCoordinator.Key("Invoices", inv.Id))) { <span class="badge text-bg-secondary">@Loc["DraftLabel"]</span> }
 										<!-- Mobile: Show date below ID -->
 										<small class="d-block d-md-none text-muted">@inv.IssueDate.ToShortDateString()</small>
 									</td>
@@ -229,7 +258,8 @@
 
 @code {
 	StatsResponse? statsResponse = null;
-	List<Draft<object>> drafts = [];
+	List<DraftSummary> drafts = [];
+    bool showAll, busy, discardFailed;
 	int year = DateTime.Now.Year;
 	bool amountsIncludeTax = true;
 	StatsChartComponent? statsChartComponent;
@@ -237,10 +267,6 @@
 	protected override async Task OnInitializedAsync()
 	{
 		drafts = await Drafts.GetAllDrafts();
-		if (drafts.Count > 0)
-		{
-			NavigateToDraft(drafts[0]);
-		}
 		await LoadStats();
 	}
 
@@ -275,29 +301,39 @@
 		return total;
 	}
 
-	private void NavigateToDraft(Draft<object> draft)
-	{
-		Logger.LogWarning(draft.EntityType);
-		switch (draft.EntityType)
-		{
-			case "PaymentMeans":
-				NavigationManager.NavigateTo("payments");
-				break;
-			case "Buyers":
-				NavigationManager.NavigateTo("buyers");
-				break;
-			case "Sellers":
-				NavigationManager.NavigateTo("sellers");
-				break;
-			case "Invoices":
-				NavigationManager.NavigateTo("invoice");
-				break;
-			default:
-				break;
-		}
-	}
+    private string LocalDate(DateTime utc)
+    {
+        var local = utc.ToLocalTime();
+        if (local.Date == DateTime.Today) return Loc["DraftToday", local.ToString("t")];
+        if (local.Date == DateTime.Today.AddDays(-1)) return Loc["DraftYesterday", local.ToString("t")];
+        return local.ToString("g");
+    }
 
-	private void EditItem(int id)
+    private void Resume(DraftSummary draft)
+    {
+        if (busy) return;
+        busy = true;
+        Coordinator.ResumeKey = draft.Key;
+        NavigationManager.NavigateTo(draft.Table switch
+        {
+            "PaymentMeans" => "payments",
+            "Buyers" => "buyers",
+            "Sellers" => "sellers",
+            "Invoices" => draft.EntityId is > 0 ? $"invoice/{draft.EntityId}" : "invoice",
+            _ => throw new InvalidOperationException()
+        });
+    }
+
+    private async Task Discard(DraftSummary draft)
+    {
+        if (busy) return;
+        busy = true;
+        discardFailed = !await Coordinator.Enqueue(draft.Key, () => Drafts.RemoveAsync(draft.Key));
+        if (!discardFailed) drafts.Remove(draft);
+        busy = false;
+    }
+
+    private void EditItem(int id)
 	{
 		NavigationManager.NavigateTo($"invoice/{id}");
 	}
@@ -329,6 +365,7 @@
 		}
 
 		await InvoiceRepository.DeleteAsync(id);
+        drafts = await Drafts.GetAllDrafts();
 
 		// Reload data after deletion
 		await LoadStats();

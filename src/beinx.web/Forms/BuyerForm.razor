@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.Extensions.Localization
 @using Microsoft.JSInterop
 @using beinx.loc
@@ -11,7 +11,7 @@
         <DataAnnotationsValidator />
         <div class="mb-3">
             <label for="bt45" class="form-label">@Loc["TradingName"]</label>
-            <InputText class="form-control" id="bt45" aria-describedby="bt45desc" @bind-Value="Party.Name" />
+            <DraftText class="form-control" id="bt45" aria-describedby="bt45desc" @bind-Value="Party.Name" />
             <small id="bt45desc" class="@descClass">@Loc["BT-45"]</small>
             <div>
                 <ValidationMessage For="@(() => Party.Name)" />
@@ -19,7 +19,7 @@
         </div>
         <div class="mb-3">
             <label for="bt44" class="form-label">@Loc["LegalName"]</label>
-            <InputText class="form-control" id="bt44" aria-describedby="bt44desc" @bind-Value="Party.RegistrationName" />
+            <DraftText class="form-control" id="bt44" aria-describedby="bt44desc" @bind-Value="Party.RegistrationName" />
             <small id="bt44desc" class="@descClass">@Loc["BT-44"]</small>
             <div>
                 <ValidationMessage For="@(() => Party.RegistrationName)" />
@@ -27,7 +27,7 @@
         </div>
         <div class="mb-3">
             <label for="bt50" class="form-label">@Loc["Street Name"]</label>
-            <InputText class="form-control" id="bt50" aria-describedby="bt50desc" @bind-Value="Party.StreetName" />
+            <DraftText class="form-control" id="bt50" aria-describedby="bt50desc" @bind-Value="Party.StreetName" />
             <small id="bt50desc" class="@descClass">@Loc["BT-50"]</small>
             <div>
                 <ValidationMessage For="@(() => Party.StreetName)" />
@@ -35,7 +35,7 @@
         </div>
         <div class="mb-3">
             <label for="bt51" class="form-label">@Loc["Additional Street Name"]</label>
-            <InputText class="form-control" id="bt51" aria-describedby="bt51desc" @bind-Value="Party.AdditionalStreetName" />
+            <DraftText class="form-control" id="bt51" aria-describedby="bt51desc" @bind-Value="Party.AdditionalStreetName" />
             <small id="bt51desc" class="@descClass">@Loc["BT-51"]</small>
             <div>
                 <ValidationMessage For="@(() => Party.AdditionalStreetName)" />
@@ -43,7 +43,7 @@
         </div>
         <div class="mb-3">
             <label for="bt53" class="form-label">@Loc["Postal Zone"]</label>
-            <InputText class="form-control" id="bt53" aria-describedby="bt53desc" @bind-Value="Party.PostCode" />
+            <DraftText class="form-control" id="bt53" aria-describedby="bt53desc" @bind-Value="Party.PostCode" />
             <small id="bt53desc" class="@descClass">@Loc["BT-53"]</small>
             <div>
                 <ValidationMessage For="@(() => Party.PostCode)" />
@@ -51,7 +51,7 @@
         </div>
         <div class="mb-3">
             <label for="bt52" class="form-label">@Loc["City Name"]</label>
-            <InputText class="form-control" id="bt52" aria-describedby="bt52desc" @bind-Value="Party.City" />
+            <DraftText class="form-control" id="bt52" aria-describedby="bt52desc" @bind-Value="Party.City" />
             <small id="bt52desc" class="@descClass">@Loc["BT-52"]</small>
             <div>
                 <ValidationMessage For="@(() => Party.City)" />
@@ -60,7 +60,7 @@
         <div class="mb-3">
             <label for="bt55" class="form-label">@Loc["Country"]</label>
             <div class="input-group">
-                <InputText class="form-control" id="bt55" aria-describedby="bt55desc" @bind-Value="Party.CountryCode" />
+                <DraftText class="form-control" id="bt55" aria-describedby="bt55desc" @bind-Value="Party.CountryCode" />
                 <button type="button" class="btn btn-sm btn-outline-light ms-1" @onclick="@(() => RequestCodeList(nameof(Party.CountryCode), "Country_Codes"))">@Loc["Pick"]</button>
             </div>
             <small id="bt55desc" class="@descClass">@Loc["BT-55"] - ISO 3166</small>
@@ -70,7 +70,7 @@
         </div>
         <div class="mb-3">
             <label for="bt57" class="form-label">@Loc["Phone"]</label>
-            <InputText class="form-control" id="bt57" aria-describedby="bt57desc" @bind-Value="Party.Telefone" />
+            <DraftText class="form-control" id="bt57" aria-describedby="bt57desc" @bind-Value="Party.Telefone" />
             <small id="bt57desc" class="@descClass">@Loc["BT-57"]</small>
             <div>
                 <ValidationMessage For="@(() => Party.Telefone)" />
@@ -78,7 +78,7 @@
         </div>
         <div class="mb-3">
             <label for="bt58" class="form-label">@Loc["Email"]</label>
-            <InputText class="form-control" id="bt58" aria-describedby="bt58desc" @bind-Value="Party.Email" />
+            <DraftText class="form-control" id="bt58" aria-describedby="bt58desc" @bind-Value="Party.Email" />
             <small id="bt58desc" class="@descClass">@Loc["BT-58"]</small>
             <div>
                 <ValidationMessage For="@(() => Party.Email)" />
@@ -86,7 +86,7 @@
         </div>
         <div class="mb-3">
             <label for="bt10" class="form-label">@Loc["Buyer Reference"]</label>
-            <InputText class="form-control" id="bt10" aria-describedby="bt10desc" @bind-Value="Party.BuyerReference" />
+            <DraftText class="form-control" id="bt10" aria-describedby="bt10desc" @bind-Value="Party.BuyerReference" />
             <small id="bt10desc" class="@descClass">@Loc["BT-10"]</small>
             <div>
                 <ValidationMessage For="@(() => Party.BuyerReference)" />
@@ -94,19 +94,19 @@
         </div>
         <div class="mb-3">
             <label for="bt47" class="form-label">@Loc["LegalId"]</label>
-            <InputText class="form-control" id="bt47" aria-describedby="bt47desc" @bind-Value="Party.CompanyId" />
+            <DraftText class="form-control" id="bt47" aria-describedby="bt47desc" @bind-Value="Party.CompanyId" />
             <small id="bt47desc" class="@descClass">@Loc["BT-47"]</small>
         </div>
         <div class="mb-3">
             <label for="bt48" class="form-label">@Loc["VatId"]</label>
-            <InputText class="form-control" id="bt48" aria-describedby="bt48desc" @bind-Value="Party.TaxId" />
+            <DraftText class="form-control" id="bt48" aria-describedby="bt48desc" @bind-Value="Party.TaxId" />
             <small id="bt48desc" class="@descClass">@Loc["BT-48"]</small>
         </div>
         <div class="mb-3">
             <label for="bt49" class="form-label">@Loc["Endpoint"]</label>
-            <InputText class="form-control" id="bt49" aria-describedby="bt49desc" @bind-Value="Endpoint" />
+            <DraftText class="form-control" id="bt49" aria-describedby="bt49desc" @bind-Value="Endpoint" />
             <label for="bt49scheme" class="form-label">@Loc["EndpointScheme"]</label>
-            <InputText class="form-control" id="bt49scheme" aria-describedby="bt49desc" @bind-Value="EndpointScheme" />
+            <DraftText class="form-control" id="bt49scheme" aria-describedby="bt49desc" @bind-Value="EndpointScheme" />
             <small id="bt49desc" class="@descClass">@Loc["BT-49"]</small>
         </div>
         @if (submitted && !Party.HasEndpoint())

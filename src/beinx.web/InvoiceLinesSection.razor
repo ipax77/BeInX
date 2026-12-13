@@ -9,16 +9,15 @@
 @implements IDisposable
 
 <div>
-	@if (editingLineIndex >= 0)
+	@if (Draft.PendingLine is { } pending)
 	{
 		<div class="card p-3 bg-dark-subtle shadow-sm rounded-3">
 			<div class="d-flex justify-content-between align-items-center mb-3">
-				<h5 class="mb-0">@Loc[creatingLine ? "Create New Line" : "Edit Line"]</h5>
+				<h5 class="mb-0">@Loc[pending.Index == null ? "Create New Line" : "Edit Line"]</h5>
 				<button class="btn btn-sm btn-outline-secondary" @onclick="CancelLineEdit">@Loc["Back to Lines"]</button>
 			</div>
 			<CascadingValue Value="invoiceEditContext" Name="invoiceEditContext">
-				<InvoiceLineForm Invoice="Invoice"
-								 LineIndex="editingLineIndex"
+				<InvoiceLineForm Line="pending.Line"
 								 OnValidSubmit="OnLineSaved"
 								 OnCancel="CancelLineEdit"
 								 OnCodeListRequested="OnCodeListRequested" />
@@ -105,7 +104,8 @@
 
 @code {
 	[Parameter, EditorRequired]
-	public BlazorInvoiceDto Invoice { get; set; } = default!;
+	public DraftState<InvoiceDtoInfo> Draft { get; set; } = default!;
+    private BlazorInvoiceDto Invoice => Draft.Data.InvoiceDto;
 
 	[Parameter]
 	public EventCallback<CodeListRequest> OnCodeListRequested { get; set; }
@@ -116,8 +116,6 @@
 	[CascadingParameter(Name = "invoiceEditContext")]
 	public EditContext invoiceEditContext { get; set; } = null!;
 
-	private int editingLineIndex = -1;
-	private bool creatingLine;
 	LineImportModal? lineImportModal;
 
 
@@ -132,45 +130,30 @@
 		InvokeAsync(StateHasChanged);
 	}
 
-	private void AddNewLine()
-	{
-		Invoice.InvoiceLines ??= new List<InvoiceLineAnnotationDto>();
+    private Task AddNewLine()
+    {
+        Draft.PendingLine = new(null, new InvoiceLineAnnotationDto
+        {
+            Id = (Invoice.InvoiceLines.Count + 1).ToString(),
+            Quantity = 1, UnitPrice = 0, Description = "", Name = ""
+        });
+        return OnInvoiceChanged.InvokeAsync();
+    }
 
-		var newLine = new InvoiceLineAnnotationDto
-		{
-			Quantity = 1,
-			UnitPrice = 0,
-			Description = "",
-			Name = ""
-		};
+    private Task EditLine(int index)
+    {
+        var line = new DraftState<InvoiceLineAnnotationDto>(null, Invoice.InvoiceLines[index]);
+        Draft.PendingLine = new(index, DraftState<InvoiceLineAnnotationDto>.FromSnapshot(line.Snapshot()).Data);
+        return OnInvoiceChanged.InvokeAsync();
+    }
 
-		Invoice.InvoiceLines.Add(newLine);
-		Invoice.SetLineIds();
-		creatingLine = true;
-		editingLineIndex = Invoice.InvoiceLines.Count - 1;
-	}
+    private Task CancelLineEdit()
+    {
+        Draft.PendingLine = null;
+        return OnInvoiceChanged.InvokeAsync();
+    }
 
-	private void EditLine(int index)
-	{
-		creatingLine = false;
-		editingLineIndex = index;
-	}
-
-	private void CancelLineEdit()
-	{
-		if (editingLineIndex >= 0)
-		{
-			var line = Invoice.InvoiceLines[editingLineIndex];
-			if (string.IsNullOrWhiteSpace(line.Name) && line.Quantity == 1 && line.UnitPrice == 0)
-			{
-				Invoice.InvoiceLines.RemoveAt(editingLineIndex);
-				Invoice.SetLineIds();
-			}
-		}
-		editingLineIndex = -1;
-	}
-
-	private void DeleteLine(int index)
+    private void DeleteLine(int index)
 	{
 		if (Invoice?.InvoiceLines != null && index >= 0 && index < Invoice.InvoiceLines.Count)
 		{
@@ -216,19 +199,16 @@
 		}
 	}
 
-	private void OnLineSaved(InvoiceLineAnnotationDto line)
-	{
-		if (editingLineIndex >= 0)
-		{
-			Invoice.InvoiceLines[editingLineIndex] = line;
-		}
+    private Task OnLineSaved(InvoiceLineAnnotationDto line)
+    {
+        if (Draft.PendingLine?.Index is int index) Invoice.InvoiceLines[index] = line;
+        else Invoice.InvoiceLines.Add(line);
+        Invoice.SetLineIds();
+        Draft.PendingLine = null;
+        return OnInvoiceChanged.InvokeAsync();
+    }
 
-		editingLineIndex = -1;
-
-		OnInvoiceChanged.InvokeAsync();
-	}
-
-	public void Dispose()
+    public void Dispose()
 	{
 		invoiceEditContext.OnFieldChanged -= OnFieldChanged;
 	}

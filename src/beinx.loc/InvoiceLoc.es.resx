@@ -634,8 +634,68 @@
   <data name="Clear" xml:space="preserve">
     <value>Limpiar</value>
   </data>
-  <data name="DraftRestore" xml:space="preserve">
-    <value>Se encontró un borrador. ¿Restaurarlo?</value>
+  <data name="UnfinishedDrafts" xml:space="preserve">
+    <value>Borradores pendientes</value>
+  </data>
+  <data name="ResumeDraft" xml:space="preserve">
+    <value>Continuar borrador</value>
+  </data>
+  <data name="DiscardDraft" xml:space="preserve">
+    <value>Descartar borrador</value>
+  </data>
+  <data name="KeepDraft" xml:space="preserve">
+    <value>Conservar borrador</value>
+  </data>
+  <data name="KeepBoth" xml:space="preserve">
+    <value>Conservar ambos borradores</value>
+  </data>
+  <data name="DiscardBoth" xml:space="preserve">
+    <value>Descartar ambos</value>
+  </data>
+  <data name="StayEditing" xml:space="preserve">
+    <value>Quedarme</value>
+  </data>
+  <data name="DraftLabel" xml:space="preserve">
+    <value>Borrador</value>
+  </data>
+  <data name="DraftToday" xml:space="preserve">
+    <value>Hoy, {0}</value>
+  </data>
+  <data name="DraftYesterday" xml:space="preserve">
+    <value>Ayer, {0}</value>
+  </data>
+  <data name="ShowDrafts" xml:space="preserve">
+    <value>Mostrar todos</value>
+  </data>
+  <data name="UnnamedDraft" xml:space="preserve">
+    <value>Sin título</value>
+  </data>
+  <data name="DraftLeaveTitle" xml:space="preserve">
+    <value>Cambios sin guardar</value>
+  </data>
+  <data name="DraftLeave" xml:space="preserve">
+    <value>¿Conservar los cambios para más tarde? ({0})</value>
+  </data>
+  <data name="DraftAvailable" xml:space="preserve">
+    <value>Hay un borrador del {0} disponible.</value>
+  </data>
+  <data name="DraftUnavailable" xml:space="preserve">
+    <value>El borrador o el registro original no está disponible.</value>
+  </data>
+  <data name="DraftSaving" xml:space="preserve">
+    <value>Guardando borrador…</value>
+  </data>
+  <data name="DraftSaved" xml:space="preserve">
+    <value>Borrador guardado a las {0}</value>
+  </data>
+  <data name="DraftFailed" xml:space="preserve">
+    <value>No se pudo guardar el borrador.</value>
+  </data>
+  <data name="DraftActionFailed" xml:space="preserve">
+    <value>La operación ha fallado. Inténtelo de nuevo.</value>
+  </data>
+  <data name="RetryDraft" xml:space="preserve">
+    <value>Reintentar</value>
   </data>
   <data name="PaymentSelect" xml:space="preserve">
     <value>Seleccionar un pago</value>

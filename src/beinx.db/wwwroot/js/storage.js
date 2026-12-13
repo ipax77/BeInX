@@ -164,3 +164,9 @@ export function watchIdle(handler) {
     };
 }
 export function stopIdle() { stop?.(); }
+
+export function watchDrafts(callback) {
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) callback.invokeMethodAsync("PageHidden");
+    });
+}

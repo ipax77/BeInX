@@ -1,0 +1,13 @@
+@using Microsoft.AspNetCore.Components.Forms
+@typeparam TValue
+@inherits InputNumber<TValue>
+
+<input type="number" @attributes="AdditionalAttributes" class="@CssClass" @bind="Typed" @bind:event="oninput" />
+
+@code {
+    private string? Typed
+    {
+        get => CurrentValueAsString;
+        set => DraftInput.Apply(EditContext, () => CurrentValueAsString = value);
+    }
+}
