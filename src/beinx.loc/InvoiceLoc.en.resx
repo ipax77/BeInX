@@ -475,6 +475,12 @@
   <data name="PdfLayout1" xml:space="preserve">
     <value>Layout 1 – Time columns</value>
   </data>
+  <data name="ShowPaymentQrCode" xml:space="preserve">
+    <value>Show payment QR code</value>
+  </data>
+  <data name="PaymentQrDescription" xml:space="preserve">
+    <value>Add a SEPA QR code to unpaid EUR invoices with an account holder and valid bank details.</value>
+  </data>
   <data name="ZugferdRelease" xml:space="preserve">
     <value>ZUGFeRD export version</value>
   </data>

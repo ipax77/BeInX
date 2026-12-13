@@ -138,6 +138,8 @@ PdfLayout;PDF layout;PDF-Layout;Diseño del PDF;Mise en page du PDF
 PdfLayoutPreview;Preview selected layout;Ausgewähltes Layout ansehen;Vista previa del diseño seleccionado;Aperçu de la mise en page sélectionnée
 PdfLayout2;Layout 2 – Times below items;Layout 2 – Zeiten unter Positionen;Diseño 2 – Horas bajo cada línea;Modèle 2 – Horaires sous le libellé
 PdfLayout1;Layout 1 – Time columns;Layout 1 – Zeitspalten;Diseño 1 – Columnas de horas;Modèle 1 – Horaires en colonnes
+ShowPaymentQrCode;Show payment QR code;Zahlungs-QR-Code anzeigen;Mostrar código QR de pago;Afficher le code QR de paiement
+PaymentQrDescription;Add a SEPA QR code to unpaid EUR invoices with an account holder and valid bank details.;Fügt unbezahlten EUR-Rechnungen mit Kontoinhaber und gültiger Bankverbindung einen SEPA-QR-Code hinzu.;Añade un código QR SEPA a las facturas pendientes en euros con titular y datos bancarios válidos.;Ajoute un code QR SEPA aux factures impayées en euros si le titulaire du compte est indiqué et les coordonnées bancaires sont valides.
 ZugferdRelease;ZUGFeRD export version;ZUGFeRD-Exportversion;Versión de exportación ZUGFeRD;Version d’export ZUGFeRD
 ChooseSource;These versions share an identifier. Select the version used by the sender.;Diese Versionen haben dieselbe Kennung. Wählen Sie die Version des Absenders.;Estas versiones comparten identificador. Seleccione la versión del emisor.;Ces versions partagent un identifiant. Choisissez la version de l’émetteur.
 MappingFailed;The XML is valid but some fields cannot be imported.;Das XML ist gültig, aber einige Felder können nicht importiert werden.;El XML es válido, pero no se pueden importar algunos campos.;Le XML est valide, mais certains champs ne peuvent pas être importés.

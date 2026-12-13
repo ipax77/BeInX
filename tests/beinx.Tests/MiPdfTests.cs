@@ -16,6 +16,76 @@ public sealed class MiPdfTests
     private const string DocumentId = "00112233445566778899aabbccddeeff";
 
     [TestMethod]
+    [DataRow("en", "Pay by QR code")]
+    [DataRow("de", "Per QR-Code bezahlen")]
+    [DataRow("fr", "Payer par code QR")]
+    [DataRow("es", "Pagar con código QR")]
+    public void PaymentQrAppearsOnceWithTransferDetailsOnLastPage(string locale, string caption)
+    {
+        var invoice = Fixtures.SampleInvoice.CreateForQr();
+        invoice.PaymentMeans.PaymentMeansTypeCode = "58";
+        invoice.PaymentMeans.Bic = "";
+        invoice.PaymentMeans.PaymentId = "REF-83";
+        invoice.PaymentMeans.Name = "Müller & Fils";
+        for (int i = 2; i <= 45; i++)
+        {
+            var line = Fixtures.SampleInvoice.Create().InvoiceLines.Single();
+            line.Id = i.ToString();
+            invoice.InvoiceLines.Add(line);
+        }
+        invoice.PayableAmount = 45 * 119m;
+
+        foreach (var layout in new[] { InvoiceLayout.Layout1, InvoiceLayout.Layout2 })
+        {
+            using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, locale, layout, showPaymentQrCode: true));
+            Assert.IsGreaterThan(1, pdf.Pages.Count);
+            var last = pdf.Pages.Last().ExtractText();
+            StringAssert.Contains(last, caption);
+            StringAssert.Contains(last, "REF-83");
+            StringAssert.Contains(last, "Müller & Fils");
+            Assert.AreEqual(2, pdf.ExtractText().Split(caption).Length);
+        }
+    }
+
+    [TestMethod]
+    [DataRow(InvoiceLayout.Layout1)]
+    [DataRow(InvoiceLayout.Layout2)]
+    public void PaymentQrIsOptionalAndInvalidDataKeepsOriginalLayout(InvoiceLayout layout)
+    {
+        var invoice = Fixtures.SampleInvoice.CreateForQr();
+        invoice.Id = "INV-001";
+        string Render(bool enabled)
+        {
+            using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "en", layout, enabled));
+            return pdf.ExtractText();
+        }
+        Assert.DoesNotContain("Pay by QR code", Render(false));
+        var enabled = Render(true);
+        StringAssert.Contains(enabled, "Pay by QR code");
+        StringAssert.Contains(enabled, "INV-001");
+        StringAssert.Contains(enabled, layout == InvoiceLayout.Layout1 ? "Payment reference: INV-001" : "Payment reference INV-001");
+        foreach (Action<BlazorInvoiceDto> invalidate in new Action<BlazorInvoiceDto>[]
+        {
+            i => i.PaymentMeans.Name = " ",
+            i => i.PaymentMeans.Name = "Name\nExtra field",
+            i => i.PaymentMeans.Name = new string('A', 71),
+            i => i.PaymentMeans.Iban = Fixtures.SampleInvoice.Create().PaymentMeans.Iban,
+            i => i.PaymentMeans.Bic = "INVALID",
+            i => { i.PaymentMeans.Iban = "GB82 WEST 1234 5698 7654 32"; i.PaymentMeans.Bic = ""; },
+            i => i.PaymentMeans.PaymentId = new string('X', 141),
+            i => i.PaymentMeans.PaymentId = new string('€', 120),
+            i => i.InvoiceTypeCode = "381",
+            i => { i.InvoiceLines[0].UnitPrice = 0; i.PayableAmount = 0; },
+            i => { i.InvoiceLines[0].UnitPrice = -100; i.PayableAmount = -119; }
+        })
+        {
+            invoice = Fixtures.SampleInvoice.CreateForQr();
+            invalidate(invoice);
+            Assert.AreEqual(Render(false), Render(true));
+        }
+    }
+
+    [TestMethod]
     public void SharedFontsKeepUnicodeMapsSeparateAcrossConcurrentRenders()
     {
         Parallel.Invoke(
@@ -227,12 +297,14 @@ public sealed class MiPdfTests
     {
         var invoice = ZugferdTests.GetInvoiceAnnDto();
         invoice.Note = "Prüfung & Abnahme";
+        invoice.PaymentMeans = Fixtures.SampleInvoice.CreateForQr().PaymentMeans;
         var xml = ZugferdMapper.MapToZugferd(invoice);
         await using var renderer = Renderer();
-        var bytes = await renderer.CreateInvoicePdfA3Bytes(invoice, "de", DocumentId, xml, layout: layout);
+        var bytes = await renderer.CreateInvoicePdfA3Bytes(invoice, "de", DocumentId, xml, layout: layout, showPaymentQrCode: true);
         Assert.AreEqual(xml, await renderer.GetXmlString(bytes));
         using var pdf = PdfDocument.Open(bytes);
         StringAssert.Contains(pdf.ExtractText(), heading);
+        StringAssert.Contains(pdf.ExtractText(), "Per QR-Code bezahlen");
         var attachment = pdf.Attachments.Single();
         Assert.AreEqual("factur-x.xml", attachment.FileName);
         Assert.AreEqual(AttachmentRelationship.Alternative, attachment.Relationship);

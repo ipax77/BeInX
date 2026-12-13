@@ -15,6 +15,15 @@ internal static class SampleInvoice
         return invoice;
     }
 
+    public static BlazorInvoiceDto CreateForQr()
+    {
+        var invoice = Create();
+        // EPC069-12 example account for testing only.
+        invoice.PaymentMeans.Iban = "DE71 1102 2033 0123 4567 89";
+        invoice.PaymentMeans.Bic = "BHBLDEHHXXX";
+        return invoice;
+    }
+
     public static BlazorInvoiceDto Create()
     {
         return new()

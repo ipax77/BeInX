@@ -10,7 +10,7 @@ using pax.XRechnung.NET.AnnotatedDtos;
 
 namespace beinx.pdf;
 
-internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string culture, InvoiceConversion amounts, InvoiceLayout style)
+internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string culture, InvoiceConversion amounts, InvoiceLayout style, bool showPaymentQrCode)
 {
     private const double Margin = 50;
     private readonly InvoiceLabels labels = InvoiceLabels.For(culture);
@@ -136,7 +136,7 @@ internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string c
 
     private static string FormatIban(string value)
     {
-        var iban = string.Concat(value.Where(c => !char.IsWhiteSpace(c))).ToUpperInvariant();
+        var iban = CompactIban(value);
         return string.Join(" ", iban.Chunk(4).Select(chars => new string(chars)));
     }
 
@@ -212,21 +212,45 @@ internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string c
     private void Summary(LayoutDocument layout)
     {
         if (layout.RemainingHeight < 130) layout.NewPage();
-        var right = layout.ContentArea.Right;
-        layout.Canvas.DrawLine(right - 205, layout.CurrentY, right, layout.CurrentY, lineWidth: 1.5);
-        var table = new Table(55, 25, 20) { BorderWidth = 0, CellPadding = 2, SpacingBefore = 4, SpacingAfter = 16 };
+        var qr = PaymentQr();
+        var table = qr == null ? new Table(55, 25, 20) : new Table(25, 20);
+        table.BorderWidth = 0;
+        table.CellPadding = 2;
+        table.SpacingBefore = 4;
         Total(labels.Net, amounts.Net, bold);
         Total($"{labels.Vat} {labels.Decimal(invoice.GlobalTax)}%", amounts.Vat, BodyFont);
         Total(labels.Total, amounts.Gross, bold);
-        layout.Add(table);
-        if (!string.IsNullOrWhiteSpace(invoice.PaymentTermsNote)) layout.Add(Text(invoice.PaymentTermsNote, after: 12));
+        var terms = string.IsNullOrWhiteSpace(invoice.PaymentTermsNote) ? null : Text(invoice.PaymentTermsNote, after: 12);
         var closing = new Table(1) { BorderWidth = 0, CellPadding = 0 };
         closing.AddCell(new Cell().Add(Text(labels.Regards)).Add(Text(sellerName)));
-        layout.Add(closing);
+        if (qr == null)
+        {
+            var right = layout.ContentArea.Right;
+            layout.Canvas.DrawLine(right - 205, layout.CurrentY, right, layout.CurrentY, lineWidth: 1.5);
+            table.SpacingAfter = 16;
+            layout.Add(table);
+            if (terms != null) layout.Add(terms);
+            layout.Add(closing);
+        }
+        else
+        {
+            var summary = new Table(55, 45) { BorderWidth = 0, CellPadding = 0, SpacingAfter = 16 };
+            qr.Padding = new Thickness(0, 0, 18, 0);
+            qr.Add(Text($"{labels.Reference}: {PaymentReference}", 9).SetAlignment(TextAlignment.Center).SetSpacing(4, 0));
+            summary.AddCell(qr);
+            summary.AddCell(new Cell().Add(new HorizontalLine(1.5) { SpacingBefore = 0, SpacingAfter = 0 }).Add(table));
+            // Keep the sign-off with the payment section unless the terms exceed one page.
+            var section = new Cell().Add(summary);
+            if (terms != null) section.Add(terms);
+            section.Add(closing);
+            var group = new Table(1) { BorderWidth = 0, CellPadding = 0, SplitRowsAcrossPages = true };
+            group.AddCell(section);
+            layout.Add(group);
+        }
 
         void Total(string name, decimal amount, PdfFont font)
         {
-            table.AddCell(new Cell());
+            if (qr == null) table.AddCell(new Cell());
             table.AddCell(Text(name, font: font, right: true));
             table.AddCell(Text(labels.Money(amount), font: font, right: true));
         }

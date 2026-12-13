@@ -24,6 +24,9 @@
     [Parameter]
     public InvoiceLayout Layout { get; set; } = InvoiceLayout.Layout2;
 
+    [Parameter]
+    public bool ShowPaymentQrCode { get; set; }
+
     public string ObjectUrl { get; set; } = string.Empty;
     string error = string.Empty;
     private long generation;
@@ -57,7 +60,7 @@
             if (invoice is not null)
             {
                 newUrl = await pdfJsInterop
-                    .CreateInvoicePdf(invoice, CultureInfo.CurrentCulture.TwoLetterISOLanguageName, Layout);
+                    .CreateInvoicePdf(invoice, CultureInfo.CurrentCulture.TwoLetterISOLanguageName, Layout, ShowPaymentQrCode);
             }
         }
         catch (Exception ex)

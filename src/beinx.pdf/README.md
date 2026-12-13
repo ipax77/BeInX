@@ -40,6 +40,8 @@ It references `beinx.pdf` directly and runs without a browser.
 dotnet run --project tools/beinx.pdf.sample
 dotnet run --project tools/beinx.pdf.sample -- layout1
 dotnet run --project tools/beinx.pdf.sample -- layout2
+dotnet run --project tools/beinx.pdf.sample -- layout1 --qr
+dotnet run --project tools/beinx.pdf.sample -- layout2 --qr
 dotnet run --project tools/beinx.pdf.sample -- artifacts/pdf/invoice-en.pdf en layout2
 ```
 
@@ -72,6 +74,24 @@ never calculates a due date from payment terms.
 In C#, `InvoicePdf.Render(invoice, "de")` uses Layout 2. Pass
 `InvoiceLayout.Layout1` as the third argument for Layout 1. The preview
 and export methods on `PdfJsInterop` also accept a layout per call.
+
+### Optional SEPA payment QR code
+
+Enable **Settings → Export Options → Show payment QR code** and save.
+Layout 1 places the code beside the totals. Layout 2 shows it inside the
+payment block. The editor and export service suppress it on paid invoices.
+For a standalone PDF, pass the eligibility flag yourself, for example
+`InvoicePdf.Render(invoice, "de", InvoiceLayout.Layout2, showPaymentQrCode: true)`.
+
+miPDFlib draws a vector EPC GiroCode locally using the account holder,
+IBAN, BIC when supplied, EUR balance and the displayed payment reference.
+The renderer skips the code for missing account holders, unsupported bank
+details, invalid checksums, credit notes, nonpositive balances or fields
+that exceed the EPC limits. Existing PDF conversion rules still apply.
+
+The sample tool's `--qr` flag uses an EPC example account for scanning
+tests. The layout shortcuts write `sample-invoice-layout1-qr.pdf` and
+`sample-invoice-layout2-qr.pdf`. Do not send payments to sample accounts.
 
 To include a seller logo in the upper-right corner of each page, place a PNG
 at `tools/beinx.pdf.sample/artifacts/pHlogo.png` before running the sample.

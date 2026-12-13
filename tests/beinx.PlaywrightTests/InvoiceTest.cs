@@ -53,6 +53,9 @@ public sealed class InvoiceTest : BeInXPageTest
             await Expect(Page.Locator("#zugferd-release")).ToHaveValueAsync("V233");
         }
         await Expect(Page.Locator("#pdf-layout")).ToHaveValueAsync("Layout2");
+        var paymentQr = Page.Locator("#payment-qr");
+        await Expect(paymentQr).Not.ToBeCheckedAsync();
+        await paymentQr.CheckAsync();
         if (layout == "Layout1")
         {
             var sample = Page.Locator("#pdf-layout-preview img");
@@ -66,24 +69,36 @@ public sealed class InvoiceTest : BeInXPageTest
             await sample.EvaluateAsync("img => img.decode()");
             await Expect(sample).ToBeVisibleAsync();
             await Page.SelectOptionAsync("#zugferd-release", version);
-            await Button("Save").ClickAsync();
-            await Expect(Page.GetByText("Settings have been saved successfully.")).ToBeVisibleAsync();
-            await Page.ReloadAsync();
-            await Expect(Page.Locator("#pdf-layout")).ToHaveValueAsync(layout);
         }
+        await Button("Save").ClickAsync();
+        await Expect(Page.GetByText("Settings have been saved successfully.")).ToBeVisibleAsync();
+        await Page.ReloadAsync();
+        await Expect(Page.Locator("#pdf-layout")).ToHaveValueAsync(layout);
+        await Expect(paymentQr).ToBeCheckedAsync();
         await Page.GotoAsync(AppUrl + "invoice");
         await Button("Create Sample Invoice").ClickAsync();
         var preview = Page.Locator("iframe[src^='blob:']");
         await Expect(preview).ToBeVisibleAsync();
-        var encoded = await preview.EvaluateAsync<string>(
-            "async frame => (await (await fetch(frame.src)).bytes()).toBase64()");
-        using var previewPdf = PdfDocument.Open(Convert.FromBase64String(encoded));
-        StringAssert.Contains(previewPdf.ExtractText(), heading);
+
+        async Task<string> PreviewText()
+        {
+            var encoded = await preview.EvaluateAsync<string>(
+                "async frame => (await (await fetch(frame.src)).bytes()).toBase64()");
+            using var previewPdf = PdfDocument.Open(Convert.FromBase64String(encoded));
+            return previewPdf.ExtractText();
+        }
+
+        var unpaid = await PreviewText();
+        StringAssert.Contains(unpaid, heading);
+        StringAssert.Contains(unpaid, "DE71 1102 2033 0123 4567 89");
+        StringAssert.Contains(unpaid, "BHBLDEHHXXX");
+        StringAssert.Contains(unpaid, "Pay by QR code");
         var download = await Page.RunAndWaitForDownloadAsync(() => Button("Export").ClickAsync(), new() { Timeout = 60000 });
         Assert.EndsWith(".pdf", download.SuggestedFilename);
         var pdf = await File.ReadAllBytesAsync((await download.PathAsync())!);
         using var exportedPdf = PdfDocument.Open(pdf);
         StringAssert.Contains(exportedPdf.ExtractText(), heading);
+        StringAssert.Contains(exportedPdf.ExtractText(), "Pay by QR code");
         if (Environment.GetEnvironmentVariable("BEINX_PDF_OUTPUT") is { Length: > 0 } directory)
             await File.WriteAllBytesAsync(Path.Combine(directory, $"sample-{version}.pdf"), pdf);
         await Page.GotoAsync(AppUrl + "import");
@@ -96,6 +111,15 @@ public sealed class InvoiceTest : BeInXPageTest
         await Expect(Button("Import")).ToBeEnabledAsync(new() { Timeout = 45000 });
         await Expect(Page.Locator("#json-content")).ToContainTextAsync($"zugferd-{label}");
         await Expect(Page.Locator("#zugferd-tab")).ToBeEnabledAsync();
+
+        await Page.GotoAsync(AppUrl + "invoices");
+        await Button("Set Paid").ClickAsync();
+        await Expect(Button("Set Unpaid")).ToBeVisibleAsync();
+        await Button("Edit").ClickAsync();
+        await Expect(preview).ToBeVisibleAsync();
+        var paid = await PreviewText();
+        StringAssert.Contains(paid, heading);
+        Assert.DoesNotContain("Pay by QR code", paid);
     }
 
     [TestMethod]

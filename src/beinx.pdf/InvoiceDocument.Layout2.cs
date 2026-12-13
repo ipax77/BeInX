@@ -185,19 +185,28 @@ internal sealed partial class InvoiceDocument
     private Table PaymentBlock()
     {
         var payment = invoice.PaymentMeans;
-        var table = new Table(28, 72) { BorderWidth = 0, CellPadding = new Thickness(14, 2) };
+        var qr = PaymentQr();
+        var labelWidth = qr == null ? 28 : 36;
+        var table = new Table(labelWidth, 100 - labelWidth) { BorderWidth = 0, CellPadding = new Thickness(14, 2) };
         var headingPadding = new Thickness(14, 11, 14, 6);
         table.AddCell(new Cell { Background = Tint, Padding = headingPadding }
             .Add(Text(labels.AmountDue, 13, bold).SetColor(Accent)));
         table.AddCell(new Cell { Background = Tint, Padding = headingPadding }
             .Add(Text(labels.Money(amounts.Gross), 13, bold).SetColor(Accent)));
         if (invoice.DueDate is { } due) Field(labels.DueBy, labels.LetterDate(due));
-        Field(labels.Reference, string.IsNullOrWhiteSpace(payment.PaymentId) ? invoice.Id : payment.PaymentId);
+        Field(labels.Reference, PaymentReference);
         Field(labels.AccountHolder, payment.Name);
         if (!string.IsNullOrWhiteSpace(payment.Iban)) Field("IBAN", FormatIban(payment.Iban));
         Field("BIC", payment.Bic);
         table.AddCell(new Cell(2) { Background = Tint, Padding = new Thickness(0, 5) });
-        return table;
+        if (qr == null) return table;
+
+        var block = new Table(74, 26) { BorderWidth = 0, CellPadding = 0 };
+        block.AddCell(new Cell { Background = Tint, VerticalAlignment = VerticalAlignment.Middle }.Add(table));
+        qr.Background = Tint;
+        qr.Padding = new Thickness(0, 8, 10, 8);
+        block.AddCell(qr);
+        return block;
 
         void Field(string name, string? value)
         {

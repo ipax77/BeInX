@@ -29,6 +29,7 @@ internal sealed class InvoiceLabels
     internal required string Total { get; init; }
     internal required string AmountDue { get; init; }
     internal required string DueBy { get; init; }
+    internal required string PayByQr { get; init; }
     internal required string Reference { get; init; }
     internal required string AccountHolder { get; init; }
     internal required string Regards { get; init; }
@@ -74,6 +75,7 @@ internal sealed class InvoiceLabels
         Total = "Rechnungsbetrag",
         AmountDue = "Zu zahlen",
         DueBy = "Fällig am",
+        PayByQr = "Per QR-Code bezahlen",
         Reference = "Verwendungszweck",
         AccountHolder = "Kontoinhaber",
         Regards = "Mit freundlichen Grüßen",
@@ -111,6 +113,7 @@ internal sealed class InvoiceLabels
         Total = "Total TTC",
         AmountDue = "Net à payer",
         DueBy = "Date d’échéance",
+        PayByQr = "Payer par code QR",
         Reference = "Référence de paiement",
         AccountHolder = "Titulaire du compte",
         Regards = "Cordialement",
@@ -148,6 +151,7 @@ internal sealed class InvoiceLabels
         Total = "Total factura",
         AmountDue = "Importe a pagar",
         DueBy = "Fecha de vencimiento",
+        PayByQr = "Pagar con código QR",
         Reference = "Referencia de pago",
         AccountHolder = "Titular de la cuenta",
         Regards = "Atentamente",
@@ -185,6 +189,7 @@ internal sealed class InvoiceLabels
         Total = "Invoice total",
         AmountDue = "Amount due",
         DueBy = "Due date",
+        PayByQr = "Pay by QR code",
         Reference = "Payment reference",
         AccountHolder = "Account holder",
         Regards = "Best regards",

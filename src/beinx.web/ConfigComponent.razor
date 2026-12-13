@@ -37,6 +37,14 @@
 						 loading="lazy" src="./_content/beinx.web/images/@(appConfig.PdfLayout == InvoiceLayout.Layout1 ? "layout1.png" : "layout2.png")"
 						 alt="@Loc[appConfig.PdfLayout == InvoiceLayout.Layout1 ? "PdfLayout1" : "PdfLayout2"]" />
 				</details>
+				<div class="mb-3">
+					<div class="form-check form-switch">
+						<label for="payment-qr" class="form-check-label">@Loc["ShowPaymentQrCode"]</label>
+						<InputCheckbox id="payment-qr" class="form-check-input" role="switch" aria-describedby="payment-qr-desc"
+									   @bind-Value="appConfig.ShowPaymentQrCode" />
+					</div>
+					<small id="payment-qr-desc" class="form-text">@Loc["PaymentQrDescription"]</small>
+				</div>
 				<label for="zugferd-release" class="form-label">@Loc["ZugferdRelease"]</label>
 				<InputSelect id="zugferd-release" class="form-select mb-2" @bind-Value="appConfig.ZugferdRelease">
 					<option value="V233">ZUGFeRD 2.3.3 EN16931</option>

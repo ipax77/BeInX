@@ -13,6 +13,7 @@ public record AppConfigDto
     public bool ExportEmbedPdf { get; set; } = true;
     public bool ExportValidate { get; set; } = true;
     public bool ExportFinalize { get; set; } = true;
+    public bool ShowPaymentQrCode { get; set; }
     public InvoiceLayout PdfLayout { get; set; } = InvoiceLayout.Layout2;
     public ExportType ExportType { get; set; } = ExportType.PdfA3;
     public ZugferdRelease ZugferdRelease { get; set; } = ZugferdRelease.V233;

@@ -475,6 +475,12 @@
   <data name="PdfLayout1" xml:space="preserve">
     <value>Modèle 1 – Horaires en colonnes</value>
   </data>
+  <data name="ShowPaymentQrCode" xml:space="preserve">
+    <value>Afficher le code QR de paiement</value>
+  </data>
+  <data name="PaymentQrDescription" xml:space="preserve">
+    <value>Ajoute un code QR SEPA aux factures impayées en euros si le titulaire du compte est indiqué et les coordonnées bancaires sont valides.</value>
+  </data>
   <data name="ZugferdRelease" xml:space="preserve">
     <value>Version d’export ZUGFeRD</value>
   </data>

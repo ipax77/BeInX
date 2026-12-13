@@ -173,8 +173,9 @@ public partial class InvoiceService
             },
             PaymentMeans = new()
             {
-                Iban = "DE12 1234 1234 1234 1234 12",
-                Bic = "BICABCDE",
+                // EPC069-12 example account for testing payment QR codes.
+                Iban = "DE71110220330123456789",
+                Bic = "BHBLDEHHXXX",
                 Name = "Seller Account",
                 PaymentMeansTypeCode = "30",
             },

@@ -73,6 +73,15 @@ layout** to see a sample invoice before selecting **Save**.
 The selection applies to previews, PDF downloads, PDFs included in ZIP
 files or embedded in XML, and ZUGFeRD invoices.
 
+Enable **Show payment QR code** in the same settings to add a SEPA transfer
+code to both layouts. It is off by default. BeInX generates the code offline
+for unpaid EUR invoices with a positive balance, an account holder and
+valid bank details. It uses the payment reference or, if blank, the invoice
+number. Check the recipient and amount in your banking app before paying.
+
+To try it, save the setting and select **Create Sample Invoice**. The sample
+uses an EPC example account for scanning only. Do not send a payment.
+
 # Change Log
 
 <details open="open"><summary>v0.7.0</summary>
