@@ -24,6 +24,7 @@ internal static class SampleInvoice
             GlobalTax = 19.0m,
             Id = "1",
             IssueDate = DateTime.UtcNow,
+            // DueDate = DateTime.UtcNow.AddDays(14),
             InvoiceTypeCode = "380",
             DocumentCurrencyCode = "EUR",
             Note = "Test Note",
@@ -61,6 +62,12 @@ internal static class SampleInvoice
                 PaymentMeansTypeCode = "30",
             },
             PaymentTermsNote = "Zahlbar innerhalb von 14 Tagen nach Erhalt der Rechnung.",
+            // PaymentTermsNote = """
+            //     Zahlbar innerhalb von 14 Tagen nach Erhalt der Rechnung.
+
+            //     Mit freundlichen Grüßen
+            //     Seller Name
+            //     """,
             PayableAmount = 119.0m,
             InvoiceLines = [
                 new()

@@ -63,8 +63,9 @@ The last command shows how to set the output path, language (`de`, `en`, `fr`,
 or `es`) and layout together. The tool creates missing directories and replaces
 an existing output file. User-entered notes and payment terms are not translated.
 
-In `layout2`, the payment block groups the amount due, any supplied due date
-and terms, payment reference, account holder, IBAN and BIC. The renderer uses
+In `layout2`, the payment block groups the amount due, any supplied due date,
+payment reference, account holder, IBAN and BIC. If supplied, `PaymentTermsNote`
+appears directly below the block with its line breaks preserved. The renderer uses
 `PaymentMeans.PaymentId` when supplied and otherwise shows the invoice number
 as the reference. It reads the account holder from `PaymentMeans.Name` and
 never calculates a due date from payment terms.

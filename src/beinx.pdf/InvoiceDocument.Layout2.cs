@@ -105,16 +105,16 @@ internal sealed partial class InvoiceDocument
     {
         var totals = new Table(390, 97) { BorderWidth = 0, CellPadding = new Thickness(8, 4), SpacingBefore = 4 };
         Total(terms.Net, amounts.Net);
-        var rate = labels.Decimal(invoice.GlobalTax);
-        Total(labels.Language == "de" ? $"USt. {rate} %" : $"{labels.Tax} {rate}%", amounts.Vat);
+        Total(labels.FormatVatLabel(labels.Percentage(invoice.GlobalTax)), amounts.Vat);
         Total(terms.Total, amounts.Gross, highlight: true);
 
-        // Keep totals, transfer details and sign-off together across page breaks.
+        // Keep totals, transfer details and payment terms together across page breaks.
         var summary = new Table(1) { BorderWidth = 0, CellPadding = 0 };
         var section = new Cell().Add(totals);
         if (!string.IsNullOrWhiteSpace(amounts.Exemption)) section.Add(Text(amounts.Exemption, 10));
-        section.Add(new Spacer(SectionGap)).Add(PaymentBlock(terms)).Add(new Spacer(SectionGap));
-        section.Add(Text(labels.Regards, 10, after: 5)).Add(Text(sellerName, 10, medium.Value));
+        section.Add(new Spacer(SectionGap)).Add(PaymentBlock(terms));
+        if (!string.IsNullOrWhiteSpace(invoice.PaymentTermsNote))
+            section.Add(new Spacer(SectionGap)).Add(Text(invoice.PaymentTermsNote, 10));
         summary.AddCell(section);
         layout.Add(summary);
 
@@ -133,8 +133,6 @@ internal sealed partial class InvoiceDocument
         table.AddCell(new Cell(2) { Background = Tint, Padding = new Thickness(14, 11, 14, 6) }
             .Add(Text($"{terms.AmountDue}   {labels.Money(amounts.Gross)}", 13, bold).SetColor(Accent)));
         if (invoice.DueDate is { } due) Field(terms.DueBy, labels.LetterDate(due));
-        if (!string.IsNullOrWhiteSpace(invoice.PaymentTermsNote))
-            table.AddCell(new Cell(2) { Background = Tint }.Add(Text(invoice.PaymentTermsNote, 10)));
         Field(terms.Reference, string.IsNullOrWhiteSpace(payment.PaymentId) ? invoice.Id : payment.PaymentId);
         Field(terms.AccountHolder, payment.Name);
         if (!string.IsNullOrWhiteSpace(payment.Iban)) Field("IBAN", FormatIban(payment.Iban));
@@ -163,8 +161,8 @@ internal sealed partial class InvoiceDocument
             Field(labels.Email, seller.Email), Field(labels.Website, seller.Website));
         Column(right, 162, true, Field(labels.VatId, seller.TaxId), Field(labels.TaxNumber, seller.LocalTaxNumber()),
             Field(labels.Registration, seller.CompanyId));
-        if (page.TotalPages > 1)
-            Label(page, $"{page.PageNumber}/{page.TotalPages}", right, 22, 50, 8.5, right: true);
+        Label(page, labels.FormatPageNumber(page.PageNumber, page.TotalPages), right, 22, 100, 8.5,
+            medium.Value, right: true, color: Muted);
 
         static string? Field(string label, string? value) => string.IsNullOrWhiteSpace(value) ? null : $"{label}: {value}";
 

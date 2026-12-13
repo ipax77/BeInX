@@ -83,14 +83,20 @@ internal sealed record InvoiceLabels(
             "Payment reference", "Account holder")
     };
 
-    internal string FormatVatLabel(string percentage) =>
-    Language switch
+    internal string FormatPageNumber(int current, int total) => Language switch
     {
-        "de" => $"zzgl. {percentage} USt.",
-        "fr" => $"TVA ({percentage})",
-        "es" => $"IVA ({percentage})",
-        _ => $"VAT ({percentage})"
+        "de" => $"Seite {current}/{total}",
+        "es" => $"Página {current}/{total}",
+        _ => $"Page {current}/{total}"
     };
+
+    internal string FormatVatLabel(string percentage) => Language switch
+    {
+        "de" => $"zzgl. {percentage} {Tax}",
+        _ => $"{Tax} ({percentage})"
+    };
+
+    internal string Percentage(decimal rate) => Decimal(rate) + (Language == "en" ? "%" : " %");
 
     private readonly CultureInfo culture = CultureInfo.GetCultureInfo(Language);
     internal string Money(decimal amount)
