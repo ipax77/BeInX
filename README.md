@@ -90,9 +90,14 @@ uses an EPC example account for scanning only. Do not send a payment.
 
 <details open="open"><summary>v0.7.1</summary>
 
->- Choose between two invoice PDF layouts and preview them in Settings.
->- Add optional SEPA payment QR codes to both layouts for unpaid invoices. New sample invoices use EPC example bank details so you can test scanning.
+>- Choose **Classic** (default), **Minimal** or **Studio** in Settings. Preview each PDF layout, toggle page numbers and customize Studio’s banner color and wave pattern.
+>- Add an optional seller subtitle and bank name to invoice PDFs. Enter the bank name separately from the account holder.
+>- Add optional SEPA payment QR codes to all three layouts for unpaid EUR invoices. New sample invoices use EPC example bank details so you can test scanning.
+>- Hide start and end times in PDFs when both are midnight. Keep the service dates and billed duration visible.
 >- Use miPDFlib for offline PDF previews, exports and embedded invoice extraction.
+>- Keep the selected bank transfer account when copying an invoice. The copy starts without references, payment instructions or line items. Empty EUR drafts now show zero totals in the PDF preview.
+>- Autosave separate drafts for invoices, buyers, sellers and payment details. Resume or discard them from **Unfinished drafts** on the dashboard.
+>- Recover unfinished invoice lines, incomplete numbers and changes to buyers and sellers after a reload. Backups wait for pending draft saves.
 >- Fix language switching and restore the saved language on startup.
 
 </details>
