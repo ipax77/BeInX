@@ -35,8 +35,7 @@ internal sealed partial class InvoiceDocument
             .Add(Text(labels.LetterDate(invoice.IssueDate), 10.5, right: true).SetColor(Muted)));
         layout.Add(heading);
         if (!string.IsNullOrWhiteSpace(invoice.Note)) layout.Add(Text(invoice.Note, 10.5, after: SectionGap));
-        LetterLines(layout);
-        LetterSummary(layout);
+        LetterItemsAndTotals(layout);
     }
 
     private void LetterAddresses(LayoutDocument layout, PdfImage? logo)
@@ -70,19 +69,50 @@ internal sealed partial class InvoiceDocument
     private static void Separator(Table table) =>
         table.AddCell(new Cell(table.ColumnCount) { Background = Rule, Padding = new Thickness(0, 0.35) });
 
-    private void LetterLines(LayoutDocument layout)
+    private void LetterItemsAndTotals(LayoutDocument layout)
     {
-        var table = new Table(40, 182, 74, 94, 97)
-        {
-            BorderWidth = 0, CellPadding = new Thickness(8, 8), HeaderBackground = Tint, RepeatHeader = true
-        };
+        const double headerSize = 9.5, valueSize = 10;
+        var padding = new Thickness(8, 8);
         string[] columns = [labels.Position, labels.Description, labels.Quantity, labels.Price, labels.Amount];
-        for (int i = 0; i < columns.Length; i++)
-            table.AddHeaderCell(new Cell().Add(Text(columns[i], 9.5, medium.Value, right: i >= 2).SetColor(Ink)));
-
-        foreach (var line in ordered)
+        var rows = ordered.Select(line => new
         {
-            table.AddCell(Text(line.Id, 10).SetColor(Muted));
+            Line = line,
+            Position = Printable(line.Id, BodyFont),
+            Quantity = $"{labels.Decimal(line.Quantity)} {labels.Hours}",
+            Price = labels.Money(line.UnitPrice),
+            Amount = labels.Money(line.LineTotal)
+        }).ToArray();
+
+        var headerWidths = columns.Select(name =>
+            Math.Ceiling(medium.Value.GetTextWidth(name, headerSize)) + padding.Horizontal).ToArray();
+        double ValueWidth(string value, bool emphasis = false) =>
+            Math.Ceiling((emphasis ? medium.Value : BodyFont).GetTextWidth(value, valueSize)) + padding.Horizontal;
+
+        var widths = headerWidths.ToArray();
+        foreach (var row in rows)
+        {
+            widths[0] = Math.Max(widths[0], ValueWidth(row.Position));
+            widths[2] = Math.Max(widths[2], ValueWidth(row.Quantity));
+            widths[3] = Math.Max(widths[3], ValueWidth(row.Price));
+            widths[4] = Math.Max(widths[4], ValueWidth(row.Amount, emphasis: true));
+        }
+
+        var available = layout.ContentArea.Width;
+        var summaryWidth = Math.Max(Math.Ceiling(bold.GetTextWidth(labels.Money(amounts.Gross), 14)) + padding.Horizontal,
+            Math.Max(ValueWidth(labels.Money(amounts.Net)), ValueWidth(labels.Money(amounts.Vat))));
+        FitLineColumns(widths, headerWidths, available, summaryWidth);
+
+        var table = new Table(widths)
+        {
+            BorderWidth = 0, CellPadding = padding, HeaderBackground = Tint, RepeatHeader = true
+        };
+        for (int i = 0; i < columns.Length; i++)
+            table.AddHeaderCell(new Cell().Add(Text(columns[i], headerSize, medium.Value, right: i >= 2).SetColor(Ink)));
+
+        foreach (var row in rows)
+        {
+            var line = row.Line;
+            table.AddCell(Text(row.Position, valueSize).SetColor(Muted));
             var description = new Cell().Add(Text(line.Name, 10.5, medium.Value).SetColor(Ink));
             if (line.StartDate is { } start && line.EndDate is { } end)
             {
@@ -92,17 +122,44 @@ internal sealed partial class InvoiceDocument
                 description.Add(Text(period, 9).SetSpacing(3, 0).SetColor(Muted));
             }
             table.AddCell(description);
-            table.AddCell(Text($"{labels.Decimal(line.Quantity)} {labels.Hours}", 10, right: true));
-            table.AddCell(Text(labels.Money(line.UnitPrice), 10, right: true));
-            table.AddCell(Text(labels.Money(line.LineTotal), 10, medium.Value, right: true));
+            table.AddCell(Text(row.Quantity, valueSize, right: true));
+            table.AddCell(Text(row.Price, valueSize, right: true));
+            table.AddCell(Text(row.Amount, valueSize, medium.Value, right: true));
             Separator(table);
         }
         layout.Add(table);
+        LetterSummary(layout, Math.Max(widths[4], summaryWidth));
     }
 
-    private void LetterSummary(LayoutDocument layout)
+    private static void FitLineColumns(double[] widths, double[] headerWidths, double available, double summaryWidth)
     {
-        var totals = new Table(390, 97) { BorderWidth = 0, CellPadding = new Thickness(8, 4), SpacingBefore = 4 };
+        const int position = 0, description = 1, quantity = 2, price = 3, amount = 4;
+        // Reserve a quarter of the page body for descriptions. Wrap IDs before numeric cells.
+        widths[description] = Math.Max(headerWidths[description], available / 4);
+        var remaining = available - widths.Sum();
+        foreach (int column in new[] { position, quantity, price, amount })
+        {
+            if (remaining >= 0) break;
+            var reduction = Math.Min(-remaining, widths[column] - headerWidths[column]);
+            widths[column] -= reduction;
+            remaining += reduction;
+        }
+
+        // Align the summary with the amount column when the larger bold total fits.
+        if (summaryWidth > widths[amount] && summaryWidth - widths[amount] <= remaining)
+        {
+            remaining -= summaryWidth - widths[amount];
+            widths[amount] = summaryWidth;
+        }
+        widths[description] += remaining;
+    }
+
+    private void LetterSummary(LayoutDocument layout, double amountWidth)
+    {
+        var totals = new Table(layout.ContentArea.Width - amountWidth, amountWidth)
+        {
+            BorderWidth = 0, CellPadding = new Thickness(8, 4), SpacingBefore = 4
+        };
         Total(labels.Net, amounts.Net);
         Total(labels.FormatVatLabel(labels.Percentage(invoice.GlobalTax)), amounts.Vat);
         Total(labels.Total, amounts.Gross, highlight: true);
@@ -128,9 +185,12 @@ internal sealed partial class InvoiceDocument
     private Table PaymentBlock()
     {
         var payment = invoice.PaymentMeans;
-        var table = new Table(34, 66) { BorderWidth = 0, CellPadding = new Thickness(14, 2) };
-        table.AddCell(new Cell(2) { Background = Tint, Padding = new Thickness(14, 11, 14, 6) }
-            .Add(Text($"{labels.AmountDue}   {labels.Money(amounts.Gross)}", 13, bold).SetColor(Accent)));
+        var table = new Table(28, 72) { BorderWidth = 0, CellPadding = new Thickness(14, 2) };
+        var headingPadding = new Thickness(14, 11, 14, 6);
+        table.AddCell(new Cell { Background = Tint, Padding = headingPadding }
+            .Add(Text(labels.AmountDue, 13, bold).SetColor(Accent)));
+        table.AddCell(new Cell { Background = Tint, Padding = headingPadding }
+            .Add(Text(labels.Money(amounts.Gross), 13, bold).SetColor(Accent)));
         if (invoice.DueDate is { } due) Field(labels.DueBy, labels.LetterDate(due));
         Field(labels.Reference, string.IsNullOrWhiteSpace(payment.PaymentId) ? invoice.Id : payment.PaymentId);
         Field(labels.AccountHolder, payment.Name);

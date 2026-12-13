@@ -55,7 +55,11 @@ Use a layout name alone to create `sample-invoice-layout1.pdf` or
 - `layout1` (default) shows start, end and duration in separate columns.
 - `layout2` puts the invoice number alongside the title. The five-column table
   shows service dates and times under each description and combines hours
-  with quantity. The sample uses an invoice number like `INV-2026-0001`,
+  with quantity. Column widths use the localized headings and the widest
+  formatted values across all pages. The description gets the remaining
+  width, with at least a quarter of the table reserved for it. Very long
+  position IDs wrap before numeric columns do.
+  The sample uses an invoice number like `INV-2026-0001`,
   assumes receipt on the issue date and shows a due date 14 days later.
   The sample seller is the account holder.
 

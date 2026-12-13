@@ -4,6 +4,7 @@ using beinx.shared;
 using BlazorInvoice.Pdf;
 using MiPdf;
 using MiPdf.Objects;
+using MiPdf.Text;
 
 namespace beinx.Tests;
 
@@ -77,6 +78,52 @@ public sealed class MiPdfTests
         foreach (var value in new[] { headers, total, amount, vat, page, "Test Job", "Buyer Name", "Seller Name", "09:00–10:00",
                      "Test Note", "DE12 1234 1234 1234 1234 12", "000/000/0000 0" })
             StringAssert.Contains(text, value);
+    }
+
+    [TestMethod]
+    [DataRow("de", "1234,125 Std.", "123.456.789,12 €", "152.361.109.872,72 €", "181.456.634.327,59 €")]
+    [DataRow("en", "1234.125 hr", "€123,456,789.12", "€152,361,109,872.72", "€181,456,634,327.59")]
+    [DataRow("fr", "1234,125 h", "123 456 789,12 €", "152 361 109 872,72 €", "181 456 634 327,59 €")]
+    [DataRow("es", "1234,125 h", "123.456.789,12 €", "152.361.109.872,72 €", "181.456.634.327,59 €")]
+    public void LetterLayoutFitsWidestFormattedRow(string locale, string quantity, string price, string amount, string gross)
+    {
+        var invoice = Fixtures.SampleInvoice.Create();
+        var first = invoice.InvoiceLines.Single();
+        first.UnitPrice = 123456789.12m;
+        first.Name = "Workshop";
+        invoice.InvoiceLines.Add(new()
+        {
+            Id = "99887766", Name = "Consulting", QuantityCode = "HUR",
+            Quantity = 1234.125m, UnitPrice = first.UnitPrice
+        });
+        invoice.PayableAmount = 181456634327.59m;
+        using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, locale, InvoiceLayout.Layout2));
+        var page = pdf.GetPage(1);
+        var text = page.ExtractText();
+        StringAssert.Contains(text, $"99887766 Consulting {quantity} {price} {amount}");
+        StringAssert.Contains(text, gross);
+        var words = PdfTextExtractor.ExtractWords(page);
+        var firstX = words.Single(word => word.Text == "Workshop").Bounds.Left;
+        var secondX = words.Single(word => word.Text == "Consulting").Bounds.Left;
+        Assert.AreEqual(firstX, secondX, 0.1);
+    }
+
+    [TestMethod]
+    public void LetterLayoutWrapsOversizedPositionWithoutCrowdingDescriptionOrAmounts()
+    {
+        var invoice = Fixtures.SampleInvoice.Create();
+        var line = invoice.InvoiceLines.Single();
+        line.Id = new string('8', 100);
+        line.Name = "Consulting and implementation of the new accounting and reporting system";
+        using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "en", InvoiceLayout.Layout2));
+        var page = pdf.GetPage(1);
+        var words = PdfTextExtractor.ExtractWords(page);
+        Assert.AreEqual(line.Id, string.Concat(words.Where(w => w.Text.All(c => c == '8')).Select(w => w.Text)));
+        StringAssert.Contains(page.ExtractText(), "1 hr €100.00 €100.00");
+        var description = words.Single(w => w.Text == "Description");
+        var quantity = words.Single(w => w.Text == "Quantity");
+        Assert.IsGreaterThan(100d, quantity.Bounds.Left - description.Bounds.Left);
+        Assert.IsTrue(words.Any(w => w.Text == "system"));
     }
 
     [TestMethod]
