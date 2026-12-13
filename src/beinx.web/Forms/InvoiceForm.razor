@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components.Forms
 @using beinx.loc
 @using beinx.shared
 @using pax.XRechnung.NET.BaseDtos
@@ -14,7 +14,7 @@
         }
         <div class="mb-3">
             <label for="invoiceReference" class="form-label">@Loc["Buyer Reference"]</label>
-            <InputText class="form-control" id="invoiceReference" aria-describedby="invoiceReferenceDesc" @bind-Value="Invoice.BuyerParty.BuyerReference" />
+            <DraftText class="form-control" id="invoiceReference" aria-describedby="invoiceReferenceDesc" @bind-Value="Invoice.BuyerParty.BuyerReference" />
             <ValidationMessage For="@(() => Invoice.BuyerParty.BuyerReference)" />
             <small id="invoiceReferenceDesc" class="@descClass">@Loc["BT-10"]</small>
         </div>
@@ -22,7 +22,7 @@
             <div class="mb-3">
                 <label for="gtax" class="form-label">@Loc["Tax Category"]</label>
                 <div class="input-group">
-                    <InputText class="form-control" id="gtax" aria-describedby="gtaxdesc" @bind-Value="Invoice.GlobalTaxCategory" />
+                    <DraftText class="form-control" id="gtax" aria-describedby="gtaxdesc" @bind-Value="Invoice.GlobalTaxCategory" />
                     <button type="button" class="btn btn-sm btn-outline-light ms-1" @onclick="@(() => RequestCodeList(nameof(Invoice.GlobalTaxCategory), "UNTDID_5305"))">@Loc["Pick"]</button>
                 </div>
                 <small id="gtaxdesc" class="@descClass">
@@ -34,7 +34,7 @@
             </div>
             <div class="mb-3">
                 <label for="taxscheme" class="form-label">@Loc["Tax Scheme"]</label>
-                <InputText class="form-control" id="taxscheme" aria-describedby="taxschemedesc" @bind-Value="Invoice.GlobalTaxScheme" />
+                <DraftText class="form-control" id="taxscheme" aria-describedby="taxschemedesc" @bind-Value="Invoice.GlobalTaxScheme" />
                 <small id="taxschemedesc" class="@descClass">@Loc["GlobalTaxScheme"]</small>
                 <div>
                     <ValidationMessage For="@(() => Invoice.GlobalTaxScheme)" />
@@ -42,7 +42,8 @@
             </div>
             <div class="mb-3">
                 <label for="tax" class="form-label">@Loc["TaxRate"]</label>
-                <InputNumber min="0" step="any" max="100" class="form-control" id="tax" aria-describedby="taxdesc" @bind-Value="Invoice.GlobalTax" />
+                <DraftNumber min="0" step="any" max="100" class="form-control" id="tax" aria-describedby="taxdesc"
+                             @bind-Value="Invoice.GlobalTax" @bind-InvalidText="Draft.InvalidTax" />
                 <small id="taxdesc" class="@descClass">@Loc["GlobalTax"]</small>
                 <div>
                     <ValidationMessage For="@(() => Invoice.GlobalTax)" />
@@ -51,13 +52,13 @@
             @if (Invoice.GlobalTaxCategory == "E" && !Invoice.HasDeclaredAmounts())
             {
                 <label for="bt120" class="form-label">@Loc["ExemptionReason"]</label>
-                <InputText id="bt120" class="form-control mb-3" @bind-Value="Invoice.ExemptionReason" />
+                <DraftText id="bt120" class="form-control mb-3" @bind-Value="Invoice.ExemptionReason" />
                 <ValidationMessage For="@(() => Invoice.ExemptionReason)" />
             }
         </fieldset>
         <div class="mb-3">
             <label for="bt1" class="form-label">@Loc["InvoiceId"]</label>
-            <InputText class="form-control" id="bt1" aria-describedby="bt1desc" @bind-Value="Invoice.Id" />
+            <DraftText class="form-control" id="bt1" aria-describedby="bt1desc" @bind-Value="Invoice.Id" />
             <small id="bt1desc" class="@descClass">@Loc["BT-1"]</small>
             <div>
                 <ValidationMessage For="@(() => Invoice.Id)" />
@@ -83,7 +84,7 @@
             <div class="mb-3">
                 <label for="bt3" class="form-label">@Loc["InvoiceType"]</label>
                 <div class="input-group">
-                    <InputText class="form-control" id="bt3" aria-describedby="bt3desc" @bind-Value="Invoice.InvoiceTypeCode" />
+                    <DraftText class="form-control" id="bt3" aria-describedby="bt3desc" @bind-Value="Invoice.InvoiceTypeCode" />
                     <button type="button" class="btn btn-sm btn-outline-light ms-1" @onclick="@(() => RequestCodeList(nameof(Invoice.InvoiceTypeCode), "UNTDID_1001"))">@Loc["Pick"]</button>
                 </div>
                 <small id="bt3desc" class="@descClass">
@@ -96,7 +97,7 @@
         </fieldset>
         <div class="mb-3">
             <label for="bg1" class="form-label">@Loc["Note"]</label>
-            <InputTextArea class="form-control" id="bg1" aria-describedby="bg1desc" @bind-Value="Invoice.Note" />
+            <DraftTextArea class="form-control" id="bg1" aria-describedby="bg1desc" @bind-Value="Invoice.Note" />
             <small id="bg1desc" class="@descClass">@Loc["BG-1"]</small>
             <div>
                 <ValidationMessage For="@(() => Invoice.Note)" />
@@ -106,7 +107,7 @@
             <div class="mb-3">
                 <label for="bt5" class="form-label">@Loc["Currency"]</label>
                 <div class="input-group">
-                    <InputText class="form-control" id="bt5" aria-describedby="bt5desc" @bind-Value="Invoice.DocumentCurrencyCode" />
+                    <DraftText class="form-control" id="bt5" aria-describedby="bt5desc" @bind-Value="Invoice.DocumentCurrencyCode" />
                     <button type="button" class="btn btn-sm btn-outline-light ms-1" @onclick="@(() => RequestCodeList(nameof(Invoice.DocumentCurrencyCode), "Currency_Codes"))">@Loc["Pick"]</button>
                 </div>
                 <small id="bt5desc" class="@descClass">
@@ -119,7 +120,7 @@
         </fieldset>
         <div class="mb-3">
             <label for="bt20" class="form-label">@Loc["Terms"]</label>
-            <InputTextArea class="form-control" id="bt20" aria-describedby="bt20desc" @bind-Value="Invoice.PaymentTermsNote" />
+            <DraftTextArea class="form-control" id="bt20" aria-describedby="bt20desc" @bind-Value="Invoice.PaymentTermsNote" />
             <small id="bt20desc" class="@descClass">@Loc["BT-20"]</small>
             <div>
                 <ValidationMessage For="@(() => Invoice.PaymentTermsNote)" />
@@ -130,7 +131,8 @@
 
 @code {
     [Parameter, EditorRequired]
-    public BlazorInvoiceDto Invoice { get; set; } = new();
+    public DraftState<InvoiceDtoInfo> Draft { get; set; } = default!;
+    private BlazorInvoiceDto Invoice => Draft.Data.InvoiceDto;
 
     [Parameter]
     public EventCallback<CodeListRequest> OnCodeListRequested { get; set; }

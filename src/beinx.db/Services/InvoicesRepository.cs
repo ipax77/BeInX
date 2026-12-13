@@ -77,22 +77,28 @@ public sealed class InvoiceRepository(InvoiceStore store)
         return await Save(db, invoice);
     });
 
-    public Task UpdateAsync(int id, InvoiceDtoInfo info) => Change(id, invoice =>
+    public Task UpdateAsync(int id, InvoiceDtoInfo info) => Change(id, invoice => ReplaceInfo(invoice, info));
+
+    private static void ReplaceInfo(InvoiceEntity invoice, InvoiceDtoInfo info)
     {
         if (!invoice.Info.InvoiceDto.CanReplaceWith(info.InvoiceDto))
             throw new InvalidOperationException("DeclaredAmountsLocked");
         if (info.InvoiceDto.HasDeclaredAmounts()) info.InvoiceDto.UpdateAmount();
         invoice.Info = info;
-    });
+    }
     public Task SetPaidAsync(int id, bool paid) => Change(id, invoice => invoice.IsPaid = paid);
     // Re-exporting to a different target must leave an existing archive and hash intact.
     public Task FinalizeAsync(int id, FinalizeResult result) => Change(id, invoice => invoice.FinalizeResult ??= result);
 
-    public Task DeleteAsync(int id) => Store.Write(async db =>
+    private protected override async Task<int> Persist(Session db, DraftState<InvoiceDtoInfo> draft)
     {
-        await db.Execute("DELETE FROM InvoiceSearch WHERE rowid=@p0", id);
-        return await db.Delete("Invoices", id);
-    });
+        var item = draft.IsNew
+            ? new InvoiceEntity { Id = await db.NextId(Table), Info = draft.Data }
+            : await db.Get<InvoiceEntity>(Table, draft.EntityId!.Value) ?? throw new KeyNotFoundException();
+        if (!draft.IsNew) ReplaceInfo(item, draft.Data);
+        item.UpdatedAt = DateTime.UtcNow;
+        return await Save(db, item);
+    }
 
     public Task ClearAsync() => Store.Write(async db =>
     {

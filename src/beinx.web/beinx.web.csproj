@@ -20,7 +20,7 @@
   <ItemGroup>
     <ProjectReference Include="..\beinx.shared\beinx.shared.csproj" />
     <ProjectReference Include="..\beinx.loc\beinx.loc.csproj" />
-    <ProjectReference Include="..\BlazorInvoice.Pdf\BlazorInvoice.Pdf.csproj" />
+    <ProjectReference Include="..\beinx.pdf\beinx.pdf.csproj" />
     <ProjectReference Include="..\pax.BBToast\pax.BBToast.csproj" />
   </ItemGroup>
 

@@ -5,7 +5,9 @@
 
 BeInX is a lightweight, open-source application designed to create, manage, and export simplified e-invoices for freelancers in compliance with the XRechnung and ZUGFeRD standards. It runs locally and completely offline as Progressive Web App (PWA).
 
-<img src="images/beinx_inv.png" alt="beinx" />
+<img src="images/beinx_inv.png" alt="BeInX invoice editor with the Classic PDF preview beside the invoice fields" />
+
+[View the full one-page Classic invoice](#classic-invoice-example)
 
 ## BeInX on GitHub Pages (Installable PWA)
 
@@ -18,15 +20,15 @@ After installation, BeInX works offline. It keeps your data in a local [SQLite](
 
 ## Finding and protecting invoices
 
-- Search by invoice number, buyer, seller, buyer reference, document reference or line item. Combine the text search with payment status, year and **Advanced filters** for dates, amount, currency, origin and finalization. Amounts use the invoice currency without conversion.
-- On first launch, close older tabs and leave BeInX open while it copies and verifies IndexedDB records in batches. If interrupted, reopen BeInX to retry. Check the migrated records and save a backup before selecting **Delete old copy**. The original stays unencrypted until you confirm deletion. An old invoice is marked finalized only if the stored record contains finalization data.
-- Under **Settings → Browser storage**, check estimated usage and whether the browser granted persistent storage. You can request persistence again. If storage is low, free space without clearing BeInX site data. Keep an external backup even when persistence is granted.
-- Select **Encrypt** in the header to protect the local database with a WebAuthn PRF-compatible passkey. Save a recovery backup first. Use **Lock** to lock immediately. BeInX also locks on reload and after 30 minutes of inactivity. You can disable encryption in Settings after unlocking.
-- Manual and idle locking commit the focused field and wait up to five seconds for draft writes. Accept the draft prompt after unlocking to recover your edits. If BeInX warns that the draft did not finish saving, check the last fields you edited.
-- Under **Settings**, **Backup** downloads a portable `.json.gz.txt` file for a plain database or an encrypted `.eds` file for an encrypted database. Keep backups outside browser storage. The encrypted file requires the matching passkey on the same relying-party domain. BeInX cannot reset your passkey.
-- **Download plaintext backup** creates a recovery copy anyone can read. Keep it somewhere secure. If you lose your passkey, restore that file in a fresh browser profile. Encryption does not cover previously downloaded files, the old IndexedDB copy or exported invoices.
-- **Restore** accepts complete BeInX backups, including older IndexedDB dumps. For portable backups, review the counts and confirm replacement. This keeps the current encryption mode. Both the portable file and expanded JSON must fit within 256 MiB each.
-- For an encrypted restore, save the offered safety copy first. BeInX needs extra local space for the incoming file and a temporary copy of your current database. After the page reloads, select **Continue with passkey** and use the backup’s passkey. A successful restore replaces both the database and passkey binding. If replacement fails or is interrupted, reopen BeInX to recover the original. If recovery is blocked, keep your safety copy, close other tabs and retry without clearing site data.
+- **Find an invoice** by number, buyer, seller, reference or line item. Filter by year and payment status. **Advanced filters** cover dates, amounts, currency, origin and finalization.
+- **Resume a draft** from **Unfinished drafts** on the dashboard. BeInX saves changes locally as you type.
+- **Back up your data** with **Settings → Backup**. Keep the file outside your browser. Use **Settings → Restore** to replace your data from a backup.
+- **Protect your invoices** with a compatible passkey. Select **Encrypt** in the header, then use **Lock** whenever you step away.
+
+> [!IMPORTANT]
+> Save a recovery backup **before enabling encryption**. Encrypted backups require the matching passkey, and BeInX cannot reset it.
+
+See the [storage and recovery guide](docs/storage-and-recovery.md) for draft recovery, backup formats, restore instructions and upgrades from older versions.
 
 ## Supported Languages
 * English
@@ -40,8 +42,8 @@ After installation, BeInX works offline. It keeps your data in a local [SQLite](
 * **Settings → Export Options** defaults to ZUGFeRD 2.3.3 EN16931. Select 2.6 to use its rules for ZUGFeRD PDF export, editor preview and validation. When importing XML or PDF, choose the sender’s release if prompted. Both versions use the same XML identifier.
 * Imported XML is retained inside invoice JSON and backups to preserve fields outside the editor. These files can contain the original values and attachments even after edits. Share the intended export instead of the working JSON.
 * PDF output is designed for **time-based services** in EUR with one hourly rate (HUR). BeInX disables unsupported PDF and ZUGFeRD conversions, including multiple VAT groups, adjustments, prepayments and rounding. Select XML in Settings to export supported UBL data without a PDF.
-* When an invoice includes declared totals, the editor locks its lines, type, currency and tax settings. You can change the buyer reference or first note and keep the declared breakdown, other notes and balance. Copying starts a new invoice with the parties and VAT defaults. Enter a new buyer reference, select payment details and add lines.
-* The invoice list, sorting and amount filters use the amount due (BT-115). Dashboard totals use net after adjustments (BT-109) or gross including VAT (BT-112). Marking an invoice paid changes its status separately.
+* When an invoice includes declared totals, the editor locks its lines, type, currency and tax settings. You can change the buyer reference or first note and keep the declared breakdown, other notes and balance. Copying keeps the parties, VAT defaults and a single selected bank transfer account. The new draft starts without references or lines. You can preview an empty EUR draft with zero totals. Check the account, enter a new buyer reference and add lines before exporting.
+* The invoice list, sorting and amount filters use the amount due (BT-115) in the invoice currency without conversion. Dashboard totals use net after adjustments (BT-109) or gross including VAT (BT-112). Marking an invoice paid changes its status separately.
 * UBL contains dates only for line periods. Times in the editor help calculate hours locally. Keep the original file if you need to retain data outside the supported mapping.
 * A legal name is required. Trading names are optional. Without an explicit electronic address, BeInX uses a valid contact email with scheme EM. Changing contact email leaves a separately entered address unchanged. For a seller without a trading name, specify a contact point.
 * Review older tax numbers before exporting. In legacy BeInX JSON without `PartyTaxSchemes`, the old `CompanyId` is read as a local tax number. Enter a legal registration ID separately if applicable. VAT registration has its own field.
@@ -63,14 +65,52 @@ We welcome contributions! If you're interested in helping improve BeInX, please 
 # Privacy Policy
 BeInX does not collect or transmit any personal data. See our full [privacy policy](./PRIVACY_POLICY.md) for more information.
 
-# Building JavaScript bundles
+# Invoice PDF layouts
 
-When bumping the PDF package version, run `npm run build` in `src/BlazorInvoice.Pdf/Typescript`. Commit the versioned JavaScript bundle and generated `JsModule.g.cs` file together. Run
-`node --test scripts/service-worker.test.cjs` to verify the import paths and offline caching.
+BeInX uses [beinx.pdf](src/beinx.pdf/README.md) for previews, exports and
+invoice extraction. **Classic** (default) shows service times below each
+description. **Minimal** has separate start, end and duration columns.
+**Studio** adds a customizable color banner and an optional wave pattern.
+All three layouts support toggling page numbers. Choose a layout
+under **Settings → Export Options → PDF layout**. Expand **Preview selected
+layout** to see a sample invoice before selecting **Save**.
+The selection applies to previews, PDF downloads, PDFs included in ZIP
+files or embedded in XML, and ZUGFeRD invoices.
+
+Enable **Show payment QR code** in the same settings to add a SEPA transfer
+code to any layout. It is off by default. BeInX generates the code offline
+for unpaid EUR invoices with a positive balance, an account holder and
+valid bank details. It uses the payment reference or, if blank, the invoice
+number. Check the recipient and amount in your banking app before paying.
+
+To try it, save the setting and select **Create Sample Invoice**.
+
+## Classic invoice example
+
+The invoice shown in the editor above uses the **Classic** layout with
+page numbers and the optional SEPA QR code enabled. Both this invoice
+and the app’s sample use an EPC example account for scanning only.
+**Do not send a payment.**
+
+<a href="images/beinx_classic.png"><img src="images/beinx_classic.png" width="760" alt="Full Classic invoice with three time-based services, VAT, a total of €1,190, payment details, a sample QR code and the seller’s contact information" /></a>
 
 # Change Log
 
-<details open="open"><summary>v0.7.0</summary>
+<details open="open"><summary>v0.7.1</summary>
+
+>- Choose **Classic** (default), **Minimal** or **Studio** in Settings. Preview each PDF layout, toggle page numbers and customize Studio’s banner color and wave pattern.
+>- Add an optional seller subtitle and bank name to invoice PDFs. Enter the bank name separately from the account holder.
+>- Add optional SEPA payment QR codes to all three layouts for unpaid EUR invoices. New sample invoices use EPC example bank details so you can test scanning.
+>- Hide start and end times in PDFs when both are midnight. Keep the service dates and billed duration visible.
+>- Use miPDFlib for offline PDF previews, exports and embedded invoice extraction.
+>- Keep the selected bank transfer account when copying an invoice. The copy starts without references, payment instructions or line items. Empty EUR drafts now show zero totals in the PDF preview.
+>- Autosave separate drafts for invoices, buyers, sellers and payment details. Resume or discard them from **Unfinished drafts** on the dashboard.
+>- Recover unfinished invoice lines, incomplete numbers and changes to buyers and sellers after a reload. Backups wait for pending draft saves.
+>- Fix language switching and restore the saved language on startup.
+
+</details>
+
+<details><summary>v0.7.0</summary>
 
 >- **Breaking change** — Invoice quantities, prices, VAT rates, balances, invoice list amounts and dashboard totals now use `decimal` instead of `double`. Use decimal literals such as `19.0m` in custom code. SQLite stores amounts in cents.
 >- Use the semantic invoice API from [pax.XRechnung.NET 0.5.0](https://www.nuget.org/packages/pax.XRechnung.NET/0.5.0) for XRechnung 3.0.2 and ZUGFeRD. Calculate new invoices from drafts and preserve the original XML and declared amounts when editing or restoring imported invoices.

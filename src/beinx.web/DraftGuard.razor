@@ -1,0 +1,111 @@
+@using beinx.shared
+@using beinx.loc
+@using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.Extensions.Localization
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+@inject DraftCoordinator Drafts
+@inject beinx.shared.Interfaces.IDraftReader Reader
+@inject IStringLocalizer<InvoiceLoc> Loc
+
+<NavigationLock OnBeforeInternalNavigation="Navigate" />
+<CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
+<dialog @ref="dialog" class="rounded border-secondary bg-body text-body p-0" aria-labelledby="leave-title">
+    <div class="p-4">
+        <p class="h5" id="leave-title">@Loc["DraftLeaveTitle"]</p>
+        <p>@Loc["DraftLeave", names]</p>
+        @if (failed)
+        {
+            <p class="alert alert-danger" role="alert">@Loc["DraftActionFailed"]</p>
+        }
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-danger" disabled="@busy" @onclick="Discard">@Loc[multiple ? "DiscardBoth" : "DiscardDraft"]</button>
+            <button type="button" class="btn btn-primary" disabled="@busy" @onclick="Keep">@Loc[multiple ? "KeepBoth" : "KeepDraft"]</button>
+            <button type="button" class="btn btn-outline-secondary" autofocus disabled="@busy" @onclick="Stay">@Loc["StayEditing"]</button>
+        </div>
+    </div>
+</dialog>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    private ElementReference dialog;
+    private TaskCompletionSource<bool>? decision;
+    private IDraftSession[] affected = [];
+    private IDraftSession[] scope = [];
+    private bool busy, failed, multiple;
+    private string names = "";
+
+    private async Task Navigate(LocationChangingContext context)
+    {
+        // The router reuses the editor for the same path. There is no exit
+        // to resolve, and discarding here would detach a still-visible form.
+        var current = Navigation.ToAbsoluteUri(Navigation.Uri).AbsolutePath.TrimEnd('/');
+        var target = Navigation.ToAbsoluteUri(context.TargetLocation).AbsolutePath.TrimEnd('/');
+        if (string.Equals(current, target, StringComparison.OrdinalIgnoreCase)) return;
+
+        var committing = Drafts.Active.Where(s => s.Busy).ToArray();
+        if (committing.Length > 0 && (await Task.WhenAll(committing.Select(s => s.Pending))).Any(ok => !ok))
+        {
+            context.PreventNavigation();
+            return;
+        }
+        if (context.CancellationToken.IsCancellationRequested ||
+            !await Leave(Drafts.Active.Except(committing).ToArray()) || context.CancellationToken.IsCancellationRequested)
+            context.PreventNavigation();
+        else await JS.InvokeVoidAsync("closeEditorModals");
+    }
+
+    public async Task<bool> Leave(params IDraftSession[] sessions)
+    {
+        if (decision != null) return sessions.SequenceEqual(scope) && await decision.Task;
+        scope = sessions;
+        if (sessions.Any(s => s.Busy)) return false;
+        var completion = decision = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        affected = sessions.Where(s => s.Changed).ToArray();
+        // A reversion can have a pending clear. Finish it even on a silent exit.
+        var clean = sessions.Except(affected).ToArray();
+        if (!(await Task.WhenAll(clean.Select(s => s.Flush()))).All(ok => ok))
+            Complete(false);
+        else if (affected.Length == 0) Complete(true);
+        else
+        {
+            multiple = affected.Length > 1;
+            names = string.Join(", ", affected.Select(s => Loc[s.Table].Value));
+            failed = false;
+            await InvokeAsync(StateHasChanged);
+            await JS.InvokeVoidAsync("showDraftDecision", dialog);
+        }
+        return await completion.Task;
+    }
+
+    private Task Keep() => Decide(true);
+    private Task Discard() => Decide(false);
+    private Task Stay() => Close(false);
+
+    private async Task Decide(bool keep)
+    {
+        if (busy || decision == null) return;
+        busy = true;
+        failed = keep
+            ? (await Task.WhenAll(affected.Select(s => s.Flush()))).Any(ok => !ok)
+            : !await Drafts.Discard(Reader, affected);
+        busy = false;
+        if (!failed) await Close(true);
+    }
+
+    private async Task Close(bool leave)
+    {
+        if (busy || decision == null) return;
+        await JS.InvokeVoidAsync("closeDraftDecision", dialog);
+        Complete(leave);
+    }
+
+    private void Complete(bool leave)
+    {
+        var current = decision;
+        decision = null;
+        scope = affected = [];
+        current?.TrySetResult(leave);
+    }
+}

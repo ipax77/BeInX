@@ -1,5 +1,6 @@
 using beinx.shared;
 using beinx.db.Services;
+using pax.XRechnung.NET;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
@@ -9,67 +10,7 @@ namespace beinx.Tests;
 [TestClass]
 public sealed class MapTests
 {
-    public static BlazorInvoiceDto GetInvoiceAnnDto()
-    {
-        return new()
-        {
-            GlobalTaxCategory = "S",
-            GlobalTaxScheme = "VAT",
-            GlobalTax = 19.0m,
-            Id = "1",
-            IssueDate = DateTime.UtcNow,
-            InvoiceTypeCode = "380",
-            DocumentCurrencyCode = "EUR",
-            Note = "Test Note",
-            SellerParty = new()
-            {
-                Name = "Seller Name",
-                StreetName = "Test Street",
-                City = "Test City",
-                PostCode = "123456",
-                CountryCode = "DE",
-                Telefone = "1234/54321",
-                Email = "seller@example.com",
-                RegistrationName = "Seller Name",
-                TaxId = "DE123456789",
-                PartyTaxSchemes = { new() { CompanyId = "000/000/0000 0", TaxScheme = new() { Id = new() { Content = "FC" } } } },
-            },
-            BuyerParty = new()
-            {
-                Name = "Buyer Name",
-                StreetName = "Test Street",
-                AdditionalStreetName = "c/o test",
-                City = "Test City",
-                PostCode = "123456",
-                CountryCode = "DE",
-                Telefone = "1234/54321",
-                Email = "buyer@example.com",
-                RegistrationName = "Buyer Name",
-                BuyerReference = "04011000-12345-34",
-            },
-            PaymentMeans = new()
-            {
-                Iban = "DE12 1234 1234 1234 1234 12",
-                Bic = "BICABCDE",
-                Name = "Seller Account",
-                PaymentMeansTypeCode = "30",
-            },
-            PaymentTermsNote = "Zahlbar innerhalb von 14 Tagen nach Erhalt der Rechnung.",
-            PayableAmount = 119.0m,
-            InvoiceLines = [
-                new()
-                {
-                    Id = "1",
-                    StartDate = new(DateTime.Today.Year, DateTime.Today.Month, DateTime.Today.Day, 0, 0, 0),
-                    EndDate = new(DateTime.Today.Year, DateTime.Today.Month, DateTime.Today.Day, 0, 0, 0),
-                    Quantity = 1.0m,
-                    QuantityCode = "HUR",
-                    UnitPrice = 100.0m,
-                    Name = "Test Job"
-                }
-            ]
-        };
-    }
+    public static BlazorInvoiceDto GetInvoiceAnnDto() => Fixtures.SampleInvoice.CreateForMapping();
 
     [TestMethod]
     public void CanMapDto()
@@ -120,6 +61,23 @@ public sealed class MapTests
     }
 
     [TestMethod]
+    public void SellerSubtitleStaysLocalWhenCopyingAndExporting()
+    {
+        var invoice = GetInvoiceAnnDto();
+        invoice.SellerParty.Name = "";
+        invoice.SellerParty.ContactName = invoice.SellerParty.RegistrationName;
+        string Ubl() => XmlInvoiceWriter.Serialize(invoice.OutputSnapshot().ForUbl());
+        var original = Ubl();
+        invoice.SellerParty.PdfSubtitle = "  IT Dienstleistungen  ";
+        Assert.AreEqual(original, Ubl());
+        var copy = new InvoiceDtoInfo { InvoiceDto = invoice }.NewCopy();
+        Assert.AreEqual("IT Dienstleistungen", copy.InvoiceDto.SellerParty.PdfSubtitle);
+        copy.InvoiceDto.SellerParty.PdfSubtitle = " ";
+        Assert.IsNull(copy.InvoiceDto.SellerParty.PdfSubtitle);
+        Assert.AreEqual("IT Dienstleistungen", invoice.SellerParty.PdfSubtitle);
+    }
+
+    [TestMethod]
     public void LegalNamesWorkWithoutTradingNames()
     {
         var dto = GetInvoiceAnnDto();
@@ -137,6 +95,32 @@ public sealed class MapTests
         Assert.AreEqual("Accounts", result.SellerParty.ContactName);
         Assert.AreEqual("routing@example.com", result.BuyerParty.EndpointId!.Content);
         Assert.IsEmpty(result.BuyerParty.Email);
+    }
+
+    [TestMethod]
+    [DataRow("30")]
+    [DataRow("58")]
+    public void CopyKeepsTransferAccountWithoutReusingPaymentInstructions(string code)
+    {
+        var dto = GetInvoiceAnnDto();
+        var payment = dto.PaymentMeans;
+        payment.PaymentMeansTypeCode = code;
+        payment.BankName = "Test Bank";
+        payment.PaymentId = "Old payment";
+        payment.PaymentMeansText = "Old instructions";
+        var copy = new InvoiceDtoInfo { InvoiceDto = dto, PaymentId = 3 }.NewCopy();
+        var account = copy.InvoiceDto.PaymentMeans;
+        Assert.AreEqual(3, copy.PaymentId);
+        Assert.AreNotSame(payment, account);
+        Assert.AreEqual(code, account.PaymentMeansTypeCode);
+        Assert.AreEqual(payment.Iban, account.Iban);
+        Assert.AreEqual(payment.Bic, account.Bic);
+        Assert.AreEqual(payment.AccountLabel(), account.AccountLabel());
+        Assert.IsNull(account.PaymentId);
+        Assert.IsNull(account.PaymentMeansText);
+        Assert.AreEqual("Old payment", payment.PaymentId);
+        Assert.IsEmpty(copy.InvoiceDto.InvoiceLines);
+        Assert.AreEqual((true, false), InvoiceConversion.PreviewOptions(copy.InvoiceDto));
     }
 
     [TestMethod]

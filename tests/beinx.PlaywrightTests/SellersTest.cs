@@ -30,8 +30,9 @@ public sealed class SellersTest : BeInXPageTest
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Add New Seller", RegexOptions.IgnoreCase) }).ClickAsync();
 
         // 3️⃣ Fill out the form using label associations
-        await Page.FillAsync("#bt28", "Test Seller");         // Name
-        await Page.FillAsync("#bt27", "My Registration");     // Registration Name
+        await Page.FillAsync("#bt27", "Test Seller");
+        await Page.FillAsync("#bt41", "Test Seller");
+        await Page.GetByLabel("PDF subtitle (optional)").FillAsync("IT Dienstleistungen");
         await Page.FillAsync("#bt35", "Main Street 1");       // Street Name
         await Page.FillAsync("#bt38", "12345");               // Postal Zone
         await Page.FillAsync("#bt37", "Test City");           // City Name
@@ -50,5 +51,10 @@ public sealed class SellersTest : BeInXPageTest
 
         // 6️⃣ Verify entry exists (first table again)
         await Expect(Page.Locator("table").First).ToContainTextAsync("Test Seller");
+        await Page.ReloadAsync();
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Edit", Exact = true }).ClickAsync();
+        await Expect(Page.Locator("#bt27")).ToHaveValueAsync("Test Seller");
+        await Expect(Page.Locator("#bt28")).ToHaveValueAsync("");
+        await Expect(Page.Locator("#pdfSubtitle")).ToHaveValueAsync("IT Dienstleistungen");
     }
 }

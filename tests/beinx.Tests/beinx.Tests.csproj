@@ -8,17 +8,18 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\BlazorInvoice.Pdf\BlazorInvoice.Pdf.csproj" />
     <PackageReference Include="MSTest" Version="4.5.3" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\beinx.pdf\beinx.pdf.csproj" />
     <ProjectReference Include="..\..\src\beinx.db\beinx.db.csproj" />
     <ProjectReference Include="..\..\src\beinx.shared\beinx.shared.csproj" />
     <ProjectReference Include="..\..\src\beinx.web\beinx.web.csproj" />
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Fixtures/legacy-invoice.pdf" LogicalName="legacy-invoice.pdf" />
     <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
     <EmbeddedResource Include="Fixtures/legacy-*.xml" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>

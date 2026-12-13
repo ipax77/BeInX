@@ -55,7 +55,7 @@
     }
     @if (importResult != null && !string.IsNullOrEmpty(importResult.Message))
     {
-        <div class="alert alert-info mt-3">@importResult.Message</div>
+        <div class="alert alert-info mt-3">@Loc[importResult.Message] @importResult.Details</div>
     }
 
     @if (importResult?.XmlInvoice != null)

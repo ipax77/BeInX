@@ -9,20 +9,25 @@
 <div class="container-fluid mt-2 mb-5">
 	<h3>@Loc["Buyers"]</h3>
 
-	@if (IsLoading)
+    <DraftNotice Recovery="@HasNotice" Invalid="@InvalidDraft" Busy="@Busy" Error="@(RetryAction != null)"
+                 Status="@(Session?.Status ?? DraftStatus.None)" When="@(Recovery?.UpdatedAt ?? Session?.SavedAt ?? default)"
+                 Resume="Resume" Discard="DiscardNotice" Cancel="CancelEdit" Retry="Retry" />
+    @if (IsLoading)
 	{
 		<p><em>Loading...</em></p>
 	}
 	else if (IsEditing)
 	{
-		<CascadingValue Value="EditContext" Name="partyEditContext">
+		<fieldset disabled="@Busy">
+            <CascadingValue Value="EditContext" Name="partyEditContext">
 			<BuyerForm Party="@CurrentDraft.Data"
 					   OnValidSubmit="@SaveItemAsync"
 					   OnCodeListRequested="HandleCodeListRequest"
 					   OnCancel="CancelEdit" />
 		</CascadingValue>
+        </fieldset>
 	}
-	else
+	else if (!HasNotice)
 	{
 		<button class="btn btn-primary mb-3" @onclick="NewItem">@Loc["Add New Buyer"]</button>
 
@@ -39,7 +44,7 @@
 				@foreach (var b in Items)
 				{
 					<tr>
-						<td>@b.Party.DisplayName()</td>
+						<td>@b.Party.DisplayName() @if (HasDraft(b.Id)) { <span class="badge text-bg-secondary">@Loc["DraftLabel"]</span> }</td>
 						<td>@b.Party.TaxId</td>
 						<td>@b.Party.Email</td>
 						<td>
@@ -63,32 +68,9 @@
 	<CodeListModal @ref="codeListModal" OnSelected="HandleCodeSelected" />
 </div>
 @code {
-	protected override Task<List<PartyEntity<BlazorBuyerAnnotationDto>>> GetAllAsync()
-		=> BuyerRepository.GetAllAsync();
-
-	protected override Task<int> CreateAsync(BlazorBuyerAnnotationDto dto)
-		=> BuyerRepository.CreateAsync(dto);
-
-	protected override Task UpdateAsync(int id, BlazorBuyerAnnotationDto dto)
-		=> BuyerRepository.UpdateAsync(id, dto);
-
-	protected override Task DeleteAsync(int id)
-		=> BuyerRepository.DeleteAsync(id);
-
-	protected override BlazorBuyerAnnotationDto CreateNewDto() => new();
-
-	protected override int GetEntityId(PartyEntity<BlazorBuyerAnnotationDto> entity) => entity.Id ?? 0;
-
-	protected override async Task AfterCreatedAsync(int id, BlazorBuyerAnnotationDto dto)
-	{
-		Items.Add(new PartyEntity<BlazorBuyerAnnotationDto> { Id = id, Party = dto });
-		await InvokeAsync(StateHasChanged);
-	}
-
-	protected override async Task AfterUpdatedAsync(int id, BlazorBuyerAnnotationDto dto)
-	{
-		var existing = Items.FirstOrDefault(p => p.Id == id);
-		if (existing != null) existing.Party = dto;
-		await InvokeAsync(StateHasChanged);
-	}
+    protected override Task<List<PartyEntity<BlazorBuyerAnnotationDto>>> GetAllAsync() => BuyerRepository.GetAllAsync();
+    protected override Task DeleteAsync(int id) => BuyerRepository.DeleteAsync(id);
+    protected override BlazorBuyerAnnotationDto CreateNewDto() => new();
+    protected override int GetEntityId(PartyEntity<BlazorBuyerAnnotationDto> entity) => entity.Id ?? 0;
+    protected override BlazorBuyerAnnotationDto GetData(PartyEntity<BlazorBuyerAnnotationDto> entity) => entity.Party;
 }

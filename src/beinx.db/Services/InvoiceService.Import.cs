@@ -1,5 +1,4 @@
 ﻿using beinx.shared;
-using pax.XRechnung.NET.AnnotatedDtos;
 using pax.XRechnung.NET.BaseDtos;
 
 namespace beinx.db.Services;
@@ -27,7 +26,7 @@ public partial class InvoiceService
         }
     }
 
-    private async Task<int> GetSellerId(SellerAnnotationDto seller)
+    private async Task<int> GetSellerId(BlazorSellerAnnotationDto seller)
     {
         var sellers = await sellerRepository.GetAllAsync();
 
@@ -78,7 +77,7 @@ public partial class InvoiceService
             && string.Equals(existing.Email, incoming.Email, StringComparison.OrdinalIgnoreCase));
     }
 
-    private async Task<int> GetPaymentId(PaymentAnnotationDto payment)
+    private async Task<int> GetPaymentId(BlazorPaymentAnnotationDto payment)
     {
         var payments = await paymentsRepository.GetAllAsync();
 
@@ -173,8 +172,9 @@ public partial class InvoiceService
             },
             PaymentMeans = new()
             {
-                Iban = "DE12 1234 1234 1234 1234 12",
-                Bic = "BICABCDE",
+                // EPC069-12 example account for testing payment QR codes.
+                Iban = "DE71110220330123456789",
+                Bic = "BHBLDEHHXXX",
                 Name = "Seller Account",
                 PaymentMeansTypeCode = "30",
             },

@@ -6,7 +6,7 @@
 
 <div class="btn-group mb-2" role="group">
     <button type="button" class="btn @(currentView == XmlViewType.XRechnung ? "btn-primary" : "btn-outline-primary")" @onclick="() => SetView(XmlViewType.XRechnung)">XRechnung XML</button>
-    <button type="button" class="btn @(currentView == XmlViewType.Zugferd ? "btn-primary" : "btn-outline-primary")" disabled="@(!InvoiceConversion.TryGet(Invoice, false, out _))" @onclick="() => SetView(XmlViewType.Zugferd)">ZUGFeRD @Release.Target().Version XML</button>
+    <button type="button" class="btn @(currentView == XmlViewType.Zugferd ? "btn-primary" : "btn-outline-primary")" disabled="@(!canConvert)" @onclick="() => SetView(XmlViewType.Zugferd)">ZUGFeRD @Release.Target().Version XML</button>
 </div>
 
 <div class="w-100 p-1 border">
@@ -17,6 +17,7 @@
     [Parameter, EditorRequired]
     public BlazorInvoiceDto Invoice { get; set; } = null!;
 
+    private bool canConvert;
     private string xmlText = string.Empty;
     [Parameter] public ZugferdRelease Release { get; set; }
 
@@ -45,7 +46,8 @@
     {
         try
         {
-            if (currentView == XmlViewType.Zugferd && !InvoiceConversion.TryGet(Invoice, false, out _))
+            canConvert = InvoiceConversion.TryGet(Invoice, false, out _);
+            if (currentView == XmlViewType.Zugferd && !canConvert)
                 currentView = XmlViewType.XRechnung;
             if (currentView == XmlViewType.XRechnung)
             {

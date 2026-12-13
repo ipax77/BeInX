@@ -463,6 +463,39 @@
   <data name="ExemptionReason" xml:space="preserve">
     <value>Motivo de exención del IVA (BT-120)</value>
   </data>
+  <data name="PdfLayout" xml:space="preserve">
+    <value>Diseño del PDF</value>
+  </data>
+  <data name="PdfLayoutPreview" xml:space="preserve">
+    <value>Vista previa del diseño seleccionado</value>
+  </data>
+  <data name="PdfMinimal" xml:space="preserve">
+    <value>Minimal – Columnas de horas</value>
+  </data>
+  <data name="PdfClassic" xml:space="preserve">
+    <value>Classic – Horas bajo cada línea</value>
+  </data>
+  <data name="PdfStudio" xml:space="preserve">
+    <value>Studio – Cabecera de color</value>
+  </data>
+  <data name="PdfAccent" xml:space="preserve">
+    <value>Color de acento</value>
+  </data>
+  <data name="PdfReset" xml:space="preserve">
+    <value>Restablecer</value>
+  </data>
+  <data name="PdfDecorations" xml:space="preserve">
+    <value>Mostrar adornos</value>
+  </data>
+  <data name="PdfPages" xml:space="preserve">
+    <value>Mostrar números de página</value>
+  </data>
+  <data name="ShowPaymentQrCode" xml:space="preserve">
+    <value>Mostrar código QR de pago</value>
+  </data>
+  <data name="PaymentQrDescription" xml:space="preserve">
+    <value>Añade un código QR SEPA a las facturas pendientes en euros con titular y datos bancarios válidos.</value>
+  </data>
   <data name="ZugferdRelease" xml:space="preserve">
     <value>Versión de exportación ZUGFeRD</value>
   </data>
@@ -601,8 +634,68 @@
   <data name="Clear" xml:space="preserve">
     <value>Limpiar</value>
   </data>
-  <data name="DraftRestore" xml:space="preserve">
-    <value>Se encontró un borrador. ¿Restaurarlo?</value>
+  <data name="UnfinishedDrafts" xml:space="preserve">
+    <value>Borradores pendientes</value>
+  </data>
+  <data name="ResumeDraft" xml:space="preserve">
+    <value>Continuar borrador</value>
+  </data>
+  <data name="DiscardDraft" xml:space="preserve">
+    <value>Descartar borrador</value>
+  </data>
+  <data name="KeepDraft" xml:space="preserve">
+    <value>Conservar borrador</value>
+  </data>
+  <data name="KeepBoth" xml:space="preserve">
+    <value>Conservar ambos borradores</value>
+  </data>
+  <data name="DiscardBoth" xml:space="preserve">
+    <value>Descartar ambos</value>
+  </data>
+  <data name="StayEditing" xml:space="preserve">
+    <value>Quedarme</value>
+  </data>
+  <data name="DraftLabel" xml:space="preserve">
+    <value>Borrador</value>
+  </data>
+  <data name="DraftToday" xml:space="preserve">
+    <value>Hoy, {0}</value>
+  </data>
+  <data name="DraftYesterday" xml:space="preserve">
+    <value>Ayer, {0}</value>
+  </data>
+  <data name="ShowDrafts" xml:space="preserve">
+    <value>Mostrar todos</value>
+  </data>
+  <data name="UnnamedDraft" xml:space="preserve">
+    <value>Sin título</value>
+  </data>
+  <data name="DraftLeaveTitle" xml:space="preserve">
+    <value>Cambios sin guardar</value>
+  </data>
+  <data name="DraftLeave" xml:space="preserve">
+    <value>¿Conservar los cambios para más tarde? ({0})</value>
+  </data>
+  <data name="DraftAvailable" xml:space="preserve">
+    <value>Hay un borrador del {0} disponible.</value>
+  </data>
+  <data name="DraftUnavailable" xml:space="preserve">
+    <value>El borrador o el registro original no está disponible.</value>
+  </data>
+  <data name="DraftSaving" xml:space="preserve">
+    <value>Guardando borrador…</value>
+  </data>
+  <data name="DraftSaved" xml:space="preserve">
+    <value>Borrador guardado a las {0}</value>
+  </data>
+  <data name="DraftFailed" xml:space="preserve">
+    <value>No se pudo guardar el borrador.</value>
+  </data>
+  <data name="DraftActionFailed" xml:space="preserve">
+    <value>La operación ha fallado. Inténtelo de nuevo.</value>
+  </data>
+  <data name="RetryDraft" xml:space="preserve">
+    <value>Reintentar</value>
   </data>
   <data name="PaymentSelect" xml:space="preserve">
     <value>Seleccionar un pago</value>
@@ -928,6 +1021,9 @@
   <data name="DeclaredAmountsLocked" xml:space="preserve">
     <value>Los totales están declarados. Las líneas, el IVA, el tipo y la moneda están bloqueados. Edite la referencia o las notas, o cree una copia.</value>
   </data>
+  <data name="ExportNeedsLines" xml:space="preserve">
+    <value>Añada o importe al menos una línea de factura para exportar este borrador.</value>
+  </data>
   <data name="ConversionUnavailable" xml:space="preserve">
     <value>Conversión no disponible. Revise el IVA, ajustes, anticipos, redondeo y forma de pago. El PDF requiere EUR y una tarifa por hora única. Use el XML original si la factura no es compatible.</value>
   </data>
@@ -963,6 +1059,18 @@
   </data>
   <data name="ContactPoint" xml:space="preserve">
     <value>Persona de contacto</value>
+  </data>
+  <data name="PdfSubtitle" xml:space="preserve">
+    <value>Subtítulo del PDF (opcional)</value>
+  </data>
+  <data name="PdfSubtitleDescription" xml:space="preserve">
+    <value>Aparece debajo del nombre del vendedor solo en el PDF. Se omite en el XML de la factura.</value>
+  </data>
+  <data name="BankName" xml:space="preserve">
+    <value>Nombre del banco</value>
+  </data>
+  <data name="BankNameDescription" xml:space="preserve">
+    <value>Opcional. Solo aparece en la factura en PDF.</value>
   </data>
   <data name="AccountName" xml:space="preserve">
     <value>Nombre de la cuenta</value>

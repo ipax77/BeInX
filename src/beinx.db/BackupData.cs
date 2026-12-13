@@ -1,6 +1,5 @@
 using beinx.db.Services;
 using beinx.shared;
-using pax.XRechnung.NET.AnnotatedDtos;
 using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Text;
@@ -72,14 +71,14 @@ internal sealed class BackupData
                 { Id: not null, IssueDate.Year: > 1, InvoiceLines: not null, BuyerParty: not null, SellerParty: not null },
             "PaymentMeans" => value.Deserialize<PaymentMeansEntity>(Json)?.Payment != null,
             "Buyers" => value.Deserialize<PartyEntity<BlazorBuyerAnnotationDto>>(Json)?.Party != null,
-            "Sellers" => value.Deserialize<PartyEntity<SellerAnnotationDto>>(Json)?.Party != null,
+            "Sellers" => value.Deserialize<PartyEntity<BlazorSellerAnnotationDto>>(Json)?.Party != null,
             "Drafts" => value.GetProperty("data").ValueKind == JsonValueKind.Object &&
                 value.GetProperty("entityType").GetString() switch
                 {
-                    "Invoices" => value.Deserialize<Draft<InvoiceDtoInfo>>(Json)?.Data?.InvoiceDto != null,
-                    "PaymentMeans" => value.Deserialize<Draft<PaymentAnnotationDto>>(Json)?.Data != null,
-                    "Sellers" => value.Deserialize<Draft<SellerAnnotationDto>>(Json)?.Data != null,
-                    "Buyers" => value.Deserialize<Draft<BlazorBuyerAnnotationDto>>(Json)?.Data != null,
+                    "Invoices" => value.Deserialize<Draft<InvoiceDtoInfo>>(Json)?.IsValid() == true,
+                    "PaymentMeans" => value.Deserialize<Draft<BlazorPaymentAnnotationDto>>(Json)?.IsValid() == true,
+                    "Sellers" => value.Deserialize<Draft<BlazorSellerAnnotationDto>>(Json)?.IsValid() == true,
+                    "Buyers" => value.Deserialize<Draft<BlazorBuyerAnnotationDto>>(Json)?.IsValid() == true,
                     _ => false
                 },
             _ => false

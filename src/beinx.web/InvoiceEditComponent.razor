@@ -1,4 +1,4 @@
-@using BlazorInvoice.Pdf
+@using beinx.pdf
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.JSInterop
 @using beinx.shared
@@ -16,17 +16,26 @@
 @inject IToastService ToastService
 
 <div class="container-fluid mt-2 mb-5">
-	@if (IsLoading)
+	<DraftNotice Recovery="@HasNotice" Invalid="@InvalidDraft" Busy="@Busy" Error="@(RetryAction != null)"
+        Status="@(Session?.Status ?? DraftStatus.None)" When="@(Recovery?.UpdatedAt ?? Session?.SavedAt ?? default)"
+        Resume="Resume" Discard="DiscardNotice" Cancel="CancelEdit" Retry="Retry" />
+    @if (missing)
+    {
+        <p role="alert">@Loc["DraftUnavailable"]</p>
+    }
+    else if (IsLoading)
 	{
 		<p><em>Loading ...</em></p>
 	}
-	else
+	else if (IsEditing)
 	{
+        <fieldset disabled="@(Busy || exporting)" @key="EditContext">
 		<div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-2 mb-3">
 			<div>
-				<h2 class="mb-0">@editOrCreateText</h2>
+				<h2 class="mb-0">@Loc[CurrentDraft.IsNew ? "Create New Invoice" : "Edit Invoice"]</h2>
 			</div>
-			@if (!prerequisitesSatisfied)
+			<button type="button" class="btn btn-outline-secondary" @onclick="CancelEdit">@Loc["Cancel"]</button>
+            @if (!prerequisitesSatisfied)
 			{
 				<div>
 					<button type="button" class="btn btn-sm btn-outline-light w-100 w-sm-auto" @onclick="CreateSampleInvoice">
@@ -51,8 +60,8 @@
 									SelectOrCreateLabel="@Loc["Select or Create Seller"]"
 									EditLabel="@Loc["Edit Seller"]"
 									DeleteLabel="@Loc["Delete"]"
-									OnSelectOrCreate="() => sellerSelectModal?.Show(null)"
-									OnEdit="(id) => sellerSelectModal?.Show(id)"
+									OnSelectOrCreate="() => sellerSelectModal!.Show(null)"
+									OnEdit="(id) => sellerSelectModal!.Show(id)"
 									OnDelete="HandleSellerDelete" />
 
 					<EntitySelector DisplayName="@CurrentDraft.Data.InvoiceDto.BuyerParty.DisplayName()"
@@ -60,8 +69,8 @@
 									SelectOrCreateLabel="@Loc["Select or Create Buyer"]"
 									EditLabel="@Loc["Edit Buyer"]"
 									DeleteLabel="@Loc["Delete"]"
-									OnSelectOrCreate="() => buyerSelectModal?.Show(null)"
-									OnEdit="(id) => buyerSelectModal?.Show(id)"
+									OnSelectOrCreate="() => buyerSelectModal!.Show(null)"
+									OnEdit="(id) => buyerSelectModal!.Show(id)"
 									OnDelete="HandleBuyerDelete" />
 
 					<EntitySelector DisplayName="@CurrentDraft.Data.InvoiceDto.PaymentMeans.AccountLabel()"
@@ -69,8 +78,8 @@
 									SelectOrCreateLabel="@Loc["Select or Create Payment Means"]"
 									EditLabel="@Loc["Edit Payment Means"]"
 									DeleteLabel="@Loc["Delete"]"
-									OnSelectOrCreate="() => paymentsSelectModal?.Show(null)"
-									OnEdit="(id) => paymentsSelectModal?.Show(id)"
+									OnSelectOrCreate="() => paymentsSelectModal!.Show(null)"
+									OnEdit="(id) => paymentsSelectModal!.Show(id)"
 									OnDelete="HandlePaymentDelete" />
 				</div>
 				<hr />
@@ -78,15 +87,15 @@
 				{
 					<CascadingValue Value="EditContext" Name="invoiceEditContext">
 						<div>
-							<InvoiceForm Invoice="@CurrentDraft.Data.InvoiceDto"
+							<InvoiceForm Draft="CurrentDraft"
 										 OnCodeListRequested="HandleCodeListRequest" />
 						</div>
 						<hr />
 						<div>
 							<fieldset disabled="@CurrentDraft.Data.InvoiceDto.HasDeclaredAmounts()">
-							<InvoiceLinesSection Invoice="@CurrentDraft.Data.InvoiceDto"
+							<InvoiceLinesSection Draft="CurrentDraft"
 												 OnCodeListRequested="HandleCodeListRequest"
-												 OnInvoiceChanged="@(e => SaveDraftAsync())" />
+												 OnInvoiceChanged="() => Changed()" />
 							</fieldset>
 						</div>
 					</CascadingValue>
@@ -97,24 +106,25 @@
 			<div class="col-12 col-lg-7">
 				@if (prerequisitesSatisfied)
 				{
-					var (canPreviewPdf, canConvert) = InvoiceConversion.PreviewOptions(CurrentDraft.Data.InvoiceDto);
+					var (canPreviewPdf, canConvert) = previewOptions;
+					var hasLines = CurrentDraft.Data.InvoiceDto.InvoiceLines.Count > 0;
 					<!-- Action Buttons - Sticky on desktop, normal on mobile -->
 					<div class="sticky-lg-top mt-2" style="top: 70px;">
 						<!-- Save & Export Buttons -->
 						<div class="d-flex flex-column flex-sm-row gap-2 mb-3 p-2 border rounded bg-dark-subtle">
 							<button type="button" class="btn btn-outline-success flex-grow-1"
-									@onclick="Save">
+									disabled="@UnfinishedInput" @onclick="Save">
 								@Loc["Save"]
 							</button>
 							<button type="button" class="btn btn-outline-warning flex-grow-1"
-									disabled="@(exportType != ExportType.Xml && !canPreviewPdf)" @onclick="Export">
+									disabled="@(UnfinishedInput || !hasLines || (exportType != ExportType.Xml && !canPreviewPdf))" @onclick="Export">
 								@Loc["Export"]
 							</button>
 						</div>
 
-						@if (!canPreviewPdf && CurrentDraft.Data.InvoiceDto.InvoiceLines.Count > 0)
+						@if (!canPreviewPdf || !hasLines)
 						{
-							<p class="alert alert-info">@Loc["ConversionUnavailable"]</p>
+							<p class="alert alert-info">@Loc[canPreviewPdf ? "ExportNeedsLines" : "ConversionUnavailable"]</p>
 						}
 						<!-- PDF Toggle -->
 						<div class="mb-2">
@@ -122,7 +132,7 @@
 									type="button"
 									disabled="@(!canPreviewPdf)" @onclick="e => ShowPdfComponent = !ShowPdfComponent">
 								<span>
-									@if (ShowPdfComponent && canPreviewPdf)
+									@if (ShowPdfComponent && canPreviewPdf && pdfOptions != null)
 									{
 										<i class="bi bi-chevron-double-up"></i>
 										<span>@Loc["Hide PDF"]</span>
@@ -135,10 +145,11 @@
 								</span>
 							</button>
 						</div>
-						@if (ShowPdfComponent && canPreviewPdf)
+						@if (ShowPdfComponent && canPreviewPdf && pdfOptions != null)
 						{
 							<div class="mt-2 mb-3">
-								<InvoicePdfComponent @ref="invoicePdfComponent" Invoice="CurrentDraft.Data.InvoiceDto" />
+								<InvoicePdfComponent @key="(Language, pdfOptions, CurrentDraft.Data)" @ref="invoicePdfComponent"
+													 Options="pdfOptions" Invoice="CurrentDraft.Data.InvoiceDto" />
 							</div>
 						}
 
@@ -260,13 +271,14 @@
 				}
 			</div>
 		</div>
-		<PaymentsSelectModal @ref="paymentsSelectModal" SelectedPaymentId="CurrentDraft.Data.PaymentId"
+		</fieldset>
+		<PaymentsSelectModal @ref="paymentsSelectModal"
 							 OnCodeListRequested="HandleCodeListRequest"
 							 OnPaymentSelected="OnPaymentSelected" />
-		<SellerSelectModal @ref="sellerSelectModal" SelectedSellerId="CurrentDraft.Data.SellerId"
+		<SellerSelectModal @ref="sellerSelectModal"
 						   OnCodeListRequested="HandleCodeListRequest"
 						   OnSellerSelected="OnSellerSelected" />
-		<BuyerSelectModal @ref="buyerSelectModal" SelectedBuyerId="CurrentDraft.Data.BuyerId"
+		<BuyerSelectModal @ref="buyerSelectModal"
 						  OnCodeListRequested="HandleCodeListRequest"
 						  OnBuyerSelected="OnBuyerSelected" />
 		<CodeListModal @ref="codeListModal" OnSelected="HandleCodeSelected" />
@@ -289,9 +301,8 @@
 		&& CurrentDraft.Data.SellerId > 0
 		&& CurrentDraft.Data.BuyerId > 0;
 
-	private string editOrCreateText = string.Empty;
-
 	private ExportType exportType;
+	private InvoiceOptions? pdfOptions;
 	private ZugferdRelease release;
 	private bool ShowPdfComponent = true;
 	private bool ShowJsonComponent = false;
@@ -303,78 +314,86 @@
 	private ValidationFormat validationFormat = ValidationFormat.XRechnung;
 	private bool isValidating;
 
-	protected override async Task OnInitializedAsync()
-	{
-		var config = await Config.GetConfig();
-		exportType = config.ExportType;
-		release = config.ZugferdRelease;
-		if (SelectedInvoiceId.HasValue)
-		{
-			var entity = await InvoiceRepository.GetByIdAsync(SelectedInvoiceId.Value);
-			if (entity != null)
-			{
-				EditItem(SelectedInvoiceId.Value, entity.Info);
-			}
-		}
-		else
-		{
-			var dto = CreateNewDto();
-			EditItem(0, dto);
-		}
-		await base.OnInitializedAsync();
-		SelectedInvoiceId = CurrentDraft.EntityId;
-		editOrCreateText = SelectedInvoiceId.HasValue ? Loc["Edit Invoice"] : Loc["Create New Invoice"];
-	}
+	private bool missing, exporting;
+    private (bool Pdf, bool Cii) previewOptions;
+    private CancellationTokenSource? previewDelay;
 
-	private void OnPaymentSelected(PaymentMeansEntity args)
+    protected override async Task OnInitializedAsync()
+    {
+        var config = await Config.GetConfig();
+        exportType = config.ExportType;
+        release = config.ZugferdRelease;
+        var entity = SelectedInvoiceId is int id ? await InvoiceRepository.GetByIdAsync(id) : null;
+        missing = SelectedInvoiceId.HasValue && entity == null;
+        if (!missing)
+        {
+            pdfOptions = config.ToInvoiceOptions(isPaid: entity?.IsPaid == true);
+            await EditItem(SelectedInvoiceId, entity?.Info ?? CreateNewDto());
+        }
+        IsLoading = false;
+    }
+
+    protected override Task CancelEdit()
+    {
+        Navigation.NavigateTo("invoices");
+        return Task.CompletedTask;
+    }
+
+    private void OnPaymentSelected(PaymentMeansEntity args)
 	{
 		CurrentDraft.Data.PaymentId = args.Id ?? 0;
 		CurrentDraft.Data.InvoiceDto.PaymentMeans = args.Payment;
 		StateHasChanged();
-		_ = SaveDraftAsync();
+		Changed();
 	}
 
-	private void OnSellerSelected(PartyEntity<SellerAnnotationDto> args)
+	private void OnSellerSelected(PartyEntity<BlazorSellerAnnotationDto> args)
 	{
 		CurrentDraft.Data.SellerId = args.Id ?? 0;
-		CurrentDraft.Data.InvoiceDto.SellerParty = args.Party;
-		CurrentDraft.Data.InvoiceDto.EmbedSellerLogo(args.Logo);
+		CurrentDraft.Data.InvoiceDto.ReplaceSeller(args.Party, args.Logo);
 		StateHasChanged();
-		_ = SaveDraftAsync();
+		Changed();
 	}
 
 	private void OnBuyerSelected(PartyEntity<BlazorBuyerAnnotationDto> args)
 	{
+		// Editing this buyer's master data must preserve the invoice-specific BT-10.
+		if (args.Id is > 0 && args.Id == CurrentDraft.Data.BuyerId)
+			args.Party.BuyerReference = CurrentDraft.Data.InvoiceDto.BuyerParty.BuyerReference;
 		CurrentDraft.Data.BuyerId = args.Id ?? 0;
 		CurrentDraft.Data.InvoiceDto.BuyerParty = args.Party;
 		StateHasChanged();
-		_ = SaveDraftAsync();
+		Changed();
 	}
 
 	private void HandleSellerDelete()
 	{
 		CurrentDraft.Data.SellerId = 0;
-		CurrentDraft.Data.InvoiceDto.SellerParty = new();
-		_ = SaveDraftAsync();
+		CurrentDraft.Data.InvoiceDto.ReplaceSeller(new(), null);
+		Changed();
 	}
 
 	private void HandleBuyerDelete()
 	{
 		CurrentDraft.Data.BuyerId = 0;
 		CurrentDraft.Data.InvoiceDto.BuyerParty = new();
-		_ = SaveDraftAsync();
+		Changed();
 	}
 
 	private void HandlePaymentDelete()
 	{
 		CurrentDraft.Data.PaymentId = 0;
 		CurrentDraft.Data.InvoiceDto.PaymentMeans = new();
-		_ = SaveDraftAsync();
+		Changed();
 	}
 
+    private bool UnfinishedInput => CurrentDraft.PendingLine != null || CurrentDraft.InvalidTax != null;
+
 	private async Task<bool> Save()
-	{
-		try
+    {
+        if (Busy || Session == null || UnfinishedInput) return false;
+        Busy = true;
+        try
 		{
 			var dto = CurrentDraft.Data.InvoiceDto;
 			if (!dto.BuyerParty.HasEndpoint() || !dto.SellerParty.HasEndpoint())
@@ -388,19 +407,17 @@
 				return false;
 			}
 			dto.UpdateAmount();
-			if (SelectedInvoiceId.HasValue && SelectedInvoiceId.Value > 0)
-			{
-				await UpdateAsync(SelectedInvoiceId.Value, CurrentDraft.Data);
-				await Drafts.Clear(DraftRepository, SelectedInvoiceId.Value);
-			}
-			else
-			{
-				var newId = await CreateAsync(CurrentDraft.Data);
-				SelectedInvoiceId = newId;
-				CurrentDraft.EntityId = newId;
-				await Drafts.Clear(DraftRepository, 0);
-			}
-			ToastService.ShowSuccess(Loc["Invoice saved successfully."]);
+			var created = CurrentDraft.IsNew;
+            var saved = await Session.Commit();
+            if (saved == null)
+            {
+                RetryAction = async () => await Save();
+                return false;
+            }
+            CurrentDraft.EntityId = saved.Value;
+            StartEditing();
+            if (created) Navigation.NavigateTo($"invoice/{saved.Value}", replace: true);
+            ToastService.ShowSuccess(Loc["Invoice saved successfully."]);
 			return true;
 		}
 		catch (InvoiceDataException ex)
@@ -419,14 +436,17 @@
 			ToastService.ShowError(Loc["An error occurred while saving the invoice: {0}", Loc[ex.Message]]);
 			return false;
 		}
-	}
+        finally { Busy = false; }
+    }
 
-	public async Task Export()
-	{
+    public async Task Export()
+    {
+        if (Busy || exporting) return;
+        exporting = true;
 		try
 		{
 			if (IsEditing && !await Save()) return;
-			var exportResult = await InvoiceService.ExportInvoice(SelectedInvoiceId ?? 0);
+			var exportResult = await InvoiceService.ExportInvoice(CurrentDraft.EntityId ?? 0);
 			if (exportResult.FinalizeResult is null)
 			{
 				ToastService.ShowError(Loc[exportResult.Error ?? "Unexpected Error"]);
@@ -438,9 +458,10 @@
 		{
 			ToastService.ShowError(Loc["An error occurred while exporting the invoice: {0}", ex.Message]);
 		}
-	}
+        finally { exporting = false; }
+    }
 
-	private async Task Download(string fileName, string mimeType, byte[] blob)
+    private async Task Download(string fileName, string mimeType, byte[] blob)
 	{
 		var stream = new MemoryStream(blob);
 		using var streamRef = new DotNetStreamReference(stream);
@@ -489,25 +510,47 @@
 		}
 	}
 
-	protected override async Task SaveDraftAsync()
-	{
-		invoiceValidationResult = null;
-		if (ShowValidation) CheckTarget();
-		else ClearFindings();
-		UpdateVisuals();
-		await base.SaveDraftAsync();
-	}
+	protected override void Changed(bool immediate = true)
+    {
+        base.Changed(immediate);
+        invoiceValidationResult = null;
+        ClearFindings();
+        CancelPreview();
+        previewDelay = new();
+        _ = RefreshPreview(previewDelay.Token);
+    }
 
-	protected override Task<List<InvoiceEntity>> GetAllAsync()
+    private async Task RefreshPreview(CancellationToken token)
+    {
+        try
+        {
+            await Task.Delay(1000, token);
+            if (token.IsCancellationRequested || !IsEditing) return;
+            previewOptions = InvoiceConversion.PreviewOptions(CurrentDraft.Data.InvoiceDto);
+            UpdateVisuals();
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+    }
+
+    private void CancelPreview()
+    {
+        previewDelay?.Cancel();
+        previewDelay?.Dispose();
+        previewDelay = null;
+    }
+
+    public override void Dispose()
+    {
+        CancelPreview();
+        base.Dispose();
+    }
+
+    protected override InvoiceDtoInfo GetData(InvoiceEntity item) => item.Info;
+    protected override Task<List<InvoiceEntity>> GetAllAsync()
 	{
 		return Task.FromResult(new List<InvoiceEntity>());
 	}
-
-	protected override Task<int> CreateAsync(InvoiceDtoInfo dto)
-		=> InvoiceRepository.CreateAsync(dto);
-
-	protected override Task UpdateAsync(int id, InvoiceDtoInfo dto)
-		=> InvoiceRepository.UpdateAsync(id, dto);
 
 	protected override Task DeleteAsync(int id)
 		=> InvoiceRepository.DeleteAsync(id);
@@ -529,9 +572,9 @@
 				GlobalTax = 0,
 				PayableAmount = 0,
 				PaymentTermsNote = "",
-				SellerParty = new SellerAnnotationDto(),
+				SellerParty = new BlazorSellerAnnotationDto(),
 				BuyerParty = new BlazorBuyerAnnotationDto(),
-				PaymentMeans = new PaymentAnnotationDto(),
+				PaymentMeans = new(),
 				InvoiceLines = []
 			},
 			SellerId = 0,
@@ -542,44 +585,27 @@
 
 	protected override int GetEntityId(InvoiceEntity entity) => entity.Id ?? 0;
 
-	protected override async Task AfterCreatedAsync(int id, InvoiceDtoInfo dto)
-	{
-		Items.Add(new InvoiceEntity
-		{
-			Id = id,
-			Info = dto,
-			Year = dto.InvoiceDto.IssueDate.Year,
-			IsPaid = false,
-			IsImported = false,
-			UpdatedAt = DateTime.UtcNow
-		});
-		await InvokeAsync(StateHasChanged);
-	}
+    private async Task CreateSampleInvoice()
+    {
+        if (Busy || Session == null) return;
+        Busy = true;
+        try
+        {
+            if (!await Guard.Leave(Session)) return;
+            var result = await InvoiceService.ImportSampleDto();
+            if (result.Info is null)
+            {
+                ToastService.ShowError(result.Error ?? "Import failed.");
+                if (!Drafts.Active.Contains(Session)) StartEditing();
+                return;
+            }
+            EndEditing();
+            Navigation.NavigateTo($"invoice/{result.Id}", replace: true);
+        }
+        finally { Busy = false; }
+    }
 
-	protected override async Task AfterUpdatedAsync(int id, InvoiceDtoInfo dto)
-	{
-		await InvokeAsync(StateHasChanged);
-		UpdateVisuals();
-	}
-
-	private async Task CreateSampleInvoice()
-	{
-		var result = await InvoiceService.ImportSampleDto();
-		if (result.Info is null)
-		{
-			ToastService.ShowError(result.Error ?? "Import failed.");
-			return;
-		}
-		SelectedInvoiceId = result.Id;
-		EditItem(SelectedInvoiceId.Value, result.Info);
-		sellerSelectModal?.LoadItemsAsync();
-		buyerSelectModal?.LoadItemsAsync();
-		paymentsSelectModal?.LoadItemsAsync();
-		await InvokeAsync(StateHasChanged);
-		UpdateVisuals();
-	}
-
-	private void UpdateVisuals()
+    private void UpdateVisuals()
 	{
 		invoicePdfComponent?.Update(CurrentDraft.Data.InvoiceDto);
 		invoiceXmlComponent?.Update(CurrentDraft.Data.InvoiceDto);

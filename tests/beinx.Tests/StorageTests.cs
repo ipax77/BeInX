@@ -11,7 +11,7 @@ using System.Text.Json;
 namespace beinx.Tests;
 
 [TestClass]
-public sealed class StorageTests
+public sealed partial class StorageTests
 {
     private sealed class Factory(SqliteConnection connection) : IDbContextFactory<BeInXDbContext>
     {
@@ -41,7 +41,9 @@ public sealed class StorageTests
     {
         internal readonly TaskCompletionSource Pending = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal readonly List<string> Writes = [];
-        public Task<DraftState<string>?> LoadDraftAsync() => throw new NotSupportedException();
+        public string Table => "Test";
+        public Task<int> SaveEditorAsync(DraftState<string> draft) => throw new NotSupportedException();
+        public Task<Draft<string>?> LoadDraftAsync(int? id) => throw new NotSupportedException();
         public async Task SaveDraftAsync(DraftState<string> draft)
         {
             if (draft.Data == "failure") throw new IOException();
@@ -53,6 +55,16 @@ public sealed class StorageTests
             Writes.Add("clear");
             return Task.CompletedTask;
         }
+    }
+
+    [TestMethod]
+    [DataRow(1, InvoiceLayout.Minimal)]
+    [DataRow(2, InvoiceLayout.Classic)]
+    public void ExistingPdfLayoutNumbersKeepTheirAppearance(int value, InvoiceLayout expected)
+    {
+        var config = JsonSerializer.Deserialize<AppConfigDto>(
+            $"{{\"pdfLayout\":{value}}}", InvoiceJson.Options)!;
+        Assert.AreEqual(new InvoiceOptions { Layout = expected }, config.ToInvoiceOptions());
     }
 
     [TestMethod]
@@ -188,6 +200,7 @@ public sealed class StorageTests
         var info = new InvoiceDtoInfo { InvoiceDto = dto };
         int id = await invoices.CreateAsync(info, true);
         var reopened = (await invoices.GetByIdAsync(id))!.Info;
+        Assert.AreEqual((false, false), InvoiceConversion.PreviewOptions(reopened.InvoiceDto));
         reopened.InvoiceDto.BuyerParty.BuyerReference = "New reference";
         reopened.InvoiceDto.GlobalTax = 19.00m; // Same rate with a different decimal scale.
         reopened.InvoiceDto.UpdateAmount();
@@ -198,7 +211,7 @@ public sealed class StorageTests
         await invoices.ClearAsync();
         await invoices.ClearDraftAsync(id);
         await store.Write((await BackupData.Decode(file)).Replace);
-        Assert.AreEqual("c/o test", (await invoices.LoadDraftAsync())!.Data.InvoiceDto.BuyerParty.AdditionalStreetName);
+        Assert.AreEqual("c/o test", (await invoices.LoadDraftAsync(id))!.Data.InvoiceDto.BuyerParty.AdditionalStreetName);
         var saved = (await invoices.GetByIdAsync(id))!.Info;
         Assert.AreEqual("New reference", saved.InvoiceDto.BuyerParty.BuyerReference);
         Assert.AreEqual("Keep me", saved.InvoiceDto.AdditionalNotes.Single());
@@ -243,11 +256,11 @@ public sealed class StorageTests
         var dto = new BlazorInvoiceDto { Id = "Draft" };
         var info = new InvoiceDtoInfo { InvoiceDto = dto };
         await invoices.SaveDraftAsync(new(0, info));
-        var draft = (await invoices.LoadDraftAsync())!.Data.InvoiceDto;
+        var draft = (await invoices.LoadDraftAsync(0))!.Data.InvoiceDto;
         Assert.AreEqual(default, draft.IssueDate);
         Assert.IsEmpty(draft.InvoiceLines);
         Assert.Throws<InvoiceDataException>(draft.UpdateAmount);
-        Assert.AreEqual("Draft", (await invoices.LoadDraftAsync())!.Data.InvoiceDto.Id);
+        Assert.AreEqual("Draft", (await invoices.LoadDraftAsync(0))!.Data.InvoiceDto.Id);
         info.InvoiceDto = MapTests.GetInvoiceAnnDto();
         info.InvoiceDto.UpdateAmount();
         var id = await invoices.CreateAsync(info);
@@ -282,7 +295,7 @@ public sealed class StorageTests
             Id = "Attachment", FileName = "notes.pdf", MimeCode = "application/pdf", Content = "AQID"
         });
         await invoices.SaveDraftAsync(new(id, info));
-        await invoices.UpdateAsync(id, (await invoices.LoadDraftAsync())!.Data);
+        await invoices.UpdateAsync(id, (await invoices.LoadDraftAsync(id))!.Data);
         var backup = await store.Read(BackupData.Snapshot);
         using var file = new MemoryStream(Encoding.ASCII.GetBytes(await backup.Encode()));
         await invoices.ClearAsync();
@@ -347,14 +360,21 @@ public sealed class StorageTests
         var buyers = new BuyerRepository(store);
         var sellers = new SellerRepository(store);
         var payments = new PaymentsRepository(store);
+        dto.PaymentMeans.BankName = "  Example Bank  ";
+        dto.SellerParty.PdfSubtitle = "IT Dienstleistungen";
         var config = new ConfigService(store);
         var info = new InvoiceDtoInfo
         {
             InvoiceDto = dto, BuyerId = await buyers.CreateAsync(dto.BuyerParty),
             SellerId = await sellers.CreateAsync(dto.SellerParty), PaymentId = await payments.CreateAsync(dto.PaymentMeans)
         };
+        await payments.SaveDraftAsync(new(info.PaymentId, dto.PaymentMeans));
         await sellers.SetPartyLogo(info.SellerId, new() { Id = "logo", Content = "YWJjZA==" });
-        await config.UpdateConfig(new() { CultureName = "de" });
+        await config.UpdateConfig(new()
+        {
+            CultureName = "de", PdfLayout = InvoiceLayout.Studio, ShowPaymentQrCode = true,
+            AccentColor = "#AF45CE", ShowDecorations = false, ShowPageNumbers = false
+        });
         var id = await invoices.CreateAsync(info);
         await invoices.SaveDraftAsync(new(id, info));
         await invoices.FinalizeAsync(id, new(DateTime.UtcNow, "hash", [1, 2, 3]));
@@ -370,13 +390,31 @@ public sealed class StorageTests
         await payments.Clear();
         await buyers.Clear();
         await invoices.ClearDraftAsync(id);
+        await payments.ClearDraftAsync(info.PaymentId);
         await config.UpdateConfig(new());
         await store.Write(data.Replace);
-        Assert.AreEqual("de", (await config.GetConfig()).CultureName);
+        var restoredConfig = await config.GetConfig();
+        Assert.AreEqual("de", restoredConfig.CultureName);
+        Assert.AreEqual(InvoiceLayout.Studio, restoredConfig.PdfLayout);
+        Assert.AreEqual("#AF45CE", restoredConfig.AccentColor);
+        Assert.IsFalse(restoredConfig.ShowDecorations);
+        Assert.IsFalse(restoredConfig.ShowPageNumbers);
+        Assert.IsTrue(restoredConfig.ShowPaymentQrCode);
         Assert.AreEqual("YWJjZA==", (await sellers.GetAllAsync()).Single().Logo!.Content);
-        Assert.AreEqual(dto.PaymentMeans.Iban, (await payments.GetAllAsync()).Single().Payment.Iban);
+        Assert.AreEqual("IT Dienstleistungen", (await sellers.GetAllAsync()).Single().Party.PdfSubtitle);
+        Assert.AreEqual("IT Dienstleistungen", (await invoices.LoadDraftAsync(id))!.Data.InvoiceDto.SellerParty.PdfSubtitle);
+        Assert.AreEqual("IT Dienstleistungen", (await invoices.GetByIdAsync(id))!.Info.InvoiceDto.SellerParty.PdfSubtitle);
+        var payment = (await payments.GetAllAsync()).Single().Payment;
+        Assert.AreEqual(dto.PaymentMeans.Iban, payment.Iban);
+        Assert.AreEqual("Example Bank", payment.BankName);
+        Assert.AreEqual("Example Bank", (await payments.LoadDraftAsync(info.PaymentId))!.Data.BankName);
+        Assert.AreEqual("Example Bank", (await invoices.LoadDraftAsync(id))!.Data.InvoiceDto.PaymentMeans.BankName);
+        payment.BankName = null;
+        await payments.UpdateAsync(new() { Id = info.PaymentId, Payment = payment });
+        Assert.IsNull((await payments.GetAllAsync()).Single().Payment.BankName);
+        Assert.AreEqual("Example Bank", (await invoices.GetByIdAsync(id))!.Info.InvoiceDto.PaymentMeans.BankName);
         Assert.AreEqual(info.BuyerId, (await buyers.GetAllAsync()).Single().Id);
-        Assert.AreEqual(info.SellerId, (await invoices.LoadDraftAsync())!.Data.SellerId);
+        Assert.AreEqual(info.SellerId, (await invoices.LoadDraftAsync(id))!.Data.SellerId);
         CollectionAssert.AreEqual(new byte[] { 1, 2, 3 }, (await invoices.GetByIdAsync(id))!.FinalizeResult!.Blob);
         var second = await invoices.CreateAsync(info);
         Assert.IsGreaterThan(id, second);
@@ -409,15 +447,20 @@ public sealed class StorageTests
         using var file = new MemoryStream(Encoding.ASCII.GetBytes(Convert.ToBase64String(compressed.ToArray())));
         var backup = await BackupData.Decode(file);
         await store.Write(backup.Replace);
-        Assert.AreEqual("es", (await new ConfigService(store).GetConfig()).CultureName);
-        Assert.AreEqual("Unfinished", (await new BuyerRepository(store).LoadDraftAsync())!.Data.Name);
+        var restoredConfig = await new ConfigService(store).GetConfig();
+        Assert.AreEqual("es", restoredConfig.CultureName);
+        Assert.AreEqual(new InvoiceOptions(), restoredConfig.ToInvoiceOptions());
+        Assert.IsFalse(restoredConfig.ShowPaymentQrCode);
+        Assert.AreEqual("Unfinished", (await new BuyerRepository(store).LoadDraftAsync(null))!.Data.Name);
         Assert.AreEqual(123, (await invoices.GetPageAsync(new() { Search = "sult", Year = 2025, IsPaid = true })).Items.Single().Id);
         var info = (await invoices.GetByIdAsync(123))!.Info;
         Assert.AreEqual("YWJjZA==", info.InvoiceDto.AdditionalDocumentReferences.Single().Content);
         Assert.AreEqual("123/456", info.InvoiceDto.SellerParty.LocalTaxNumber());
         Assert.IsNull(info.InvoiceDto.SellerParty.CompanyId);
+        Assert.IsNull(info.InvoiceDto.PaymentMeans.BankName);
+        Assert.IsNull((await new PaymentsRepository(store).GetAllAsync()).Single().Payment.BankName);
         Assert.AreEqual("Suite 12", info.InvoiceDto.BuyerParty.AdditionalStreetName);
-        Assert.AreEqual("Floor 3", (await new BuyerRepository(store).LoadDraftAsync())!.Data.AdditionalStreetName);
+        Assert.AreEqual("Floor 3", (await new BuyerRepository(store).LoadDraftAsync(null))!.Data.AdditionalStreetName);
         Assert.AreEqual(17, info.BuyerId);
         Assert.AreEqual(124, await invoices.CreateAsync(info));
     }

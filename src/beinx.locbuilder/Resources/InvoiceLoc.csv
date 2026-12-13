@@ -134,6 +134,17 @@ EmbedPDF;Embed invoice as PDF in the XML document.;Rechnung als PDF im XML-Dokum
 Validate XML;Validate XML;XML validieren;Validar XML;Valider XML
 ValidateXML;Validate locally before export. ZUGFeRD 2.6 always requires local validation.;Vor Export lokal prüfen. ZUGFeRD 2.6 wird immer lokal geprüft.;Validar localmente antes de exportar. ZUGFeRD 2.6 siempre se valida localmente.;Valider localement avant l’export. ZUGFeRD 2.6 est toujours validé localement.
 ExemptionReason;VAT exemption reason (BT-120);Grund der Steuerbefreiung (BT-120);Motivo de exención del IVA (BT-120);Motif d’exonération de TVA (BT-120)
+PdfLayout;PDF layout;PDF-Layout;Diseño del PDF;Mise en page du PDF
+PdfLayoutPreview;Preview selected layout;Ausgewähltes Layout ansehen;Vista previa del diseño seleccionado;Aperçu de la mise en page sélectionnée
+PdfMinimal;Minimal – Time columns;Minimal – Zeitspalten;Minimal – Columnas de horas;Minimal – Horaires en colonnes
+PdfClassic;Classic – Times below items;Classic – Zeiten unter Positionen;Classic – Horas bajo cada línea;Classic – Horaires sous le libellé
+PdfStudio;Studio – Color banner;Studio – Farbiger Kopfbereich;Studio – Cabecera de color;Studio – Bandeau coloré
+PdfAccent;Accent color;Akzentfarbe;Color de acento;Couleur d’accentuation
+PdfReset;Reset;Zurücksetzen;Restablecer;Réinitialiser
+PdfDecorations;Show decorations;Verzierungen anzeigen;Mostrar adornos;Afficher les ornements
+PdfPages;Show page numbers;Seitenzahlen anzeigen;Mostrar números de página;Afficher les numéros de page
+ShowPaymentQrCode;Show payment QR code;Zahlungs-QR-Code anzeigen;Mostrar código QR de pago;Afficher le code QR de paiement
+PaymentQrDescription;Add a SEPA QR code to unpaid EUR invoices with an account holder and valid bank details.;Fügt unbezahlten EUR-Rechnungen mit Kontoinhaber und gültiger Bankverbindung einen SEPA-QR-Code hinzu.;Añade un código QR SEPA a las facturas pendientes en euros con titular y datos bancarios válidos.;Ajoute un code QR SEPA aux factures impayées en euros si le titulaire du compte est indiqué et les coordonnées bancaires sont valides.
 ZugferdRelease;ZUGFeRD export version;ZUGFeRD-Exportversion;Versión de exportación ZUGFeRD;Version d’export ZUGFeRD
 ChooseSource;These versions share an identifier. Select the version used by the sender.;Diese Versionen haben dieselbe Kennung. Wählen Sie die Version des Absenders.;Estas versiones comparten identificador. Seleccione la versión del emisor.;Ces versions partagent un identifiant. Choisissez la version de l’émetteur.
 MappingFailed;The XML is valid but some fields cannot be imported.;Das XML ist gültig, aber einige Felder können nicht importiert werden.;El XML es válido, pero no se pueden importar algunos campos.;Le XML est valide, mais certains champs ne peuvent pas être importés.
@@ -180,7 +191,27 @@ ExportPdf;Export only PDF file.;Nur PDF-Datei exportieren.;Exportar solo archivo
 ExportPdfA3;Export PDF with embedded XML for ZUGFeRD compatibility (PDF/A3b).;PDF mit eingebettetem XML für ZUGFeRD-Kompatibilität exportieren (PDF/A3b).;Exportar PDF con XML incrustado para compatibilidad con ZUGFeRD (PDF/A3b).;Exporter le PDF avec XML intégré pour compatibilité ZUGFeRD (PDF/A3b).
 Parse;Parse;Parsen;Analizar;Analyser
 Clear;Clear;Löschen;Limpiar;Effacer
-DraftRestore;A draft was found. Restore it?;Es wurde ein Entwurf gefunden. Wiederherstellen?;Se encontró un borrador. ¿Restaurarlo?;Un brouillon a été trouvé. Le restaurer ?
+UnfinishedDrafts;Unfinished drafts;Offene Entwürfe;Borradores pendientes;Brouillons en cours
+ResumeDraft;Resume draft;Entwurf fortsetzen;Continuar borrador;Reprendre le brouillon
+DiscardDraft;Discard draft;Entwurf verwerfen;Descartar borrador;Supprimer le brouillon
+KeepDraft;Keep draft;Entwurf behalten;Conservar borrador;Conserver le brouillon
+KeepBoth;Keep both drafts;Beide Entwürfe behalten;Conservar ambos borradores;Conserver les deux brouillons
+DiscardBoth;Discard both;Beide verwerfen;Descartar ambos;Supprimer les deux
+StayEditing;Stay;Hier bleiben;Quedarme;Rester
+DraftLabel;Draft;Entwurf;Borrador;Brouillon
+DraftToday;Today, {0};Heute, {0};Hoy, {0};Aujourd’hui, {0}
+DraftYesterday;Yesterday, {0};Gestern, {0};Ayer, {0};Hier, {0}
+ShowDrafts;Show all;Alle anzeigen;Mostrar todos;Tout afficher
+UnnamedDraft;Untitled;Ohne Titel;Sin título;Sans titre
+DraftLeaveTitle;You have unsaved changes;Ungespeicherte Änderungen;Cambios sin guardar;Modifications non enregistrées
+DraftLeave;Keep your changes for later? ({0});Änderungen für später behalten? ({0});¿Conservar los cambios para más tarde? ({0});Conserver les modifications pour plus tard ? ({0})
+DraftAvailable;An unfinished draft from {0} is available.;Ein Entwurf vom {0} ist verfügbar.;Hay un borrador del {0} disponible.;Un brouillon du {0} est disponible.
+DraftUnavailable;This draft or its original record is unavailable.;Der Entwurf oder der ursprüngliche Eintrag ist nicht verfügbar.;El borrador o el registro original no está disponible.;Ce brouillon ou son enregistrement d’origine est indisponible.
+DraftSaving;Saving draft…;Entwurf wird gespeichert…;Guardando borrador…;Enregistrement du brouillon…
+DraftSaved;Draft saved at {0};Entwurf um {0} gespeichert;Borrador guardado a las {0};Brouillon enregistré à {0}
+DraftFailed;Draft could not be saved.;Entwurf konnte nicht gespeichert werden.;No se pudo guardar el borrador.;Impossible d’enregistrer le brouillon.
+DraftActionFailed;The operation failed. Please try again.;Der Vorgang ist fehlgeschlagen. Bitte erneut versuchen.;La operación ha fallado. Inténtelo de nuevo.;L’opération a échoué. Veuillez réessayer.
+RetryDraft;Retry;Erneut versuchen;Reintentar;Réessayer
 PaymentSelect;Select a payment;Zahlung auswählen;Seleccionar un pago;Sélectionner un paiement
 BuyerSelect;Select a buyer;Käufer auswählen;Seleccionar un comprador;Sélectionner un acheteur
 SellerSelect;Select a seller;Verkäufer auswählen;Seleccionar un vendedor;Sélectionner un vendeur
@@ -289,6 +320,7 @@ AmountDue;Amount due;Zahlbetrag;Importe pendiente;Montant dû
 INV-EMAIL;Check the email address of the EM endpoint (BT-34 or BT-49).;E-Mail-Adresse des EM-Endpunkts prüfen (BT-34 oder BT-49).;Revise el correo de la dirección EM (BT-34 o BT-49).;Vérifiez le courriel de l’adresse EM (BT-34 ou BT-49).
 BR-DE-12;The delivery postcode (BT-78) cannot consist solely of symbols.;Die Lieferpostleitzahl (BT-78) darf nicht nur aus Sonderzeichen bestehen.;El código postal de entrega (BT-78) no puede contener solo símbolos.;Le code postal de livraison (BT-78) ne peut pas contenir uniquement des symboles.
 DeclaredAmountsLocked;This invoice declares its totals. Lines, VAT, type and currency are locked. Edit the reference or notes, or copy it to start a new invoice.;Diese Rechnung enthält festgelegte Summen. Positionen, Steuer, Typ und Währung sind gesperrt. Ändern Sie Referenz oder Notizen oder erstellen Sie eine Kopie.;Los totales están declarados. Las líneas, el IVA, el tipo y la moneda están bloqueados. Edite la referencia o las notas, o cree una copia.;Les totaux sont déclarés. Les lignes, la TVA, le type et la devise sont verrouillés. Modifiez la référence ou les notes, ou créez une copie.
+ExportNeedsLines;Add or import at least one invoice line to export this draft.;Fügen Sie vor dem Export mindestens eine Rechnungsposition hinzu oder importieren Sie eine.;Añada o importe al menos una línea de factura para exportar este borrador.;Ajoutez ou importez au moins une ligne de facture pour exporter ce brouillon.
 ConversionUnavailable;Conversion unavailable. Check VAT groups, adjustments, prepayments, rounding and payment method. PDF requires EUR and one hourly rate. Use the original XML for unsupported invoices.;Konvertierung nicht möglich. Steuergruppen, Zu- und Abschläge, Vorauszahlungen, Rundung und Zahlungsart prüfen. PDF erfordert EUR und einen einheitlichen Stundensatz. Verwenden Sie bei nicht unterstützten Rechnungen die Original-XML.;Conversión no disponible. Revise el IVA, ajustes, anticipos, redondeo y forma de pago. El PDF requiere EUR y una tarifa por hora única. Use el XML original si la factura no es compatible.;Conversion indisponible. Vérifiez la TVA, les ajustements, les acomptes, l’arrondi et le paiement. Le PDF exige des EUR et un tarif horaire unique. Utilisez le XML original pour les factures non prises en charge.
 InvalidEndpoint;Provide an electronic address with its scheme or a valid contact email.;Elektronische Adresse mit Schema oder gültige Kontakt-E-Mail angeben.;Indique una dirección electrónica con esquema o un correo de contacto válido.;Indiquez une adresse électronique avec son schéma ou un courriel de contact valide.
 ContactRequired;Enter a contact point if the trading name is blank.;Bei leerem Handelsnamen einen Ansprechpartner angeben.;Indique un contacto si no hay nombre comercial.;Indiquez un contact en l’absence de nom commercial.
@@ -301,6 +333,10 @@ LocalTax;Tax number;Steuernummer;Número fiscal;Numéro fiscal
 Endpoint;Electronic address;Elektronische Adresse;Dirección electrónica;Adresse électronique
 EndpointScheme;Address scheme;Adressschema;Esquema de dirección;Schéma d’adresse
 ContactPoint;Contact point;Ansprechpartner;Persona de contacto;Point de contact
+PdfSubtitle;PDF subtitle (optional);PDF-Unterzeile (optional);Subtítulo del PDF (opcional);Sous-titre du PDF (facultatif)
+PdfSubtitleDescription;Appears below the seller’s name on the PDF only. Omitted from the invoice XML.;Erscheint nur im PDF unter dem Verkäufernamen. Wird nicht in die Rechnungs-XML übernommen.;Aparece debajo del nombre del vendedor solo en el PDF. Se omite en el XML de la factura.;Apparaît sous le nom du vendeur uniquement dans le PDF. Ce texte est exclu du XML de la facture.
+BankName;Bank name;Bankname;Nombre del banco;Nom de la banque
+BankNameDescription;Optional. Appears on the invoice PDF only.;Optional. Wird nur auf der PDF-Rechnung angezeigt.;Opcional. Solo aparece en la factura en PDF.;Facultatif. Apparaît uniquement sur la facture PDF.
 AccountName;Account name;Kontobezeichnung;Nombre de la cuenta;Nom du compte
 AccountId;Account identifier (IBAN);Kontokennung (IBAN);Identificador de cuenta (IBAN);Identifiant du compte (IBAN)
 ProviderId;Provider identifier (BIC);Dienstleisterkennung (BIC);Identificador del proveedor (BIC);Identifiant du prestataire (BIC)

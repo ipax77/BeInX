@@ -1,34 +1,39 @@
-﻿@using Microsoft.JSInterop
+@using Microsoft.JSInterop
 @using beinx.shared
 @using beinx.shared.Interfaces
 @using beinx.web.Bases
 @using beinx.web.Forms
-@using pax.XRechnung.NET.AnnotatedDtos
-@inherits DraftAwareComponentBase<PaymentAnnotationDto, PaymentMeansEntity>
+@inherits DraftAwareComponentBase<BlazorPaymentAnnotationDto, PaymentMeansEntity>
 @inject IPaymentsRepository PaymentsRepository
 
 <div class="modal" id="@modalId" aria-hidden="true" aria-labelledby="@modalId" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen">
         <div class="modal-content">
             <div class="modal-body">
+                <DraftNotice Recovery="@HasNotice" Invalid="@InvalidDraft" Busy="@Busy" Error="@(RetryAction != null)"
+                             Status="@(Session?.Status ?? DraftStatus.None)" When="@(Recovery?.UpdatedAt ?? Session?.SavedAt ?? default)"
+                             Resume="Resume" Discard="DiscardNotice" Cancel="CancelEdit" Retry="Retry" />
                 @if (IsLoading)
                 {
                     <p><em>Loading...</em></p>
                 }
                 else if (IsEditing)
                 {
-                    <CascadingValue Value="EditContext" Name="paymentEditContext">
+                    <fieldset disabled="@Busy">
+                        <CascadingValue Value="EditContext" Name="paymentEditContext">
                         <PaymentForm Payment="@CurrentDraft.Data"
                                      OnValidSubmit="@SaveItemAsync"
 									 OnCodeListRequested="OnCodeListRequested"
-                                     OnCancel="@(async () => { await CancelEdit(); Close(); })" />
+                                     OnCancel="CancelEdit" />
                     </CascadingValue>
+                    </fieldset>
                 }
-                else
+                else if (!HasNotice && PickerOpen)
                 {
 					<button class="btn btn-primary mb-3" @onclick="NewItem">@Loc["Add New Payment Means"]</button>
+                    <button class="btn btn-secondary mb-3" @onclick="CancelEdit">@Loc["Cancel"]</button>
 
-                    <select class="form-select" @bind="SelectedPaymentId" @bind:after="PaymentSelected">
+                    <select class="form-select" @bind="selection" @bind:after="PaymentSelected">
                         <option value="">-- @Loc["PaymentSelect"] --</option>
                         @foreach (var payment in Items)
                         {
@@ -42,84 +47,37 @@
 </div>
 
 @code {
-	private string modalId = "paymentsSelectModal";
+    protected override Task<List<PaymentMeansEntity>> GetAllAsync() => PaymentsRepository.GetAllAsync();
+    protected override Task DeleteAsync(int id) => PaymentsRepository.DeleteAsync(id);
+    protected override BlazorPaymentAnnotationDto CreateNewDto() => new();
+    protected override int GetEntityId(PaymentMeansEntity entity) => entity.Id ?? 0;
+    protected override BlazorPaymentAnnotationDto GetData(PaymentMeansEntity entity) => entity.Payment;
 
+    private const string modalId = "paymentsSelectModal";
+    protected override bool IsPicker => true;
+    private int? selection;
 
-	[Parameter, EditorRequired]
-	public int? SelectedPaymentId { get; set; }
+    [Parameter] public EventCallback<CodeListRequest> OnCodeListRequested { get; set; }
+    [Parameter] public EventCallback<PaymentMeansEntity> OnPaymentSelected { get; set; }
 
-	[Parameter]
-	public EventCallback<CodeListRequest> OnCodeListRequested { get; set; }
+    public Task Show(int? id)
+    {
+        selection = id;
+        return ShowPicker(modalId, id);
+    }
 
-	[Parameter]
-	public EventCallback<PaymentMeansEntity> OnPaymentSelected { get; set; }
+    protected override void OnClosed() => ClosePicker(modalId);
 
-	[Parameter]
-	public EventCallback OnClose { get; set; }
+    protected override async Task OnSaved(PaymentMeansEntity item)
+    {
+        // Detach the selected item from the picker's cache before editing the invoice.
+        var copy = System.Text.Json.JsonSerializer.Serialize(item, InvoiceJson.Options);
+        await OnPaymentSelected.InvokeAsync(System.Text.Json.JsonSerializer.Deserialize<PaymentMeansEntity>(copy, InvoiceJson.Options)!);
+        OnClosed();
+    }
 
-	public void Show(int? selectedPaymentId)
-	{
-		SelectedPaymentId = selectedPaymentId;
-		if (SelectedPaymentId.HasValue)
-		{
-			var payment = Items.FirstOrDefault(p => p.Id == SelectedPaymentId.Value);
-			if (payment != null)
-			{
-				EditItem(SelectedPaymentId.Value, payment.Payment);
-			}
-		}
-		InvokeAsync(StateHasChanged);
-		JSRuntime.InvokeVoidAsync("openModalById", modalId);
-	}
-
-	public void Close()
-	{
-		IsEditing = false;
-		JSRuntime.InvokeVoidAsync("closeModalById", modalId);
-		OnClose.InvokeAsync();
-	}
-
-	protected override Task<List<PaymentMeansEntity>> GetAllAsync()
-	=> PaymentsRepository.GetAllAsync();
-
-	protected override Task<int> CreateAsync(PaymentAnnotationDto dto)
-		=> PaymentsRepository.CreateAsync(dto);
-
-	protected override Task UpdateAsync(int id, PaymentAnnotationDto dto)
-		=> PaymentsRepository.UpdateAsync(new PaymentMeansEntity { Id = id, Payment = dto });
-
-	protected override Task DeleteAsync(int id)
-		=> PaymentsRepository.DeleteAsync(id);
-
-	protected override PaymentAnnotationDto CreateNewDto()
-		=> new();
-
-	protected override async Task AfterCreatedAsync(int id, PaymentAnnotationDto dto)
-	{
-		Items.Add(new PaymentMeansEntity { Id = id, Payment = dto });
-		await InvokeAsync(StateHasChanged);
-		var existing = Items.FirstOrDefault(p => p.Id == id);
-		await OnPaymentSelected.InvokeAsync(existing);
-		Close();
-	}
-
-	protected override int GetEntityId(PaymentMeansEntity entity) => entity.Id ?? 0;
-
-	protected override async Task AfterUpdatedAsync(int id, PaymentAnnotationDto dto)
-	{
-		var existing = Items.FirstOrDefault(p => p.Id == id);
-		if (existing != null) existing.Payment = dto;
-		await InvokeAsync(StateHasChanged);
-		await OnPaymentSelected.InvokeAsync(existing);
-		Close();
-	}
-
-	private void PaymentSelected()
-	{
-		var existing = Items.FirstOrDefault(p => p.Id == SelectedPaymentId);
-		OnPaymentSelected.InvokeAsync(existing);
-		Close();
-	}
+    private async Task PaymentSelected()
+    {
+        if (Items.FirstOrDefault(i => i.Id == selection) is { } item) await OnSaved(item);
+    }
 }
-
-

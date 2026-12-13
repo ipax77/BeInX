@@ -94,10 +94,21 @@ and clears. BeInX waits up to five seconds for writes and locking. If a write
 fails or stalls, BeInX locks and warns after unlock that recent edits may be
 missing. Only the warning flag goes into session storage.
 
-The browser regression enters an IBAN and a bank name, leaves the cursor
-in the bank name, advances the clock by 31 minutes, unlocks and accepts the
-draft. Both values must return. The invoice case uses an invoice ID and note.
-A stalled worker must still lead to a locked screen.
+The editor captures text during input, waits 500 ms after typing stops and
+requests a write within three seconds during continuous typing. Hiding the
+document triggers a best-effort flush. A sudden shutdown can still interrupt
+a pending write. Backups flush before reading the database or closing worker
+handles. A failed flush stops the backup.
+
+Each editor uses the exact record key. Saving or deleting a record removes its
+draft in the same transaction. Copy, sample and import operations leave unrelated
+drafts alone. Optional line and seller logo data travel in the existing draft
+payload. The dashboard lists recoverable work without redirecting the user.
+
+The browser regression enters an IBAN and account name, leaves the cursor
+in the name, locks and unlocks, then selects **Add New Payment Means** and
+**Resume draft**. Both values must return. The invoice case uses an invoice
+ID and note. A stalled worker must still lead to a locked screen.
 
 ### 2. Encrypted restore and rollback
 

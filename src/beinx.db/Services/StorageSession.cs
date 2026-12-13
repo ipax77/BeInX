@@ -57,6 +57,7 @@ public sealed class StorageSession(InvoiceStore store, ISqliteWasmInitializer in
             Error = ex switch
             {
                 BackupData.LimitException => ex.Message,
+                _ when ex.Message == "DraftFailed" => "DraftFailed",
                 _ when ex.Message.Contains("QuotaExceededError") || ex.Message.Contains("StorageFull") ||
                     ex.Message.Contains("SQLITE_FULL") || ex.Message.Contains("database or disk is full") => "StorageFull",
                 _ => error
@@ -138,10 +139,17 @@ public sealed class StorageSession(InvoiceStore store, ISqliteWasmInitializer in
         await store.Write(InvoiceRepository.RefreshIndex);
         if (Encrypted && await browser.InvokeAsync<bool>("takeWarning"))
             await js.InvokeVoidAsync("alert", loc["DraftWarning"].Value);
+        await browser.InvokeVoidAsync("watchDrafts", callback ??= DotNetObjectReference.Create(this));
         await Watch();
         Ready = true;
         Locked = false;
         if (Capacity.Persistent == false) _ = RequestPersistence();
+    }
+
+    [JSInvokable]
+    public async Task PageHidden()
+    {
+        if (Ready && !busy) await drafts.Flush();
     }
 
     private async Task Watch()
@@ -316,6 +324,7 @@ public sealed class StorageSession(InvoiceStore store, ISqliteWasmInitializer in
 
     private async Task Download(bool plaintext)
     {
+        if (!await drafts.Flush()) throw new InvalidOperationException("DraftFailed");
         string filename = $"BeInX-Backup-{DateTime.UtcNow:yyyyMMdd-HHmmss}";
         if (Encrypted && !plaintext)
         {

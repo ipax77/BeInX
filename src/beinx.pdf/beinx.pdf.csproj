@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.*" />
+    <ProjectReference Include="../beinx.shared/beinx.shared.csproj" />
+    <PackageReference Condition="'$(MiPdfProject)' == ''" Include="miPDFlib" Version="[1.9.0-wasm.1]" />
+    <ProjectReference Condition="'$(MiPdfProject)' != ''" Include="$(MiPdfProject)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Fonts/Inter-*.ttf" LogicalName="beinx.pdf.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Fonts/LICENSE.txt" LogicalName="beinx.pdf.Inter-LICENSE.txt" />
+  </ItemGroup>
+</Project>

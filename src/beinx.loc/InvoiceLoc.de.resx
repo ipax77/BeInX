@@ -463,6 +463,39 @@
   <data name="ExemptionReason" xml:space="preserve">
     <value>Grund der Steuerbefreiung (BT-120)</value>
   </data>
+  <data name="PdfLayout" xml:space="preserve">
+    <value>PDF-Layout</value>
+  </data>
+  <data name="PdfLayoutPreview" xml:space="preserve">
+    <value>Ausgewähltes Layout ansehen</value>
+  </data>
+  <data name="PdfMinimal" xml:space="preserve">
+    <value>Minimal – Zeitspalten</value>
+  </data>
+  <data name="PdfClassic" xml:space="preserve">
+    <value>Classic – Zeiten unter Positionen</value>
+  </data>
+  <data name="PdfStudio" xml:space="preserve">
+    <value>Studio – Farbiger Kopfbereich</value>
+  </data>
+  <data name="PdfAccent" xml:space="preserve">
+    <value>Akzentfarbe</value>
+  </data>
+  <data name="PdfReset" xml:space="preserve">
+    <value>Zurücksetzen</value>
+  </data>
+  <data name="PdfDecorations" xml:space="preserve">
+    <value>Verzierungen anzeigen</value>
+  </data>
+  <data name="PdfPages" xml:space="preserve">
+    <value>Seitenzahlen anzeigen</value>
+  </data>
+  <data name="ShowPaymentQrCode" xml:space="preserve">
+    <value>Zahlungs-QR-Code anzeigen</value>
+  </data>
+  <data name="PaymentQrDescription" xml:space="preserve">
+    <value>Fügt unbezahlten EUR-Rechnungen mit Kontoinhaber und gültiger Bankverbindung einen SEPA-QR-Code hinzu.</value>
+  </data>
   <data name="ZugferdRelease" xml:space="preserve">
     <value>ZUGFeRD-Exportversion</value>
   </data>
@@ -601,8 +634,68 @@
   <data name="Clear" xml:space="preserve">
     <value>Löschen</value>
   </data>
-  <data name="DraftRestore" xml:space="preserve">
-    <value>Es wurde ein Entwurf gefunden. Wiederherstellen?</value>
+  <data name="UnfinishedDrafts" xml:space="preserve">
+    <value>Offene Entwürfe</value>
+  </data>
+  <data name="ResumeDraft" xml:space="preserve">
+    <value>Entwurf fortsetzen</value>
+  </data>
+  <data name="DiscardDraft" xml:space="preserve">
+    <value>Entwurf verwerfen</value>
+  </data>
+  <data name="KeepDraft" xml:space="preserve">
+    <value>Entwurf behalten</value>
+  </data>
+  <data name="KeepBoth" xml:space="preserve">
+    <value>Beide Entwürfe behalten</value>
+  </data>
+  <data name="DiscardBoth" xml:space="preserve">
+    <value>Beide verwerfen</value>
+  </data>
+  <data name="StayEditing" xml:space="preserve">
+    <value>Hier bleiben</value>
+  </data>
+  <data name="DraftLabel" xml:space="preserve">
+    <value>Entwurf</value>
+  </data>
+  <data name="DraftToday" xml:space="preserve">
+    <value>Heute, {0}</value>
+  </data>
+  <data name="DraftYesterday" xml:space="preserve">
+    <value>Gestern, {0}</value>
+  </data>
+  <data name="ShowDrafts" xml:space="preserve">
+    <value>Alle anzeigen</value>
+  </data>
+  <data name="UnnamedDraft" xml:space="preserve">
+    <value>Ohne Titel</value>
+  </data>
+  <data name="DraftLeaveTitle" xml:space="preserve">
+    <value>Ungespeicherte Änderungen</value>
+  </data>
+  <data name="DraftLeave" xml:space="preserve">
+    <value>Änderungen für später behalten? ({0})</value>
+  </data>
+  <data name="DraftAvailable" xml:space="preserve">
+    <value>Ein Entwurf vom {0} ist verfügbar.</value>
+  </data>
+  <data name="DraftUnavailable" xml:space="preserve">
+    <value>Der Entwurf oder der ursprüngliche Eintrag ist nicht verfügbar.</value>
+  </data>
+  <data name="DraftSaving" xml:space="preserve">
+    <value>Entwurf wird gespeichert…</value>
+  </data>
+  <data name="DraftSaved" xml:space="preserve">
+    <value>Entwurf um {0} gespeichert</value>
+  </data>
+  <data name="DraftFailed" xml:space="preserve">
+    <value>Entwurf konnte nicht gespeichert werden.</value>
+  </data>
+  <data name="DraftActionFailed" xml:space="preserve">
+    <value>Der Vorgang ist fehlgeschlagen. Bitte erneut versuchen.</value>
+  </data>
+  <data name="RetryDraft" xml:space="preserve">
+    <value>Erneut versuchen</value>
   </data>
   <data name="PaymentSelect" xml:space="preserve">
     <value>Zahlung auswählen</value>
@@ -928,6 +1021,9 @@
   <data name="DeclaredAmountsLocked" xml:space="preserve">
     <value>Diese Rechnung enthält festgelegte Summen. Positionen, Steuer, Typ und Währung sind gesperrt. Ändern Sie Referenz oder Notizen oder erstellen Sie eine Kopie.</value>
   </data>
+  <data name="ExportNeedsLines" xml:space="preserve">
+    <value>Fügen Sie vor dem Export mindestens eine Rechnungsposition hinzu oder importieren Sie eine.</value>
+  </data>
   <data name="ConversionUnavailable" xml:space="preserve">
     <value>Konvertierung nicht möglich. Steuergruppen, Zu- und Abschläge, Vorauszahlungen, Rundung und Zahlungsart prüfen. PDF erfordert EUR und einen einheitlichen Stundensatz. Verwenden Sie bei nicht unterstützten Rechnungen die Original-XML.</value>
   </data>
@@ -963,6 +1059,18 @@
   </data>
   <data name="ContactPoint" xml:space="preserve">
     <value>Ansprechpartner</value>
+  </data>
+  <data name="PdfSubtitle" xml:space="preserve">
+    <value>PDF-Unterzeile (optional)</value>
+  </data>
+  <data name="PdfSubtitleDescription" xml:space="preserve">
+    <value>Erscheint nur im PDF unter dem Verkäufernamen. Wird nicht in die Rechnungs-XML übernommen.</value>
+  </data>
+  <data name="BankName" xml:space="preserve">
+    <value>Bankname</value>
+  </data>
+  <data name="BankNameDescription" xml:space="preserve">
+    <value>Optional. Wird nur auf der PDF-Rechnung angezeigt.</value>
   </data>
   <data name="AccountName" xml:space="preserve">
     <value>Kontobezeichnung</value>

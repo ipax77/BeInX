@@ -169,11 +169,17 @@ public sealed class ZugferdValidationTests
         var dto = ZugferdTests.GetInvoiceAnnDto();
         var entity = new InvoiceEntity { Id = 1, Info = new() { InvoiceDto = dto } };
         var pdf = new Pdf();
-        var config = new Config(new() { ExportType = type, ExportFinalize = finalize, ZugferdRelease = ZugferdRelease.V26 });
+        var config = new Config(new()
+        {
+            ExportType = type, ExportFinalize = finalize, ZugferdRelease = ZugferdRelease.V26, PdfLayout = InvoiceLayout.Minimal,
+            ShowPaymentQrCode = true
+        });
         var service = new InvoiceService(config, new Repository(entity), pdf, null!, null!, null!);
         var output = await service.ExportInvoice(1);
         Assert.IsNotNull(output.FinalizeResult, output.Error);
         Assert.AreEqual(finalize, entity.FinalizeResult != null);
+        Assert.AreEqual(type == ExportType.Xml ? null : InvoiceLayout.Minimal, pdf.Layout);
+        Assert.AreEqual(type != ExportType.Xml, pdf.ShowPaymentQrCode);
         var bytes = output.FinalizeResult.Blob;
         if (type == ExportType.XmlAndPdf)
         {
@@ -243,17 +249,41 @@ public sealed class ZugferdValidationTests
         Assert.IsNotNull((await service.ExportInvoice(1)).FinalizeResult);
     }
 
+    [TestMethod]
+    [DataRow(ExportType.Pdf)]
+    [DataRow(ExportType.XmlAndPdf)]
+    [DataRow(ExportType.PdfA3)]
+    public async Task PaidInvoicesSuppressPaymentQr(ExportType type)
+    {
+        var entity = new InvoiceEntity { Id = 1, IsPaid = true, Info = new() { InvoiceDto = ZugferdTests.GetInvoiceAnnDto() } };
+        var pdf = new Pdf();
+        var config = new Config(new() { ExportType = type, ShowPaymentQrCode = true });
+        var service = new InvoiceService(config, new Repository(entity), pdf, null!, null!, null!);
+        var output = await service.ExportInvoice(1);
+        Assert.IsNotNull(output.FinalizeResult, output.Error);
+        Assert.IsFalse(pdf.ShowPaymentQrCode);
+    }
+
     private sealed class Pdf : IPdfJsInterop
     {
         public string? Xml { get; private set; }
-        public ValueTask<byte[]> CreateInvoicePdfA3Bytes(BlazorInvoiceDto invoice, string cultureName, string hexId, string xmlText)
+        public InvoiceLayout? Layout { get; private set; }
+        public bool ShowPaymentQrCode { get; private set; }
+        public ValueTask<byte[]> CreateInvoicePdfA3Bytes(BlazorInvoiceDto invoice, string cultureName, string hexId, string xmlText,
+            InvoiceConversion? amounts, InvoiceOptions options)
         {
             Xml = xmlText;
+            return CreateInvoicePdfBytes(invoice, cultureName, amounts, options);
+        }
+        public ValueTask<string> CreateInvoicePdf(BlazorInvoiceDto invoice, string cultureName, InvoiceOptions options) => throw new NotSupportedException();
+        public ValueTask<byte[]> CreateInvoicePdfBytes(BlazorInvoiceDto invoice, string cultureName,
+            InvoiceConversion? amounts, InvoiceOptions options)
+        {
+            Layout = options.Layout;
+            ShowPaymentQrCode = options.ShowPaymentQrCode;
             return ValueTask.FromResult(new byte[] { 1, 2, 3 });
         }
-        public ValueTask<string> CreateInvoicePdf(BlazorInvoiceDto invoice, string cultureName) => throw new NotSupportedException();
-        public ValueTask<byte[]> CreateInvoicePdfBytes(BlazorInvoiceDto invoice, string cultureName) => ValueTask.FromResult(new byte[] { 1, 2, 3 });
-        public ValueTask<string> CreateInvoicePdfA3(BlazorInvoiceDto invoice, string cultureName, string hexId, string xmlText) => throw new NotSupportedException();
+        public ValueTask<string> CreateInvoicePdfA3(BlazorInvoiceDto invoice, string cultureName, string hexId, string xmlText, InvoiceOptions options) => throw new NotSupportedException();
         public ValueTask<string?> GetXmlString(byte[] pdfBytes) => throw new NotSupportedException();
     }
 

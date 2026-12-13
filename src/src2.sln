@@ -17,7 +17,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "beinx.locbuilder", "beinx.l
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "pax.BBToast", "pax.BBToast\pax.BBToast.csproj", "{10C51D46-F424-0AFE-C350-B6ED71E124E0}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlazorInvoice.Pdf", "BlazorInvoice.Pdf\BlazorInvoice.Pdf.csproj", "{1AE79A6B-7C96-380A-8DA2-C87732B7014A}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "beinx.pdf", "beinx.pdf\beinx.pdf.csproj", "{1AE79A6B-7C96-380A-8DA2-C87732B7014A}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "beinx.Tests", "..\tests\beinx.Tests\beinx.Tests.csproj", "{C30326E4-C53B-9B72-91F8-3F8608B6486B}"
 EndProject

@@ -34,11 +34,6 @@ bld/
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
-/src/BlazorInvoice.Pdf/wwwroot/dist/*
-!/src/BlazorInvoice.Pdf/wwwroot/dist/pdf-generator.v*.js
-!/src/BlazorInvoice.Pdf/wwwroot/dist/pdf-generator.v*.js.LICENSE.txt
-/src/BlazorInvoice.Pdf/Typescript/.tsbuildinfo
-/src/BlazorInvoice.Pdf/Typescript/testinvoice.pdf
 /src/delobjbin.ps1
 
 # Visual Studio 2015/2017 cache/options directory
@@ -51,9 +46,6 @@ bld/
 !/src/beinx.db/wwwroot/js/storage.js
 !/src/beinx.db/wwwroot/js/recovery.js
 /src/beinx.db/wwwroot/js/*.js.map
-src/BlazorInvoice.Pdf/Typescript/testinvoice.pdf
-src/BlazorInvoice.Pdf/Typescript/testinvoiceA3.pdf
-src/BlazorInvoice.Pdf/Typescript/testinvoice.pdf
 /src/beinx.pwa/dist
 
 # Visual Studio 2017 auto generated files
@@ -499,3 +491,4 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
+!LocalPackages/*.nupkg

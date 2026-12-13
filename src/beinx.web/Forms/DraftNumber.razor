@@ -1,0 +1,39 @@
+@using Microsoft.AspNetCore.Components.Forms
+@inherits InputNumber<decimal>
+
+<input type="number" @attributes="AdditionalAttributes" class="@CssClass" @bind="Typed" @bind:event="oninput" />
+
+@code {
+    [Parameter] public string? InvalidText { get; set; }
+    [Parameter] public EventCallback<string?> InvalidTextChanged { get; set; }
+
+    private string? invalid;
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        // Restore InputNumber's parsing error on resume, or clear it after Calculate.
+        if (invalid == InvalidText) return;
+        invalid = InvalidText;
+        CurrentValueAsString = invalid ?? FormatValueAsString(Value);
+    }
+
+    private string? Typed
+    {
+        get => CurrentValueAsString;
+        set => DraftInput.Apply(EditContext, () =>
+        {
+            var valid = TryParseValueFromString(value, out var number, out _);
+            var text = valid ? null : value ?? "";
+            var corrected = invalid != null && valid && number == Value;
+            if (invalid != text)
+            {
+                invalid = text;
+                _ = InvalidTextChanged.InvokeAsync(text);
+            }
+            CurrentValueAsString = value;
+            // InputNumber skips notification if the correction equals the last valid value.
+            if (corrected) EditContext.NotifyFieldChanged(FieldIdentifier);
+        });
+    }
+}

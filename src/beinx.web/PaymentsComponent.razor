@@ -3,8 +3,7 @@
 @using beinx.web.Bases
 @using beinx.web.Forms
 @using beinx.web.Modals
-@using pax.XRechnung.NET.AnnotatedDtos
-@inherits DraftAwareComponentBase<PaymentAnnotationDto, PaymentMeansEntity>
+@inherits DraftAwareComponentBase<BlazorPaymentAnnotationDto, PaymentMeansEntity>
 @inject IPaymentsRepository PaymentsRepository
 
 <div class="container-fluid mt-2 mb-5">
@@ -12,20 +11,25 @@
         @Loc["Payment Means"]
     </h3>
 
+    <DraftNotice Recovery="@HasNotice" Invalid="@InvalidDraft" Busy="@Busy" Error="@(RetryAction != null)"
+                 Status="@(Session?.Status ?? DraftStatus.None)" When="@(Recovery?.UpdatedAt ?? Session?.SavedAt ?? default)"
+                 Resume="Resume" Discard="DiscardNotice" Cancel="CancelEdit" Retry="Retry" />
     @if (IsLoading)
     {
         <p><em>Loading...</em></p>
     }
     else if (IsEditing)
     {
-        <CascadingValue Value="EditContext" Name="paymentEditContext">
+        <fieldset disabled="@Busy">
+            <CascadingValue Value="EditContext" Name="paymentEditContext">
             <PaymentForm Payment="@CurrentDraft.Data"
                          OnValidSubmit="@SaveItemAsync"
                          OnCodeListRequested="HandleCodeListRequest"
                          OnCancel="CancelEdit" />
         </CascadingValue>
+        </fieldset>
     }
-    else
+    else if (!HasNotice)
     {
         <button class="btn btn-primary mb-3" @onclick="NewItem">@Loc["Add New Payment Means"]</button>
 
@@ -33,6 +37,7 @@
             <thead>
                 <tr>
                     <th>@Loc["AccountName"]</th>
+                    <th>@Loc["BankName"]</th>
                     <th>IBAN</th>
                     <th>BIC</th>
                     <th>@Loc["Payment Code"]</th>
@@ -43,7 +48,8 @@
                 @foreach (var p in Items)
                 {
                     <tr>
-                        <td>@p.Payment.Name</td>
+                        <td>@p.Payment.Name @if (HasDraft(p.Id)) { <span class="badge text-bg-secondary">@Loc["DraftLabel"]</span> }</td>
+                        <td>@p.Payment.BankName</td>
                         <td>@p.Payment.Iban</td>
                         <td>@p.Payment.Bic</td>
                         <td>@p.Payment.PaymentMeansTypeCode</td>
@@ -69,33 +75,9 @@
 </div>
 
 @code {
-    protected override Task<List<PaymentMeansEntity>> GetAllAsync()
-        => PaymentsRepository.GetAllAsync();
-
-    protected override Task<int> CreateAsync(PaymentAnnotationDto dto)
-        => PaymentsRepository.CreateAsync(dto);
-
-    protected override Task UpdateAsync(int id, PaymentAnnotationDto dto)
-        => PaymentsRepository.UpdateAsync(new PaymentMeansEntity { Id = id, Payment = dto });
-
-    protected override Task DeleteAsync(int id)
-        => PaymentsRepository.DeleteAsync(id);
-
-    protected override PaymentAnnotationDto CreateNewDto()
-        => new();
-
+    protected override Task<List<PaymentMeansEntity>> GetAllAsync() => PaymentsRepository.GetAllAsync();
+    protected override Task DeleteAsync(int id) => PaymentsRepository.DeleteAsync(id);
+    protected override BlazorPaymentAnnotationDto CreateNewDto() => new();
     protected override int GetEntityId(PaymentMeansEntity entity) => entity.Id ?? 0;
-
-    protected override async Task AfterCreatedAsync(int id, PaymentAnnotationDto dto)
-    {
-        Items.Add(new PaymentMeansEntity { Id = id, Payment = dto });
-        await InvokeAsync(StateHasChanged);
-    }
-
-    protected override async Task AfterUpdatedAsync(int id, PaymentAnnotationDto dto)
-    {
-        var existing = Items.FirstOrDefault(p => p.Id == id);
-        if (existing != null) existing.Payment = dto;
-        await InvokeAsync(StateHasChanged);
-    }
+    protected override BlazorPaymentAnnotationDto GetData(PaymentMeansEntity entity) => entity.Payment;
 }

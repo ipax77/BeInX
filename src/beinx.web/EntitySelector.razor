@@ -5,13 +5,13 @@
         @if (string.IsNullOrWhiteSpace(DisplayName))
         {
             <span class="badge bg-secondary text-white-50 text-truncate" style="width: 250px;">
-                <i class="bi bi-dash-circle me-1"></i>@PlaceholderText
+                <i aria-hidden="true" class="bi bi-dash-circle me-1"></i>@PlaceholderText
             </span>
         }
         else
         {
             <span class="badge bg-dark text-truncate" style="width: 250px;" title="@DisplayName">
-                <i class="@IconClass me-1"></i>@DisplayName
+                <i aria-hidden="true" class="@IconClass me-1"></i>@DisplayName
             </span>
         }
     </div>
@@ -21,7 +21,7 @@
         <button type="button"
                 class="btn btn-sm btn-outline-primary"
                 @onclick="() => OnSelectOrCreate.InvokeAsync()">
-            <i class="bi bi-plus-circle me-1"></i>@SelectOrCreateLabel
+            <i aria-hidden="true" class="bi bi-plus-circle me-1"></i>@SelectOrCreateLabel
         </button>
     }
     else
@@ -30,12 +30,12 @@
             <button type="button"
                     class="btn btn-outline-light"
                     @onclick="() => OnEdit.InvokeAsync(EntityId)">
-                <i class="bi bi-pencil me-1"></i>@EditLabel
+                <i aria-hidden="true" class="bi bi-pencil me-1"></i>@EditLabel
             </button>
             <button type="button"
                     class="btn btn-outline-danger"
                     @onclick="() => OnDelete.InvokeAsync()">
-                <i class="bi bi-trash me-1"></i>@DeleteLabel
+                <i aria-hidden="true" class="bi bi-trash me-1"></i>@DeleteLabel
             </button>
         </div>
     }

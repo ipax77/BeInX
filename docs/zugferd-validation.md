@@ -43,4 +43,4 @@ To include the 32 standard UBL samples and nine expected CII previews, set `BEIN
 $env:BEINX_UBL_SAMPLES = (Resolve-Path ../pax.XRechnung.NET/src/pax.XRechnung.NET.tests/Resources/standard).Path
 ```
 
-For [browser tests](../CONTRIBUTING.md#sqlite-and-browser-tests), point `BEINX_URL` at a running localhost site with a trailing slash. On a published PWA set `BEINX_OFFLINE=1` to disconnect after service worker installation in the hybrid export tests. Set `BEINX_PDF_OUTPUT` to an existing directory to retain both generated PDFs for independent checks. See [PDF tests](../src/BlazorInvoice.Pdf/Typescript/README.md) for the veraPDF CLI and REST options.
+For [browser tests](../CONTRIBUTING.md#sqlite-and-browser-tests), point `BEINX_URL` at a running localhost site with a trailing slash. On a published PWA set `BEINX_OFFLINE=1` to disconnect after service worker installation in the hybrid export tests. Set `BEINX_PDF_OUTPUT` to an existing directory to retain both generated PDFs for independent checks. See [PDF verification](../src/beinx.pdf/README.md#behavior-and-verification) for the veraPDF CLI check.

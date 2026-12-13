@@ -1,6 +1,6 @@
 using beinx.shared;
 using beinx.shared.Interfaces;
-using BlazorInvoice.Pdf;
+using beinx.pdf;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.RenderTree;
 using Microsoft.Extensions.DependencyInjection;
@@ -115,15 +115,17 @@ public class PdfPreviewTests
     private sealed class FakePdf : IPdfJsInterop
     {
         public List<TaskCompletionSource<string>> Pending { get; } = [];
-        public ValueTask<string> CreateInvoicePdf(BlazorInvoiceDto invoice, string cultureName)
+        public ValueTask<string> CreateInvoicePdf(BlazorInvoiceDto invoice, string cultureName, InvoiceOptions options)
         {
             var completion = new TaskCompletionSource<string>();
             Pending.Add(completion);
             return new ValueTask<string>(completion.Task);
         }
-        public ValueTask<string> CreateInvoicePdfA3(BlazorInvoiceDto invoice, string cultureName, string hexId, string xmlText) => throw new NotSupportedException();
-        public ValueTask<byte[]> CreateInvoicePdfA3Bytes(BlazorInvoiceDto invoice, string cultureName, string hexId, string xmlText) => throw new NotSupportedException();
-        public ValueTask<byte[]> CreateInvoicePdfBytes(BlazorInvoiceDto invoice, string cultureName) => throw new NotSupportedException();
+        public ValueTask<string> CreateInvoicePdfA3(BlazorInvoiceDto invoice, string cultureName, string hexId, string xmlText, InvoiceOptions options) => throw new NotSupportedException();
+        public ValueTask<byte[]> CreateInvoicePdfA3Bytes(BlazorInvoiceDto invoice, string cultureName, string hexId, string xmlText,
+            InvoiceConversion? amounts, InvoiceOptions options) => throw new NotSupportedException();
+        public ValueTask<byte[]> CreateInvoicePdfBytes(BlazorInvoiceDto invoice, string cultureName,
+            InvoiceConversion? amounts, InvoiceOptions options) => throw new NotSupportedException();
         public ValueTask<string?> GetXmlString(byte[] pdfBytes) => throw new NotSupportedException();
     }
 
