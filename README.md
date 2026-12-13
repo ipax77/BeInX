@@ -5,7 +5,9 @@
 
 BeInX is a lightweight, open-source application designed to create, manage, and export simplified e-invoices for freelancers in compliance with the XRechnung and ZUGFeRD standards. It runs locally and completely offline as Progressive Web App (PWA).
 
-<img src="images/beinx_inv.png" alt="beinx" />
+<img src="images/beinx_inv.png" alt="BeInX invoice editor with the Classic PDF preview beside the invoice fields" />
+
+[View the full one-page Classic invoice](#classic-invoice-example)
 
 ## BeInX on GitHub Pages (Installable PWA)
 
@@ -83,8 +85,16 @@ for unpaid EUR invoices with a positive balance, an account holder and
 valid bank details. It uses the payment reference or, if blank, the invoice
 number. Check the recipient and amount in your banking app before paying.
 
-To try it, save the setting and select **Create Sample Invoice**. The sample
-uses an EPC example account for scanning only. Do not send a payment.
+To try it, save the setting and select **Create Sample Invoice**.
+
+## Classic invoice example
+
+The invoice shown in the editor above uses the **Classic** layout with
+page numbers and the optional SEPA QR code enabled. Both this invoice
+and the app’s sample use an EPC example account for scanning only.
+**Do not send a payment.**
+
+<a href="images/beinx_classic.png"><img src="images/beinx_classic.png" width="760" alt="Full Classic invoice with three time-based services, VAT, a total of €1,190, payment details, a sample QR code and the seller’s contact information" /></a>
 
 # Change Log
 
