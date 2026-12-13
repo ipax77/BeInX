@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>BlazorInvoice.Pdf</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <MiPdfProject Condition="'$(MiPdfProject)' == ''">$(MSBuildThisFileDirectory)../../../../git/miPDFlib/src/MiPdf/MiPdf.csproj</MiPdfProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.*" />
+    <ProjectReference Include="../beinx.shared/beinx.shared.csproj" />
+    <ProjectReference Include="$(MiPdfProject)" />
+  </ItemGroup>
+
+  <!-- Share the preview lifecycle, registration and Inter assets, without the pdf-lib bundle. -->
+  <ItemGroup>
+    <Content Include="../BlazorInvoice.Pdf/InvoicePdfComponent.razor" Link="InvoicePdfComponent.razor" />
+    <Compile Include="../BlazorInvoice.Pdf/ServiceCollectionExtensions.cs" Link="ServiceCollectionExtensions.cs" />
+    <EmbeddedResource Include="../BlazorInvoice.Pdf/wwwroot/fonts/Inter-Light.ttf;../BlazorInvoice.Pdf/wwwroot/fonts/Inter-Bold.ttf"
+                      LogicalName="beinx.pdf.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

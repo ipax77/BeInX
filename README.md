@@ -63,6 +63,13 @@ We welcome contributions! If you're interested in helping improve BeInX, please 
 # Privacy Policy
 BeInX does not collect or transmit any personal data. See our full [privacy policy](./PRIVACY_POLICY.md) for more information.
 
+# Trying miPDFlib in WebAssembly
+
+The [optional beinx.pdf project](src/beinx.pdf/README.md) uses the local
+miPDFlib fork for preview, PDF export and invoice extraction. Pass
+`-p:UseMiPdf=true` when running the PWA to try it. The default build
+continues to use BlazorInvoice.Pdf.
+
 # Building JavaScript bundles
 
 When bumping the PDF package version, run `npm run build` in `src/BlazorInvoice.Pdf/Typescript`. Commit the versioned JavaScript bundle and generated `JsModule.g.cs` file together. Run
