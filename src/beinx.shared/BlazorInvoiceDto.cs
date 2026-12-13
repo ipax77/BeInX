@@ -10,6 +10,7 @@ public class BlazorInvoiceDto : InvoiceAnnotationDto
 {
     public BlazorInvoiceDto()
     {
+        SellerParty = new();
         BuyerParty = new();
         PaymentMeans = new();
     }
@@ -24,6 +25,12 @@ public class BlazorInvoiceDto : InvoiceAnnotationDto
     public InvoiceSource? Source { get; set; }
     internal (InvoiceSource Source, InvoiceForm<BlazorInvoiceDto> Form)? OriginalForm { get; set; }
 
+    public new BlazorSellerAnnotationDto SellerParty
+    {
+        get => (BlazorSellerAnnotationDto)base.SellerParty;
+        set => base.SellerParty = value;
+    }
+
     public new BlazorBuyerAnnotationDto BuyerParty
     {
         get => (BlazorBuyerAnnotationDto)base.BuyerParty;
@@ -32,12 +39,12 @@ public class BlazorInvoiceDto : InvoiceAnnotationDto
 }
 
 public class BlazorInvoiceMapper : InvoiceMapperBase<BlazorInvoiceDto, DocumentReferenceAnnotationDto,
-    SellerAnnotationDto, BlazorBuyerAnnotationDto, BlazorPaymentAnnotationDto, InvoiceLineAnnotationDto>
+    BlazorSellerAnnotationDto, BlazorBuyerAnnotationDto, BlazorPaymentAnnotationDto, InvoiceLineAnnotationDto>
 {
     public BlazorInvoiceMapper()
     : base(
         new DocumentReferenceAnnotationMapper(),
-        new InvoiceSellerPartyAnnotationMapper(),
+        new BlazorInvoiceSellerPartyAnnotationMapper(),
         new BlazorInvoiceBuyerPartyAnnotationMapper(),
         new BlazorPaymentMeansMapper(),
         new InvoiceLineAnnotationMapper()
@@ -58,6 +65,19 @@ public class BlazorPaymentAnnotationDto : PaymentAnnotationDto
 }
 
 public class BlazorPaymentMeansMapper : PaymentMeansMapperBase<BlazorPaymentAnnotationDto> { }
+
+public class BlazorSellerAnnotationDto : SellerAnnotationDto
+{
+    // Local PDF branding, independent of the legal and trading names.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? PdfSubtitle
+    {
+        get;
+        set => field = string.IsNullOrWhiteSpace(value) ? null : value.Trim().ReplaceLineEndings(" ");
+    }
+}
+
+public class BlazorInvoiceSellerPartyAnnotationMapper : InvoiceSellerPartyMapperBase<BlazorSellerAnnotationDto> { }
 
 public class BlazorBuyerAnnotationDto : BuyerAnnotationDto { }
 
@@ -126,7 +146,7 @@ public static class BlazorInvoiceDtoExtensions
     public static InvoiceDtoInfo NewCopy(this InvoiceDtoInfo source)
     {
         var original = source.InvoiceDto;
-        var seller = JsonSerializer.Deserialize<SellerAnnotationDto>(JsonSerializer.Serialize(original.SellerParty))!;
+        var seller = JsonSerializer.Deserialize<BlazorSellerAnnotationDto>(JsonSerializer.Serialize(original.SellerParty))!;
         var buyer = JsonSerializer.Deserialize<BlazorBuyerAnnotationDto>(JsonSerializer.Serialize(original.BuyerParty))!;
         seller.LogoReferenceId = null;
         buyer.LogoReferenceId = null;

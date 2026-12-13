@@ -16,5 +16,5 @@ public interface IBasePartyRepository<TDto> where TDto : IPartyBaseDto
     Task SetPartyLogo(int id, DocumentReferenceAnnotationDto? logo);
 }
 
-public interface ISellerRepository : IBasePartyRepository<SellerAnnotationDto> { }
+public interface ISellerRepository : IBasePartyRepository<BlazorSellerAnnotationDto> { }
 public interface IBuyerRepository : IBasePartyRepository<BlazorBuyerAnnotationDto> { }

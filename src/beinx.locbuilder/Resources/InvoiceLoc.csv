@@ -313,6 +313,8 @@ LocalTax;Tax number;Steuernummer;Número fiscal;Numéro fiscal
 Endpoint;Electronic address;Elektronische Adresse;Dirección electrónica;Adresse électronique
 EndpointScheme;Address scheme;Adressschema;Esquema de dirección;Schéma d’adresse
 ContactPoint;Contact point;Ansprechpartner;Persona de contacto;Point de contact
+PdfSubtitle;PDF subtitle (optional);PDF-Unterzeile (optional);Subtítulo del PDF (opcional);Sous-titre du PDF (facultatif)
+PdfSubtitleDescription;Appears below the seller’s name on the PDF only. Omitted from the invoice XML.;Erscheint nur im PDF unter dem Verkäufernamen. Wird nicht in die Rechnungs-XML übernommen.;Aparece debajo del nombre del vendedor solo en el PDF. Se omite en el XML de la factura.;Apparaît sous le nom du vendeur uniquement dans le PDF. Ce texte est exclu du XML de la facture.
 BankName;Bank name;Bankname;Nombre del banco;Nom de la banque
 BankNameDescription;Optional. Appears on the invoice PDF only.;Optional. Wird nur auf der PDF-Rechnung angezeigt.;Opcional. Solo aparece en la factura en PDF.;Facultatif. Apparaît uniquement sur la facture PDF.
 AccountName;Account name;Kontobezeichnung;Nombre de la cuenta;Nom du compte

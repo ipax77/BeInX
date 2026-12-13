@@ -1000,6 +1000,12 @@
   <data name="ContactPoint" xml:space="preserve">
     <value>Contact point</value>
   </data>
+  <data name="PdfSubtitle" xml:space="preserve">
+    <value>PDF subtitle (optional)</value>
+  </data>
+  <data name="PdfSubtitleDescription" xml:space="preserve">
+    <value>Appears below the seller’s name on the PDF only. Omitted from the invoice XML.</value>
+  </data>
   <data name="BankName" xml:space="preserve">
     <value>Bank name</value>
   </data>

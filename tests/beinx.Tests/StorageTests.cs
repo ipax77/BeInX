@@ -358,6 +358,7 @@ public sealed class StorageTests
         var sellers = new SellerRepository(store);
         var payments = new PaymentsRepository(store);
         dto.PaymentMeans.BankName = "  Example Bank  ";
+        dto.SellerParty.PdfSubtitle = "IT Dienstleistungen";
         var config = new ConfigService(store);
         var info = new InvoiceDtoInfo
         {
@@ -397,6 +398,9 @@ public sealed class StorageTests
         Assert.IsFalse(restoredConfig.ShowPageNumbers);
         Assert.IsTrue(restoredConfig.ShowPaymentQrCode);
         Assert.AreEqual("YWJjZA==", (await sellers.GetAllAsync()).Single().Logo!.Content);
+        Assert.AreEqual("IT Dienstleistungen", (await sellers.GetAllAsync()).Single().Party.PdfSubtitle);
+        Assert.AreEqual("IT Dienstleistungen", (await invoices.LoadDraftAsync())!.Data.InvoiceDto.SellerParty.PdfSubtitle);
+        Assert.AreEqual("IT Dienstleistungen", (await invoices.GetByIdAsync(id))!.Info.InvoiceDto.SellerParty.PdfSubtitle);
         var payment = (await payments.GetAllAsync()).Single().Payment;
         Assert.AreEqual(dto.PaymentMeans.Iban, payment.Iban);
         Assert.AreEqual("Example Bank", payment.BankName);

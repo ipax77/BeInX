@@ -157,6 +157,7 @@ public sealed class InvoiceImportValidationTests
         invoice.GlobalTaxScheme = scheme;
 
         invoice.PaymentMeans.BankName = "Example Bank";
+        invoice.SellerParty.PdfSubtitle = "IT Dienstleistungen";
         await Invoke(component, "ValidateJson", invoice);
 
         Assert.AreEqual(valid, Validation(component).IsValid);
@@ -165,6 +166,8 @@ public sealed class InvoiceImportValidationTests
         if (valid)
         {
             Assert.AreEqual("Example Bank", result!.PaymentMeans.BankName);
+            Assert.AreEqual("IT Dienstleistungen", result.SellerParty.PdfSubtitle);
+            Assert.DoesNotContain("IT Dienstleistungen", (string)ResultProperty(component, "XmlText")!);
             Assert.AreEqual(invoice.PaymentMeans.Name, result.PaymentMeans.Name);
             Assert.DoesNotContain("Example Bank", (string)ResultProperty(component, "XmlText")!);
         }

@@ -8,6 +8,11 @@ Choose **Settings → Export Options → PDF layout** and save to change
 the layout for previews and exports. New installations and existing
 settings without a layout use Classic.
 
+In the seller form, use **PDF subtitle (optional)** for a service description
+such as *IT Dienstleistungen*. It appears below the seller's name in all
+three layouts. If a distinct trading name is present, the legal name follows
+the subtitle. The subtitle stays out of the structured invoice XML.
+
 ## Run locally
 
 [NuGet.Config](../../NuGet.Config) restores `miPDFlib` version `1.9.0-wasm.1`

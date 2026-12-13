@@ -1000,6 +1000,12 @@
   <data name="ContactPoint" xml:space="preserve">
     <value>Ansprechpartner</value>
   </data>
+  <data name="PdfSubtitle" xml:space="preserve">
+    <value>PDF-Unterzeile (optional)</value>
+  </data>
+  <data name="PdfSubtitleDescription" xml:space="preserve">
+    <value>Erscheint nur im PDF unter dem Verkäufernamen. Wird nicht in die Rechnungs-XML übernommen.</value>
+  </data>
   <data name="BankName" xml:space="preserve">
     <value>Bankname</value>
   </data>

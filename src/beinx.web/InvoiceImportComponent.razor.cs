@@ -143,8 +143,9 @@ public partial class InvoiceImportComponent
 
         if (dto.Source == null)
         {
-            // The local bank name is not part of the validated XML.
+            // Restore local display fields after the XML round trip.
             var validated = new BlazorInvoiceMapper().FromXml(xmlInvoice);
+            validated.SellerParty.PdfSubtitle = dto.SellerParty.PdfSubtitle;
             validated.PaymentMeans.BankName = dto.PaymentMeans.BankName;
             dto = validated;
         }

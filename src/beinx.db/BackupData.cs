@@ -1,6 +1,5 @@
 using beinx.db.Services;
 using beinx.shared;
-using pax.XRechnung.NET.AnnotatedDtos;
 using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Text;
@@ -72,13 +71,13 @@ internal sealed class BackupData
                 { Id: not null, IssueDate.Year: > 1, InvoiceLines: not null, BuyerParty: not null, SellerParty: not null },
             "PaymentMeans" => value.Deserialize<PaymentMeansEntity>(Json)?.Payment != null,
             "Buyers" => value.Deserialize<PartyEntity<BlazorBuyerAnnotationDto>>(Json)?.Party != null,
-            "Sellers" => value.Deserialize<PartyEntity<SellerAnnotationDto>>(Json)?.Party != null,
+            "Sellers" => value.Deserialize<PartyEntity<BlazorSellerAnnotationDto>>(Json)?.Party != null,
             "Drafts" => value.GetProperty("data").ValueKind == JsonValueKind.Object &&
                 value.GetProperty("entityType").GetString() switch
                 {
                     "Invoices" => value.Deserialize<Draft<InvoiceDtoInfo>>(Json)?.Data?.InvoiceDto != null,
                     "PaymentMeans" => value.Deserialize<Draft<BlazorPaymentAnnotationDto>>(Json)?.Data != null,
-                    "Sellers" => value.Deserialize<Draft<SellerAnnotationDto>>(Json)?.Data != null,
+                    "Sellers" => value.Deserialize<Draft<BlazorSellerAnnotationDto>>(Json)?.Data != null,
                     "Buyers" => value.Deserialize<Draft<BlazorBuyerAnnotationDto>>(Json)?.Data != null,
                     _ => false
                 },

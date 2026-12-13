@@ -101,6 +101,40 @@ public sealed class MiPdfTests
     [DataRow(InvoiceLayout.Minimal)]
     [DataRow(InvoiceLayout.Classic)]
     [DataRow(InvoiceLayout.Studio)]
+    public void SellerSubtitleAppearsBelowHeadlineAndKeepsLegalName(InvoiceLayout layout)
+    {
+        var invoice = Fixtures.SampleInvoice.Create();
+        var seller = invoice.SellerParty;
+        seller.RegistrationName = "Alex Fischer";
+        seller.ContactName = seller.RegistrationName;
+        seller.Name = "";
+        string Render(string? subtitle)
+        {
+            seller.PdfSubtitle = subtitle;
+            using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "de", layout));
+            return pdf.GetPage(1).ExtractText();
+        }
+
+        var original = Render(null);
+        Assert.AreEqual(original, Render("   "));
+        var text = Render("IT Dienstleistungen");
+        StringAssert.Contains(text, "Alex Fischer");
+        StringAssert.Contains(text, "IT Dienstleistungen");
+        Assert.IsTrue(text.IndexOf("Alex Fischer", StringComparison.Ordinal) < text.IndexOf("IT Dienstleistungen", StringComparison.Ordinal));
+
+        seller.Name = "Fischer Digital";
+        var withTradingName = Render("IT Dienstleistungen");
+        StringAssert.Contains(withTradingName, "Fischer Digital");
+        StringAssert.Contains(withTradingName, "IT Dienstleistungen");
+        StringAssert.Contains(withTradingName, "Alex Fischer");
+        Assert.IsTrue(withTradingName.IndexOf("IT Dienstleistungen", StringComparison.Ordinal) < withTradingName.IndexOf("Alex Fischer", StringComparison.Ordinal));
+        Assert.AreEqual(Render(null), Render("Alex Fischer"));
+    }
+
+    [TestMethod]
+    [DataRow(InvoiceLayout.Minimal)]
+    [DataRow(InvoiceLayout.Classic)]
+    [DataRow(InvoiceLayout.Studio)]
     public void OptionalBankNameKeepsAccountHolderAndOmitsBlankRows(InvoiceLayout layout)
     {
         var invoice = Fixtures.SampleInvoice.Create();
@@ -454,6 +488,7 @@ public sealed class MiPdfTests
         invoice.PaymentMeans = Fixtures.SampleInvoice.CreateForQr().PaymentMeans;
         var xml = ZugferdMapper.MapToZugferd(invoice);
         invoice.PaymentMeans.BankName = "Musterbank";
+        invoice.SellerParty.PdfSubtitle = "IT Dienstleistungen";
         Assert.AreEqual(xml, ZugferdMapper.MapToZugferd(invoice));
         await using var renderer = Renderer();
         var bytes = await renderer.CreateInvoicePdfA3Bytes(invoice, "de", DocumentId, xml, layout: layout, showPaymentQrCode: true);
@@ -462,6 +497,7 @@ public sealed class MiPdfTests
         StringAssert.Contains(pdf.ExtractText(), heading);
         StringAssert.Contains(pdf.ExtractText(), "Per QR-Code bezahlen");
         StringAssert.Contains(pdf.ExtractText(), "Musterbank");
+        StringAssert.Contains(pdf.ExtractText(), "IT Dienstleistungen");
         var attachment = pdf.Attachments.Single();
         Assert.AreEqual("factur-x.xml", attachment.FileName);
         Assert.AreEqual(AttachmentRelationship.Alternative, attachment.Relationship);

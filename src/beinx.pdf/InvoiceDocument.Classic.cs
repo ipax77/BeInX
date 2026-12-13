@@ -57,8 +57,7 @@ internal sealed partial class InvoiceDocument
 
         var details = new Cell { VerticalAlignment = VerticalAlignment.Middle };
         details.Add(Text(sellerName, 12, bold, right: true, after: 3).SetColor(Ink));
-        foreach (var line in new[] { sellerName != seller.RegistrationName ? seller.RegistrationName : null,
-                     seller.StreetName, seller.AdditionalStreetName, $"{seller.PostCode} {seller.City}" })
+        foreach (var line in sellerDetails.Concat([seller.StreetName, seller.AdditionalStreetName, $"{seller.PostCode} {seller.City}"]))
             if (!string.IsNullOrWhiteSpace(line)) details.Add(Text(line, 9.5, right: true, after: 2).SetColor(Muted));
         addresses.AddCell(details);
         if (logo != null)

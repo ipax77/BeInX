@@ -1,7 +1,6 @@
 using System.Net.Mail;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using pax.XRechnung.NET.AnnotatedDtos;
 using pax.XRechnung.NET.BaseDtos;
 using pax.XRechnung.NET.XmlModels;
 
@@ -54,7 +53,7 @@ public static class InvoiceJson
 {
     public static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web)
     {
-        Converters = { new LegacyPartyConverter<SellerAnnotationDto>(), new LegacyPartyConverter<BlazorBuyerAnnotationDto>() }
+        Converters = { new LegacyPartyConverter<BlazorSellerAnnotationDto>(), new LegacyPartyConverter<BlazorBuyerAnnotationDto>() }
     };
 
     // Old BeInX stored the Steuernummer (also CII FC) in CompanyId. 0.4.0 always writes

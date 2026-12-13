@@ -4,7 +4,7 @@
 @using beinx.web.Forms
 @using beinx.web.Modals
 @using pax.XRechnung.NET.AnnotatedDtos
-@inherits DraftAwareComponentBase<SellerAnnotationDto, PartyEntity<SellerAnnotationDto>>
+@inherits DraftAwareComponentBase<BlazorSellerAnnotationDto, PartyEntity<BlazorSellerAnnotationDto>>
 @inject ISellerRepository SellerRepository
 
 <div class="container-fluid mt-2 mb-5">
@@ -66,7 +66,7 @@
 	<CodeListModal @ref="codeListModal" OnSelected="HandleCodeSelected" />
 </div>
 @code {
-	PartyEntity<SellerAnnotationDto>? current => Items.FirstOrDefault(f => f.Id == CurrentDraft.EntityId);
+	PartyEntity<BlazorSellerAnnotationDto>? current => Items.FirstOrDefault(f => f.Id == CurrentDraft.EntityId);
 
 	private async Task LogoChanged(DocumentReferenceAnnotationDto? newLogo)
 	{
@@ -78,29 +78,29 @@
 		}
 	}
 
-	protected override Task<List<PartyEntity<SellerAnnotationDto>>> GetAllAsync()
+	protected override Task<List<PartyEntity<BlazorSellerAnnotationDto>>> GetAllAsync()
 	=> SellerRepository.GetAllAsync();
 
-	protected override Task<int> CreateAsync(SellerAnnotationDto dto)
+	protected override Task<int> CreateAsync(BlazorSellerAnnotationDto dto)
 	=> SellerRepository.CreateAsync(dto);
 
-	protected override Task UpdateAsync(int id, SellerAnnotationDto dto)
+	protected override Task UpdateAsync(int id, BlazorSellerAnnotationDto dto)
 	=> SellerRepository.UpdateAsync(id, dto);
 
 	protected override Task DeleteAsync(int id)
 	=> SellerRepository.DeleteAsync(id);
 
-	protected override SellerAnnotationDto CreateNewDto() => new();
+	protected override BlazorSellerAnnotationDto CreateNewDto() => new();
 
-	protected override int GetEntityId(PartyEntity<SellerAnnotationDto> entity) => entity.Id ?? 0;
+	protected override int GetEntityId(PartyEntity<BlazorSellerAnnotationDto> entity) => entity.Id ?? 0;
 
-	protected override async Task AfterCreatedAsync(int id, SellerAnnotationDto dto)
+	protected override async Task AfterCreatedAsync(int id, BlazorSellerAnnotationDto dto)
 	{
-		Items.Add(new PartyEntity<SellerAnnotationDto> { Id = id, Party = dto });
+		Items.Add(new PartyEntity<BlazorSellerAnnotationDto> { Id = id, Party = dto });
 		await InvokeAsync(StateHasChanged);
 	}
 
-	protected override async Task AfterUpdatedAsync(int id, SellerAnnotationDto dto)
+	protected override async Task AfterUpdatedAsync(int id, BlazorSellerAnnotationDto dto)
 	{
 		var existing = Items.FirstOrDefault(p => p.Id == id);
 		if (existing != null) existing.Party = dto;

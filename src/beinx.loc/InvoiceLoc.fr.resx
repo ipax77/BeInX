@@ -1000,6 +1000,12 @@
   <data name="ContactPoint" xml:space="preserve">
     <value>Point de contact</value>
   </data>
+  <data name="PdfSubtitle" xml:space="preserve">
+    <value>Sous-titre du PDF (facultatif)</value>
+  </data>
+  <data name="PdfSubtitleDescription" xml:space="preserve">
+    <value>Apparaît sous le nom du vendeur uniquement dans le PDF. Ce texte est exclu du XML de la facture.</value>
+  </data>
   <data name="BankName" xml:space="preserve">
     <value>Nom de la banque</value>
   </data>

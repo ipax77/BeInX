@@ -129,6 +129,11 @@
 			<p class="text-danger" role="alert">@Loc["ContactRequired"]</p>
 		}
 		<hr />
+		<div class="mb-3">
+			<label for="pdfSubtitle" class="form-label">@Loc["PdfSubtitle"]</label>
+			<InputText class="form-control" id="pdfSubtitle" aria-describedby="pdfSubtitleDesc" @bind-Value="Party.PdfSubtitle" />
+			<small id="pdfSubtitleDesc" class="@descClass">@Loc["PdfSubtitleDescription"]</small>
+		</div>
 		<p>@Loc["Logo"]</p>
 		@if (Logo is not null)
 		{
@@ -180,13 +185,13 @@
 
 
 	[Parameter, EditorRequired]
-	public SellerAnnotationDto Party { get; set; } = null!;
+	public BlazorSellerAnnotationDto Party { get; set; } = null!;
 
 	[Parameter, EditorRequired]
 	public DocumentReferenceAnnotationDto? Logo { get; set; }
 
 	[Parameter]
-	public EventCallback<SellerAnnotationDto> OnValidSubmit { get; set; }
+	public EventCallback<BlazorSellerAnnotationDto> OnValidSubmit { get; set; }
 
 	[Parameter]
 	public EventCallback OnCancel { get; set; }

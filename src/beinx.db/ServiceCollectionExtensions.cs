@@ -6,7 +6,6 @@ using SqliteWasmBlazor.Crypto.Configuration;
 using beinx.shared;
 using beinx.shared.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
-using pax.XRechnung.NET.AnnotatedDtos;
 
 namespace beinx.db;
 
@@ -35,8 +34,8 @@ public static class ServiceCollectionExtensions
 
         // Seller repository and draft
         services.AddScoped<ISellerRepository, SellerRepository>();
-        services.AddScoped<IDraftRepository<SellerAnnotationDto>>(sp =>
-            (IDraftRepository<SellerAnnotationDto>)sp.GetRequiredService<ISellerRepository>());
+        services.AddScoped<IDraftRepository<BlazorSellerAnnotationDto>>(sp =>
+            (IDraftRepository<BlazorSellerAnnotationDto>)sp.GetRequiredService<ISellerRepository>());
 
         // Buyer repository and draft
         services.AddScoped<IBuyerRepository, BuyerRepository>();

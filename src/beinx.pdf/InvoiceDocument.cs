@@ -15,6 +15,8 @@ internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string c
     private const double Margin = 50;
     private readonly InvoiceLabels labels = InvoiceLabels.For(culture);
     private readonly string sellerName = invoice.SellerParty.DisplayName().Trim();
+    private readonly string[] sellerDetails = SellerDetails(invoice.SellerParty);
+
     private readonly List<InvoiceLineAnnotationDto> ordered = invoice.InvoiceLines
         .OrderBy(line => long.TryParse(line.Id, out var n) ? (long?)n : null)
         .ThenBy(line => line.Id, StringComparer.Ordinal).ToList();
@@ -25,6 +27,15 @@ internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string c
     private static readonly Lazy<PdfFont> medium = new(() => Font("Medium"));
     private static readonly PdfFont bold = Font("Bold");
     private PdfFont BodyFont => options.Layout == InvoiceLayout.Minimal ? light.Value : regular.Value;
+
+    private static string[] SellerDetails(BlazorSellerAnnotationDto seller)
+    {
+        var headline = seller.DisplayName().Trim();
+        return new[] { seller.PdfSubtitle, seller.RegistrationName?.Trim() }
+            .OfType<string>()
+            .Where(line => line.Length > 0 && line != headline)
+            .Distinct().ToArray();
+    }
 
     private static PdfFont Font(string weight)
     {
@@ -120,8 +131,8 @@ internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string c
             right -= DrawLogo(page, logo, top + 5) + 10;
         }
         Label(page, sellerName, x, top, right - x, 16, bold);
-        if (sellerName != seller.RegistrationName)
-            Label(page, seller.RegistrationName, x, top - 18, right - x, 11);
+        for (int i = 0; i < sellerDetails.Length; i++)
+            Label(page, sellerDetails[i], x, top - 18 - 14 * i, right - x, 11);
         Label(page, $"{sellerName} - {seller.StreetName} - {seller.PostCode} {seller.City}", Margin, top - 50, 330);
         Label(page, $"{labels.Date}: {labels.FormatDate(invoice.IssueDate, true)}", page.ContentArea.Right - 150, top - 50, 110);
         if (options.ShowPageNumbers)

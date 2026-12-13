@@ -1,5 +1,4 @@
 ﻿using beinx.shared;
-using pax.XRechnung.NET.AnnotatedDtos;
 using pax.XRechnung.NET.BaseDtos;
 
 namespace beinx.db.Services;
@@ -27,7 +26,7 @@ public partial class InvoiceService
         }
     }
 
-    private async Task<int> GetSellerId(SellerAnnotationDto seller)
+    private async Task<int> GetSellerId(BlazorSellerAnnotationDto seller)
     {
         var sellers = await sellerRepository.GetAllAsync();
 

@@ -62,9 +62,10 @@ internal sealed partial class InvoiceDocument
             return;
         }
 
-        bool subtitle = !string.IsNullOrWhiteSpace(seller.RegistrationName) && sellerName != seller.RegistrationName;
-        Label(page, sellerName, x, center + (subtitle ? 1 : -5), 324 - x, 14, bold, color: Ink);
-        if (subtitle) Label(page, seller.RegistrationName, x, center - 13, 324 - x, 9.5, color: Muted);
+        double nameY = center + (sellerDetails.Length switch { 0 => -5, 1 => 1, _ => 8 });
+        Label(page, sellerName, x, nameY, 324 - x, 14, bold, color: Ink);
+        for (int i = 0; i < sellerDetails.Length; i++)
+            Label(page, sellerDetails[i], x, nameY - 14 * (i + 1), 324 - x, 9.5, color: Muted);
         var address = new[] { seller.StreetName, seller.AdditionalStreetName, $"{seller.PostCode} {seller.City}" }
             .Where(s => !string.IsNullOrWhiteSpace(s)).ToArray();
         for (int i = 0; i < address.Length; i++)

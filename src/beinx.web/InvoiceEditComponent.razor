@@ -340,7 +340,7 @@
 		_ = SaveDraftAsync();
 	}
 
-	private void OnSellerSelected(PartyEntity<SellerAnnotationDto> args)
+	private void OnSellerSelected(PartyEntity<BlazorSellerAnnotationDto> args)
 	{
 		CurrentDraft.Data.SellerId = args.Id ?? 0;
 		CurrentDraft.Data.InvoiceDto.SellerParty = args.Party;
@@ -534,7 +534,7 @@
 				GlobalTax = 0,
 				PayableAmount = 0,
 				PaymentTermsNote = "",
-				SellerParty = new SellerAnnotationDto(),
+				SellerParty = new BlazorSellerAnnotationDto(),
 				BuyerParty = new BlazorBuyerAnnotationDto(),
 				PaymentMeans = new(),
 				InvoiceLines = []

@@ -30,7 +30,7 @@ public abstract class BasePartyRepository<T>(InvoiceStore store, string table)
 }
 
 public sealed class SellerRepository(InvoiceStore store)
-    : BasePartyRepository<SellerAnnotationDto>(store, "Sellers"), ISellerRepository;
+    : BasePartyRepository<BlazorSellerAnnotationDto>(store, "Sellers"), ISellerRepository;
 
 public sealed class BuyerRepository(InvoiceStore store)
     : BasePartyRepository<BlazorBuyerAnnotationDto>(store, "Buyers"), IBuyerRepository;

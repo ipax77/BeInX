@@ -1,5 +1,6 @@
 using beinx.shared;
 using beinx.db.Services;
+using pax.XRechnung.NET;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
@@ -57,6 +58,23 @@ public sealed class MapTests
             Assert.AreEqual("0088", result.BuyerParty.EndpointId!.SchemeId);
             Assert.AreEqual("1234567890128", result.BuyerParty.EndpointId.Content);
         }
+    }
+
+    [TestMethod]
+    public void SellerSubtitleStaysLocalWhenCopyingAndExporting()
+    {
+        var invoice = GetInvoiceAnnDto();
+        invoice.SellerParty.Name = "";
+        invoice.SellerParty.ContactName = invoice.SellerParty.RegistrationName;
+        string Ubl() => XmlInvoiceWriter.Serialize(invoice.OutputSnapshot().ForUbl());
+        var original = Ubl();
+        invoice.SellerParty.PdfSubtitle = "  IT Dienstleistungen  ";
+        Assert.AreEqual(original, Ubl());
+        var copy = new InvoiceDtoInfo { InvoiceDto = invoice }.NewCopy();
+        Assert.AreEqual("IT Dienstleistungen", copy.InvoiceDto.SellerParty.PdfSubtitle);
+        copy.InvoiceDto.SellerParty.PdfSubtitle = " ";
+        Assert.IsNull(copy.InvoiceDto.SellerParty.PdfSubtitle);
+        Assert.AreEqual("IT Dienstleistungen", invoice.SellerParty.PdfSubtitle);
     }
 
     [TestMethod]
