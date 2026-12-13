@@ -13,7 +13,7 @@
 	{
 		<div class="card p-3 bg-dark-subtle shadow-sm rounded-3">
 			<div class="d-flex justify-content-between align-items-center mb-3">
-				<h5 class="mb-0">@lineEditOrCreateText</h5>
+				<h5 class="mb-0">@Loc[creatingLine ? "Create New Line" : "Edit Line"]</h5>
 				<button class="btn btn-sm btn-outline-secondary" @onclick="CancelLineEdit">@Loc["Back to Lines"]</button>
 			</div>
 			<CascadingValue Value="invoiceEditContext" Name="invoiceEditContext">
@@ -117,7 +117,7 @@
 	public EditContext invoiceEditContext { get; set; } = null!;
 
 	private int editingLineIndex = -1;
-	private string lineEditOrCreateText = string.Empty;
+	private bool creatingLine;
 	LineImportModal? lineImportModal;
 
 
@@ -146,13 +146,13 @@
 
 		Invoice.InvoiceLines.Add(newLine);
 		Invoice.SetLineIds();
-		lineEditOrCreateText = Loc["Create New Line"];
+		creatingLine = true;
 		editingLineIndex = Invoice.InvoiceLines.Count - 1;
 	}
 
 	private void EditLine(int index)
 	{
-		lineEditOrCreateText = Loc["Edit Line"];
+		creatingLine = false;
 		editingLineIndex = index;
 	}
 

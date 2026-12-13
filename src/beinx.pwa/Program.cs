@@ -1,4 +1,5 @@
 using beinx.db;
+using beinx.loc;
 using beinx.pwa;
 using beinx.pdf;
 using Microsoft.AspNetCore.Components;
@@ -37,18 +38,8 @@ builder.Services.AddPdfGenerator();
 
 var host = builder.Build();
 
-const string defaultCulture = "en-US";
-
 var js = host.Services.GetRequiredService<IJSRuntime>();
-var result = await js.InvokeAsync<string>("blazorCulture.get");
-var culture = CultureInfo.GetCultureInfo(result ?? defaultCulture);
-
-if (result == null)
-{
-    await js.InvokeVoidAsync("blazorCulture.set", defaultCulture);
-}
-
-CultureInfo.DefaultThreadCurrentCulture = culture;
-CultureInfo.DefaultThreadCurrentUICulture = culture;
+var initialLanguage = await js.InvokeAsync<string>("blazorCulture.get");
+AppCulture.Apply(AppCulture.Find(initialLanguage) ?? CultureInfo.GetCultureInfo("en"));
 
 await host.RunAsync();

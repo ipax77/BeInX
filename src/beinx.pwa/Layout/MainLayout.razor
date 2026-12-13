@@ -1,32 +1,58 @@
 ﻿@using beinx.web
+@using beinx.loc
+@using beinx.shared
+@using System.Globalization
 @inherits LayoutComponentBase
 @inject beinx.shared.Interfaces.IConfigService Config
+@inject IJSRuntime JS
 @implements IDisposable
-<div class="page">
-    <NavMenuCanvas />
-    <main>
-        <div class="container-fluid">
-            <CascadingValue Name="ShowDescriptions" Value="showDescriptions">
-                @Body
-            </CascadingValue>
-        </div>
-    </main>
-    <pax.BBToast.ToastContainer />
-</div>
+
+@if (settings != null)
+{
+    <div class="page">
+        <NavMenuCanvas Settings="settings" />
+        <main>
+            <div class="container-fluid">
+                <CascadingValue Name="Language" Value="@settings.CultureName">
+                    <CascadingValue Name="ShowDescriptions" Value="settings.ShowFormDescriptions">
+                        @Body
+                    </CascadingValue>
+                </CascadingValue>
+            </div>
+        </main>
+        <pax.BBToast.ToastContainer />
+    </div>
+}
 
 @code {
-    private bool showDescriptions = true;
+    private AppConfigDto? settings;
+    private string? browserLanguage;
 
     protected override async Task OnInitializedAsync()
     {
-        showDescriptions = (await Config.GetConfig()).ShowFormDescriptions;
+        ApplySettings(await Config.GetConfig());
         Config.OnUpdate += Refresh;
     }
 
-    private void Refresh(beinx.shared.AppConfigDto config)
+    private void ApplySettings(AppConfigDto config)
     {
-        showDescriptions = config.ShowFormDescriptions;
+        settings = config;
+        AppCulture.Apply(CultureInfo.GetCultureInfo(config.CultureName));
+    }
+
+    private void Refresh(AppConfigDto config)
+    {
+        ApplySettings(config);
         _ = InvokeAsync(StateHasChanged);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (settings != null && settings.CultureName != browserLanguage)
+        {
+            browserLanguage = settings.CultureName;
+            await JS.InvokeVoidAsync("blazorCulture.set", browserLanguage);
+        }
     }
 
     public void Dispose() => Config.OnUpdate -= Refresh;

@@ -188,8 +188,12 @@
 	{
 		if (hasChanges)
 		{
-			appConfig.LastBackup = (await ConfigService.GetConfig()).LastBackup;
-			await ConfigService.UpdateConfig(appConfig);
+			var current = await ConfigService.GetConfig();
+			await ConfigService.UpdateConfig(appConfig with
+			{
+				LastBackup = current.LastBackup,
+				CultureName = current.CultureName
+			});
 			hasChanges = false;
 			ToastService.ShowSuccess("Settings have been saved successfully.");
 		}

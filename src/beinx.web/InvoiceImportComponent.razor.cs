@@ -16,6 +16,7 @@ public partial class InvoiceImportComponent
         public string ZXmlText { get; set; } = string.Empty;
         public string JsonText { get; set; } = string.Empty;
         public string Message { get; set; } = string.Empty;
+        public string Details { get; set; } = string.Empty;
         public InvoiceValidationResult? SchemaResult { get; set; }
         public XmlInvoice? XmlInvoice { get; set; }
         public BlazorInvoiceDto? InvoiceDto { get; set; }
@@ -132,7 +133,7 @@ public partial class InvoiceImportComponent
     {
         if (dto is null)
         {
-            importResult = new InvoiceImportResult { Message = Loc["Failed reading json data."] };
+            importResult = new InvoiceImportResult { Message = "Failed reading json data." };
             return;
         }
 
@@ -147,7 +148,7 @@ public partial class InvoiceImportComponent
         ClearResult();
         if (string.IsNullOrWhiteSpace(xml))
         {
-            importResult = new() { Message = Loc["Failed getting xml data"] };
+            importResult = new() { Message = "Failed getting xml data" };
             return Task.CompletedTask;
         }
         var read = InvoiceReader.ReadModel(xml);
@@ -176,14 +177,14 @@ public partial class InvoiceImportComponent
         importResult = null;
         if (read.Validation == null)
         {
-            importResult = new() { Message = Loc["Unknown xml format."] };
+            importResult = new() { Message = "Unknown xml format." };
             return;
         }
         if (!SetValidationResult(read.Validation)) return;
         if (!read.IsSuccess || read.Source?.Format is not (InvoiceFormat.XRechnungUbl or InvoiceFormat.ZugferdEn16931))
         {
-            importResult!.Message = Loc["MappingFailed"] + " " +
-                string.Join(" ", read.Diagnostics.Select(d => $"{d.Code} {d.Path} {d.Message}"));
+            importResult!.Message = "MappingFailed";
+            importResult.Details = string.Join(" ", read.Diagnostics.Select(d => $"{d.Code} {d.Path} {d.Message}"));
             return;
         }
         try
@@ -192,7 +193,7 @@ public partial class InvoiceImportComponent
         }
         catch (Exception ex) when (ex is NotSupportedException or InvalidOperationException or ArgumentException)
         {
-            importResult = new() { SchemaResult = read.Validation, Message = Loc["ConversionUnavailable"] };
+            importResult = new() { SchemaResult = read.Validation, Message = "ConversionUnavailable" };
         }
     }
 
@@ -201,8 +202,8 @@ public partial class InvoiceImportComponent
         importResult = new InvoiceImportResult { SchemaResult = result };
         if (!result.IsValid)
         {
-            importResult.Message = Loc["ValFailed"];
-            ToastService.ShowError(importResult.Message);
+            importResult.Message = "ValFailed";
+            ToastService.ShowError(Loc[importResult.Message]);
             return false;
         }
         return true;
@@ -215,7 +216,7 @@ public partial class InvoiceImportComponent
         importResult.XmlText = XmlInvoiceWriter.Serialize(importResult.XmlInvoice);
         importResult.JsonText = JsonSerializer.Serialize(dto, new JsonSerializerOptions(InvoiceJson.Options) { WriteIndented = true });
         importResult.InvoiceDto = dto;
-        importResult.Message = Loc["XML parsed and validated successfully."];
+        importResult.Message = "XML parsed and validated successfully.";
         // An unavailable alternate preview must not block a valid UBL import.
         if (InvoiceConversion.TryGet(dto, model, false, out _) &&
             dto.SellerParty.HasEndpoint() && dto.BuyerParty.HasEndpoint())

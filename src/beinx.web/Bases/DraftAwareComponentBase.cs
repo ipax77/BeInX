@@ -9,7 +9,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 
-public abstract class DraftAwareComponentBase<TDto, TEntity> : ComponentBase, IDisposable
+public abstract class DraftAwareComponentBase<TDto, TEntity> : LocalizedComponentBase, IDisposable
 {
     [Inject] protected ILogger<DraftAwareComponentBase<TDto, TEntity>> Logger { get; set; } = default!;
     [Inject] protected IJSRuntime JSRuntime { get; set; } = default!;

@@ -24,7 +24,7 @@
 	{
 		<div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-2 mb-3">
 			<div>
-				<h2 class="mb-0">@editOrCreateText</h2>
+				<h2 class="mb-0">@Loc[CurrentDraft.IsNew ? "Create New Invoice" : "Edit Invoice"]</h2>
 			</div>
 			@if (!prerequisitesSatisfied)
 			{
@@ -138,7 +138,7 @@
 						@if (ShowPdfComponent && canPreviewPdf)
 						{
 							<div class="mt-2 mb-3">
-								<InvoicePdfComponent @ref="invoicePdfComponent" Layout="pdfLayout" Invoice="CurrentDraft.Data.InvoiceDto" />
+								<InvoicePdfComponent @key="Language" @ref="invoicePdfComponent" Layout="pdfLayout" Invoice="CurrentDraft.Data.InvoiceDto" />
 							</div>
 						}
 
@@ -289,8 +289,6 @@
 		&& CurrentDraft.Data.SellerId > 0
 		&& CurrentDraft.Data.BuyerId > 0;
 
-	private string editOrCreateText = string.Empty;
-
 	private ExportType exportType;
 	private InvoiceLayout pdfLayout;
 	private ZugferdRelease release;
@@ -324,8 +322,6 @@
 			EditItem(0, dto);
 		}
 		await base.OnInitializedAsync();
-		SelectedInvoiceId = CurrentDraft.EntityId;
-		editOrCreateText = SelectedInvoiceId.HasValue ? Loc["Edit Invoice"] : Loc["Create New Invoice"];
 	}
 
 	private void OnPaymentSelected(PaymentMeansEntity args)
@@ -390,15 +386,14 @@
 				return false;
 			}
 			dto.UpdateAmount();
-			if (SelectedInvoiceId.HasValue && SelectedInvoiceId.Value > 0)
+			if (CurrentDraft.EntityId is int id && id > 0)
 			{
-				await UpdateAsync(SelectedInvoiceId.Value, CurrentDraft.Data);
-				await Drafts.Clear(DraftRepository, SelectedInvoiceId.Value);
+				await UpdateAsync(id, CurrentDraft.Data);
+				await Drafts.Clear(DraftRepository, id);
 			}
 			else
 			{
 				var newId = await CreateAsync(CurrentDraft.Data);
-				SelectedInvoiceId = newId;
 				CurrentDraft.EntityId = newId;
 				await Drafts.Clear(DraftRepository, 0);
 			}
@@ -428,7 +423,7 @@
 		try
 		{
 			if (IsEditing && !await Save()) return;
-			var exportResult = await InvoiceService.ExportInvoice(SelectedInvoiceId ?? 0);
+			var exportResult = await InvoiceService.ExportInvoice(CurrentDraft.EntityId ?? 0);
 			if (exportResult.FinalizeResult is null)
 			{
 				ToastService.ShowError(Loc[exportResult.Error ?? "Unexpected Error"]);
@@ -572,8 +567,7 @@
 			ToastService.ShowError(result.Error ?? "Import failed.");
 			return;
 		}
-		SelectedInvoiceId = result.Id;
-		EditItem(SelectedInvoiceId.Value, result.Info);
+		EditItem(result.Id, result.Info);
 		sellerSelectModal?.LoadItemsAsync();
 		buyerSelectModal?.LoadItemsAsync();
 		paymentsSelectModal?.LoadItemsAsync();
