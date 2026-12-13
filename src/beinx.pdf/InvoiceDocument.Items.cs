@@ -76,6 +76,9 @@ internal sealed partial class InvoiceDocument
         if (studio)
             table.AddHeaderCell(new Cell(columns.Length) { Background = Ink, Padding = new Thickness(0, 0.6) });
 
+        if (rows.Length == 0)
+            table.AddCell(new Cell(columns.Length).Add(Text(labels.EmptyDraft).SetColor(Muted)));
+
         foreach (var row in rows)
         {
             var line = row.Line;

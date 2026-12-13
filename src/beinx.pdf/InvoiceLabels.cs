@@ -8,6 +8,7 @@ internal sealed class InvoiceLabels
 
     internal required string Language { get; init; }
     internal required string Invoice { get; init; }
+    internal required string EmptyDraft { get; init; }
     internal required string Number { get; init; }
     internal required string Date { get; init; }
     internal required string Page { get; init; }
@@ -61,6 +62,7 @@ internal sealed class InvoiceLabels
         Transfer = "Überweisung",
         Contact = "Kontakt",
         Invoice = "Rechnung",
+        EmptyDraft = "Entwurf · Noch keine Rechnungspositionen",
         Number = "Rechnungsnummer",
         Date = "Rechnungsdatum",
         Page = "Seite",
@@ -103,6 +105,7 @@ internal sealed class InvoiceLabels
         Transfer = "Virement bancaire",
         Contact = "Contact",
         Invoice = "Facture",
+        EmptyDraft = "Brouillon · Aucune ligne de facture",
         Number = "Numéro de facture",
         Date = "Date de facture",
         Page = "Page",
@@ -145,6 +148,7 @@ internal sealed class InvoiceLabels
         Transfer = "Transferencia bancaria",
         Contact = "Contacto",
         Invoice = "Factura",
+        EmptyDraft = "Borrador · Sin líneas de factura",
         Number = "Número de factura",
         Date = "Fecha de factura",
         Page = "Página",
@@ -187,6 +191,7 @@ internal sealed class InvoiceLabels
         Transfer = "Bank transfer",
         Contact = "Contact",
         Invoice = "Invoice",
+        EmptyDraft = "Draft · No invoice lines yet",
         Number = "Invoice number",
         Date = "Invoice date",
         Page = "Page",

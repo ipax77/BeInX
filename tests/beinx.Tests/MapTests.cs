@@ -80,6 +80,32 @@ public sealed class MapTests
     }
 
     [TestMethod]
+    [DataRow("30")]
+    [DataRow("58")]
+    public void CopyKeepsTransferAccountWithoutReusingPaymentInstructions(string code)
+    {
+        var dto = GetInvoiceAnnDto();
+        var payment = dto.PaymentMeans;
+        payment.PaymentMeansTypeCode = code;
+        payment.BankName = "Test Bank";
+        payment.PaymentId = "Old payment";
+        payment.PaymentMeansText = "Old instructions";
+        var copy = new InvoiceDtoInfo { InvoiceDto = dto, PaymentId = 3 }.NewCopy();
+        var account = copy.InvoiceDto.PaymentMeans;
+        Assert.AreEqual(3, copy.PaymentId);
+        Assert.AreNotSame(payment, account);
+        Assert.AreEqual(code, account.PaymentMeansTypeCode);
+        Assert.AreEqual(payment.Iban, account.Iban);
+        Assert.AreEqual(payment.Bic, account.Bic);
+        Assert.AreEqual(payment.AccountLabel(), account.AccountLabel());
+        Assert.IsNull(account.PaymentId);
+        Assert.IsNull(account.PaymentMeansText);
+        Assert.AreEqual("Old payment", payment.PaymentId);
+        Assert.IsEmpty(copy.InvoiceDto.InvoiceLines);
+        Assert.AreEqual((true, false), InvoiceConversion.PreviewOptions(copy.InvoiceDto));
+    }
+
+    [TestMethod]
     public void CopyStartsWithNoDeclarationsOrPaymentReferences()
     {
         var mapper = new BlazorInvoiceMapper();

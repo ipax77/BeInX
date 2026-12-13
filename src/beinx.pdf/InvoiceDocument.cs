@@ -193,6 +193,11 @@ internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string c
 
     private void Lines(LayoutDocument layout)
     {
+        if (ordered.Count == 0)
+        {
+            layout.Add(Text(labels.EmptyDraft, after: 12));
+            return;
+        }
         var table = new Table(16, 39, 9, 9, 11, 16)
         {
             CellPadding = new Thickness(0, 2, 4, 2), BorderWidth = 0,

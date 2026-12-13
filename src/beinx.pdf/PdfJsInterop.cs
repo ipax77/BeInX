@@ -27,7 +27,7 @@ public sealed class PdfJsInterop(IJSRuntime jsRuntime, NavigationManager nav) : 
 
     public async ValueTask<string> CreateInvoicePdf(BlazorInvoiceDto invoice, string cultureName,
         InvoiceOptions options) =>
-        await CreateUrl(InvoicePdf.Render(invoice, cultureName, options));
+        await CreateUrl(InvoicePdf.RenderPreview(invoice, cultureName, options));
 
     public async ValueTask<string> CreateInvoicePdfA3(BlazorInvoiceDto invoice, string cultureName, string hexId,
         string xmlText, InvoiceOptions options) =>

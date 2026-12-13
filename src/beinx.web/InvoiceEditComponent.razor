@@ -98,6 +98,7 @@
 				@if (prerequisitesSatisfied)
 				{
 					var (canPreviewPdf, canConvert) = InvoiceConversion.PreviewOptions(CurrentDraft.Data.InvoiceDto);
+					var hasLines = CurrentDraft.Data.InvoiceDto.InvoiceLines.Count > 0;
 					<!-- Action Buttons - Sticky on desktop, normal on mobile -->
 					<div class="sticky-lg-top mt-2" style="top: 70px;">
 						<!-- Save & Export Buttons -->
@@ -107,14 +108,14 @@
 								@Loc["Save"]
 							</button>
 							<button type="button" class="btn btn-outline-warning flex-grow-1"
-									disabled="@(exportType != ExportType.Xml && !canPreviewPdf)" @onclick="Export">
+									disabled="@(!hasLines || (exportType != ExportType.Xml && !canPreviewPdf))" @onclick="Export">
 								@Loc["Export"]
 							</button>
 						</div>
 
-						@if (!canPreviewPdf && CurrentDraft.Data.InvoiceDto.InvoiceLines.Count > 0)
+						@if (!canPreviewPdf || !hasLines)
 						{
-							<p class="alert alert-info">@Loc["ConversionUnavailable"]</p>
+							<p class="alert alert-info">@Loc[canPreviewPdf ? "ExportNeedsLines" : "ConversionUnavailable"]</p>
 						}
 						<!-- PDF Toggle -->
 						<div class="mb-2">

@@ -961,6 +961,9 @@
   <data name="DeclaredAmountsLocked" xml:space="preserve">
     <value>This invoice declares its totals. Lines, VAT, type and currency are locked. Edit the reference or notes, or copy it to start a new invoice.</value>
   </data>
+  <data name="ExportNeedsLines" xml:space="preserve">
+    <value>Add or import at least one invoice line to export this draft.</value>
+  </data>
   <data name="ConversionUnavailable" xml:space="preserve">
     <value>Conversion unavailable. Check VAT groups, adjustments, prepayments, rounding and payment method. PDF requires EUR and one hourly rate. Use the original XML for unsupported invoices.</value>
   </data>

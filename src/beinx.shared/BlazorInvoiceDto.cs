@@ -131,10 +131,15 @@ public static class BlazorInvoiceDtoExtensions
         seller.LogoReferenceId = null;
         buyer.LogoReferenceId = null;
         buyer.BuyerReference = "";
+        // Keep the selected transfer account, but never reuse remittance text or mandates.
+        var payment = original.PaymentMeans;
+        var keepAccount = source.PaymentId > 0 && original.AdditionalPaymentMeans.Count == 0 &&
+            payment.PaymentMeansTypeCode is "30" or "58" && !string.IsNullOrWhiteSpace(payment.Iban);
         return new()
         {
             SellerId = source.SellerId,
             BuyerId = source.BuyerId,
+            PaymentId = keepAccount ? source.PaymentId : 0,
             InvoiceDto = new()
             {
                 Id = original.Id + "_copy",
@@ -144,6 +149,15 @@ public static class BlazorInvoiceDtoExtensions
                 DocumentCurrencyCode = original.DocumentCurrencyCode,
                 SellerParty = seller,
                 BuyerParty = buyer,
+                PaymentMeans = keepAccount ? new()
+                {
+                    PaymentMeansTypeCode = payment.PaymentMeansTypeCode,
+                    Iban = payment.Iban,
+                    IsProprietary = payment.IsProprietary,
+                    Bic = payment.Bic,
+                    Name = payment.Name,
+                    BankName = payment.BankName
+                } : new(),
                 GlobalTax = original.GlobalTax,
                 GlobalTaxScheme = original.GlobalTaxScheme,
                 GlobalTaxCategory = original.GlobalTaxCategory,

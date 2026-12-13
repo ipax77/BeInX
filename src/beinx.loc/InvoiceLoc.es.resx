@@ -961,6 +961,9 @@
   <data name="DeclaredAmountsLocked" xml:space="preserve">
     <value>Los totales están declarados. Las líneas, el IVA, el tipo y la moneda están bloqueados. Edite la referencia o las notas, o cree una copia.</value>
   </data>
+  <data name="ExportNeedsLines" xml:space="preserve">
+    <value>Añada o importe al menos una línea de factura para exportar este borrador.</value>
+  </data>
   <data name="ConversionUnavailable" xml:space="preserve">
     <value>Conversión no disponible. Revise el IVA, ajustes, anticipos, redondeo y forma de pago. El PDF requiere EUR y una tarifa por hora única. Use el XML original si la factura no es compatible.</value>
   </data>

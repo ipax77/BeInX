@@ -20,6 +20,46 @@ public sealed class InvoiceTest : BeInXPageTest
     }
 
     [TestMethod]
+    [DataRow("invoices")]
+    [DataRow("")]
+    public async Task CopyPreviewsBeforeAndAfterAddingFirstLine(string list)
+    {
+        ILocator Button(string name) => Page.GetByRole(AriaRole.Button, new() { Name = name });
+        var preview = Page.Locator("iframe[src^='blob:']");
+        await Page.GotoAsync(AppUrl + "invoice");
+        await Button("Create Sample Invoice").ClickAsync();
+        await Expect(preview).ToBeVisibleAsync();
+        await Page.GotoAsync(AppUrl + list);
+        await Button("Copy").ClickAsync();
+        await Page.GetByRole(AriaRole.Row).Filter(new() { HasText = "1_copy" })
+            .GetByRole(AriaRole.Button, new() { Name = "Edit", Exact = true }).ClickAsync();
+        await Expect(Page.GetByText("Seller Account", new() { Exact = true })).ToBeVisibleAsync();
+        await Expect(Page.GetByText("No invoice lines yet.")).ToBeVisibleAsync();
+        await Expect(preview).ToBeVisibleAsync();
+        await Expect(Button("Export")).ToBeDisabledAsync();
+        await Button("Hide PDF").ClickAsync();
+        await Button("Show PDF").ClickAsync();
+        await Expect(preview).ToBeVisibleAsync();
+
+        // A copy made by an older version needs an account selected manually.
+        await Page.Locator(".btn-group").Filter(new() { Has = Button("Edit Payment Means") })
+            .GetByRole(AriaRole.Button, new() { Name = "Delete" }).ClickAsync();
+        await Button("Select or Create Payment Means").ClickAsync();
+        await Page.Locator("#paymentsSelectModal select").SelectOptionAsync(new SelectOptionValue { Label = "Seller Account" });
+        await Expect(preview).ToBeVisibleAsync();
+        await Expect(Button("Export")).ToBeDisabledAsync();
+        var emptyUrl = await preview.GetAttributeAsync("src");
+        await Button("+ Add New Line").ClickAsync();
+        await Page.FillAsync("#bt153", "New job");
+        await Page.FillAsync("#bt146", "100");
+        await Page.Locator("form").Filter(new() { Has = Page.Locator("#bt153") })
+            .GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+        await Expect(Page.GetByText("New job")).ToBeVisibleAsync();
+        await Expect(Button("Export")).ToBeEnabledAsync();
+        await Expect(preview).Not.ToHaveAttributeAsync("src", emptyUrl!);
+    }
+
+    [TestMethod]
     [DataRow("en", "Create Sample Invoice", "Add New Line", "Unit of measure")]
     [DataRow("de", "Beispielrechnung erstellen", "Neue Position hinzufügen", "Maßeinheit")]
     [DataRow("fr", "Créer une facture d'exemple", "Ajouter une nouvelle ligne", "Unité de mesure")]

@@ -16,6 +16,48 @@ public sealed class MiPdfTests
     private const string DocumentId = "00112233445566778899aabbccddeeff";
 
     [TestMethod]
+    [DataRow(InvoiceLayout.Minimal)]
+    [DataRow(InvoiceLayout.Classic)]
+    [DataRow(InvoiceLayout.Studio)]
+    public void EmptyDraftPreviewsZeroWithoutChangingSavedAmountsOrEnablingExport(InvoiceLayout layout)
+    {
+        var invoice = Fixtures.SampleInvoice.CreateForQr();
+        var line = invoice.InvoiceLines.Single();
+        invoice.InvoiceLines.Clear();
+        var options = new InvoiceOptions { Layout = layout, ShowPaymentQrCode = true };
+        Assert.AreEqual((true, false), InvoiceConversion.PreviewOptions(invoice));
+        using var pdf = PdfDocument.Open(InvoicePdf.RenderPreview(invoice, "de", options));
+        var text = pdf.ExtractText();
+        StringAssert.Contains(text, "Entwurf");
+        StringAssert.Contains(text, "0,00 €");
+        Assert.DoesNotContain("119,00 €", text);
+        Assert.DoesNotContain("Per QR-Code bezahlen", text);
+        Assert.IsEmpty(invoice.InvoiceLines);
+        Assert.AreEqual(119m, invoice.PayableAmount);
+        Assert.Throws<NotSupportedException>(() => InvoicePdf.Render(invoice, "de", options));
+        invoice.InvoiceLines.Add(line);
+        Assert.AreEqual((true, true), InvoiceConversion.PreviewOptions(invoice));
+        using var populated = PdfDocument.Open(InvoicePdf.RenderPreview(invoice, "de", options));
+        StringAssert.Contains(populated.ExtractText(), "119,00 €");
+        Assert.DoesNotContain("Entwurf", populated.ExtractText());
+    }
+
+    [TestMethod]
+    public void EmptyPreviewDoesNotOverrideUnsupportedFinancialData()
+    {
+        var invoice = Fixtures.SampleInvoice.Create();
+        invoice.InvoiceLines.Clear();
+        invoice.DocumentCurrencyCode = "USD";
+        Assert.IsFalse(InvoiceConversion.PreviewOptions(invoice).Pdf);
+        invoice.DocumentCurrencyCode = "EUR";
+        invoice.AdvancePayments.Add(new());
+        Assert.IsFalse(InvoiceConversion.PreviewOptions(invoice).Pdf);
+        invoice.AdvancePayments.Clear();
+        invoice.LegalMonetaryTotal = new();
+        Assert.IsFalse(InvoiceConversion.PreviewOptions(invoice).Pdf);
+    }
+
+    [TestMethod]
     public void PageNumbersCanBeHiddenWithoutChangingInvoiceContent()
     {
         var invoice = Fixtures.SampleInvoice.Create();

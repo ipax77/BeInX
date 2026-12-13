@@ -22,8 +22,16 @@ public sealed record InvoiceConversion(decimal Net, decimal Vat, decimal Gross, 
         }
     }
 
+    // Only the editor may show zero totals before the first line is entered.
+    public static bool CanPreviewEmptyDraft(BlazorInvoiceDto invoice) =>
+        invoice.InvoiceLines.Count == 0 && !invoice.HasDeclaredAmounts() &&
+        invoice.DocumentCurrencyCode == "EUR" && invoice.TaxCurrencyCode == null &&
+        invoice.AllowanceCharges.Count == 0 && invoice.AdvancePayments.Count == 0 &&
+        invoice.AdditionalPaymentMeans.Count == 0 && invoice.PaymentMeans.PaymentMeansTypeCode is "30" or "58";
+
     public static (bool Pdf, bool Cii) PreviewOptions(BlazorInvoiceDto invoice)
     {
+        if (invoice.InvoiceLines.Count == 0) return (CanPreviewEmptyDraft(invoice), false);
         try
         {
             var model = invoice.OutputSnapshot();

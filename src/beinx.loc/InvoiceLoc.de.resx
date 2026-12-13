@@ -961,6 +961,9 @@
   <data name="DeclaredAmountsLocked" xml:space="preserve">
     <value>Diese Rechnung enthält festgelegte Summen. Positionen, Steuer, Typ und Währung sind gesperrt. Ändern Sie Referenz oder Notizen oder erstellen Sie eine Kopie.</value>
   </data>
+  <data name="ExportNeedsLines" xml:space="preserve">
+    <value>Fügen Sie vor dem Export mindestens eine Rechnungsposition hinzu oder importieren Sie eine.</value>
+  </data>
   <data name="ConversionUnavailable" xml:space="preserve">
     <value>Konvertierung nicht möglich. Steuergruppen, Zu- und Abschläge, Vorauszahlungen, Rundung und Zahlungsart prüfen. PDF erfordert EUR und einen einheitlichen Stundensatz. Verwenden Sie bei nicht unterstützten Rechnungen die Original-XML.</value>
   </data>

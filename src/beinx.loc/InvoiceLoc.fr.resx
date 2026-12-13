@@ -961,6 +961,9 @@
   <data name="DeclaredAmountsLocked" xml:space="preserve">
     <value>Les totaux sont déclarés. Les lignes, la TVA, le type et la devise sont verrouillés. Modifiez la référence ou les notes, ou créez une copie.</value>
   </data>
+  <data name="ExportNeedsLines" xml:space="preserve">
+    <value>Ajoutez ou importez au moins une ligne de facture pour exporter ce brouillon.</value>
+  </data>
   <data name="ConversionUnavailable" xml:space="preserve">
     <value>Conversion indisponible. Vérifiez la TVA, les ajustements, les acomptes, l’arrondi et le paiement. Le PDF exige des EUR et un tarif horaire unique. Utilisez le XML original pour les factures non prises en charge.</value>
   </data>
