@@ -35,6 +35,45 @@ references at build time. Omitting it selects the existing pdf-lib renderer
 without requiring the fork. The alternative project builds through these
 references and can also be opened directly.
 
+## Generate a sample PDF
+
+From the BeInX root, run the [console sample](../../tools/beinx.pdf.sample/Program.cs)
+with the local miPDFlib checkout described above. It references `beinx.pdf`
+directly and needs no browser or `UseMiPdf` flag.
+
+```powershell
+dotnet run --project tools/beinx.pdf.sample
+dotnet run --project tools/beinx.pdf.sample -- layout1
+dotnet run --project tools/beinx.pdf.sample -- layout2
+dotnet run --project tools/beinx.pdf.sample -- artifacts/pdf/invoice-en.pdf en layout2
+```
+
+The first command writes a German PDF to `artifacts/pdf/sample-invoice.pdf`.
+Use a layout name alone to create `sample-invoice-layout1.pdf` or
+`sample-invoice-layout2.pdf` in the same directory.
+
+- `layout1` (default) shows start, end and duration in separate columns.
+- `layout2` uses a letter-style address block, a six-column table with service
+  times below the description, a shaded invoice total and a three-column footer.
+
+The last command shows how to set the output path, language (`de`, `en`, `fr`,
+or `es`) and layout together. The tool creates missing directories and replaces
+an existing output file. Invoice text, including the German payment terms, stays
+as supplied.
+
+In C#, use `InvoicePdf.Render(invoice, "de", InvoiceLayout.Layout2)` for a plain
+PDF. For preview and hybrid exports, set `Layout = InvoiceLayout.Layout2` when
+constructing `PdfJsInterop`. Both APIs default to `InvoiceLayout.Layout1`.
+
+To include a seller logo in the upper-right corner of each page, place a PNG
+at `tools/beinx.pdf.sample/artifacts/pHlogo.png` before running the sample.
+The file is local to your checkout and ignored by Git. Without it, the sample
+renders the invoice without a logo.
+
+The [test invoice](../../tests/beinx.Tests/Fixtures/SampleInvoice.cs) bills
+one hour at €100 plus €19 VAT. The displayed duration comes from the billed
+quantity.
+
 ## Behavior and verification
 
 - The existing conversion rules apply, including EUR hourly lines with a

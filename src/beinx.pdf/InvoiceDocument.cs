@@ -6,14 +6,18 @@ using MiPdf.Fonts;
 using MiPdf.Graphics;
 using MiPdf.Images;
 using MiPdf.Layout;
+using pax.XRechnung.NET.AnnotatedDtos;
 
 namespace BlazorInvoice.Pdf;
 
-internal sealed class InvoiceDocument(BlazorInvoiceDto invoice, string culture, InvoiceConversion amounts)
+internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string culture, InvoiceConversion amounts, InvoiceLayout style)
 {
     private const double Margin = 50;
     private readonly InvoiceLabels labels = InvoiceLabels.For(culture);
     private readonly string sellerName = invoice.SellerParty.DisplayName().Trim();
+    private readonly List<InvoiceLineAnnotationDto> ordered = invoice.InvoiceLines
+        .OrderBy(line => long.TryParse(line.Id, out var n) ? (long?)n : null)
+        .ThenBy(line => line.Id, StringComparer.Ordinal).ToList();
     private readonly PdfFont regular = Font("Light");
     private readonly PdfFont bold = Font("Bold");
 
@@ -38,17 +42,11 @@ internal sealed class InvoiceDocument(BlazorInvoiceDto invoice, string culture, 
         pdf.Info.Creator = sellerName;
         pdf.Info.CreationDate = pdf.Info.ModificationDate = new DateTimeOffset(invoice.IssueDate);
         var logo = Logo();
-        using (var layout = new LayoutDocument(pdf, PageSize.A4, new Thickness(Margin, 136, Margin, 122)))
+        switch (style)
         {
-            layout.Header = page => Header(page, logo);
-            layout.Footer = Footer;
-            Addresses(layout);
-            layout.Add(Text(labels.Invoice, 16, bold, after: 6));
-            foreach (var note in new[] { invoice.Note, amounts.Exemption })
-                if (!string.IsNullOrWhiteSpace(note)) layout.Add(Text(note, after: 8));
-            layout.Add(Text($"{labels.Number}: {invoice.Id}", 12, bold, after: 12));
-            Lines(layout);
-            Summary(layout);
+            case InvoiceLayout.Layout1: RenderLayout1(pdf, logo); break;
+            case InvoiceLayout.Layout2: RenderLayout2(pdf, logo); break;
+            default: throw new ArgumentOutOfRangeException(nameof(style));
         }
         attach?.Invoke(pdf);
         return pdf.ToArray();
@@ -81,14 +79,28 @@ internal sealed class InvoiceDocument(BlazorInvoiceDto invoice, string culture, 
 
     // Fixed page decorations are measured separately from the flowing invoice body.
     private void Label(PageContext page, string? value, double x, double y, double width, double size = 10,
-        PdfFont? font = null, bool right = false)
+        PdfFont? font = null, bool right = false, PdfColor? color = null)
     {
         if (string.IsNullOrWhiteSpace(value)) return;
         font ??= regular;
         var text = Printable(value, font).Replace('\n', ' ');
         double measured = font.GetTextWidth(text, size);
         if (measured > width) size *= width / measured;
-        page.Canvas.DrawText(text, font, size, x, y, alignment: right ? TextAlignment.Right : TextAlignment.Left);
+        page.Canvas.DrawText(text, font, size, x, y, color, right ? TextAlignment.Right : TextAlignment.Left);
+    }
+
+    private void RenderLayout1(PdfDocument pdf, PdfImage? logo)
+    {
+        using var layout = new LayoutDocument(pdf, PageSize.A4, new Thickness(Margin, 136, Margin, 122));
+        layout.Header = page => Header(page, logo);
+        layout.Footer = Footer;
+        Addresses(layout);
+        layout.Add(Text(labels.Invoice, 16, bold, after: 6));
+        foreach (var note in new[] { invoice.Note, amounts.Exemption })
+            if (!string.IsNullOrWhiteSpace(note)) layout.Add(Text(note, after: 8));
+        layout.Add(Text($"{labels.Number}: {invoice.Id}", 12, bold, after: 12));
+        Lines(layout);
+        Summary(layout);
     }
 
     private void Header(PageContext page, PdfImage? logo)
@@ -99,10 +111,7 @@ internal sealed class InvoiceDocument(BlazorInvoiceDto invoice, string culture, 
         double x = PageSize.A4.Width / 2;
         if (logo != null)
         {
-            double scale = Math.Min(75d / logo.Width, 62d / logo.Height);
-            double width = logo.Width * scale, height = logo.Height * scale;
-            page.Canvas.DrawImage(logo, right - width, top + 5 - height / 2, width, height);
-            right -= width + 10;
+            right -= DrawLogo(page, logo, top + 5) + 10;
         }
         Label(page, sellerName, x, top, right - x, 16, bold);
         if (sellerName != seller.RegistrationName)
@@ -110,6 +119,20 @@ internal sealed class InvoiceDocument(BlazorInvoiceDto invoice, string culture, 
         Label(page, $"{sellerName} - {seller.StreetName} - {seller.PostCode} {seller.City}", Margin, top - 50, 330);
         Label(page, $"{labels.Date}: {labels.FormatDate(invoice.IssueDate, true)}", page.ContentArea.Right - 150, top - 50, 110);
         Label(page, $"{page.PageNumber}/{page.TotalPages}", page.ContentArea.Right, top - 50, 38, right: true);
+    }
+
+    private static double DrawLogo(PageContext page, PdfImage logo, double centerY)
+    {
+        double scale = Math.Min(75d / logo.Width, 62d / logo.Height);
+        double width = logo.Width * scale, height = logo.Height * scale;
+        page.Canvas.DrawImage(logo, page.ContentArea.Right - width, centerY - height / 2, width, height);
+        return width;
+    }
+
+    private static string FormatIban(string value)
+    {
+        var iban = string.Concat(value.Where(c => !char.IsWhiteSpace(c))).ToUpperInvariant();
+        return string.Join(" ", iban.Chunk(4).Select(chars => new string(chars)));
     }
 
     private void Footer(PageContext page)
@@ -127,11 +150,7 @@ internal sealed class InvoiceDocument(BlazorInvoiceDto invoice, string culture, 
         Label(page, payment.Name, bankX, 85, 270);
         if (!string.IsNullOrWhiteSpace(payment.Bic)) Label(page, $"BIC: {payment.Bic}", bankX, 70, 270);
         if (!string.IsNullOrWhiteSpace(payment.Iban))
-        {
-            var iban = string.Concat(payment.Iban.Where(c => !char.IsWhiteSpace(c))).ToUpperInvariant();
-            var groups = iban.Chunk(4).Select(chars => new string(chars));
-            Label(page, $"IBAN: {string.Join(" ", groups)}", bankX, 55, 270);
-        }
+            Label(page, $"IBAN: {FormatIban(payment.Iban)}", bankX, 55, 270);
     }
 
     private void Addresses(LayoutDocument layout)
@@ -163,9 +182,6 @@ internal sealed class InvoiceDocument(BlazorInvoiceDto invoice, string culture, 
 
     private void Lines(LayoutDocument layout)
     {
-        var ordered = invoice.InvoiceLines
-            .OrderBy(line => long.TryParse(line.Id, out var n) ? (long?)n : null)
-            .ThenBy(line => line.Id, StringComparer.Ordinal).ToList();
         var table = new Table(16, 39, 9, 9, 11, 16)
         {
             CellPadding = new Thickness(0, 2, 4, 2), BorderWidth = 0,

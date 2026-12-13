@@ -23,6 +23,21 @@ internal sealed record InvoiceLabels(
             "Start", "End", "Dur./h", "Activity", "VAT ID", "Tax number", "Registration ID")
     };
 
+    internal record LetterLabels(string Greeting, string Introduction, string Position, string Quantity,
+        string Unit, string Description, string Price, string Amount, string Hours, string Net, string Total);
+
+    internal LetterLabels Letter => Language switch
+    {
+        "de" => new("Sehr geehrte Damen und Herren,", "vielen Dank für Ihren Auftrag. Ich berechne Ihnen folgende Leistungen:",
+            "Position", "Anzahl", "Einheit", "Bezeichnung", "Einzelpreis", "Gesamtpreis", "Std.", "Nettopreis", "Rechnungsbetrag"),
+        "fr" => new("Madame, Monsieur,", "Merci pour votre commande. Voici le détail des prestations facturées.",
+            "N°", "Qté", "Unité", "Désignation", "Prix unitaire", "Montant", "h", Net, Total),
+        "es" => new("Estimado cliente:", "Gracias por su pedido. Le facturo los siguientes servicios:",
+            "N.º", "Cant.", "Unidad", "Descripción", "Precio unit.", "Importe", "h", Net, Total),
+        _ => new("Dear customer,", "Thank you for your order. Please find the services provided below.",
+            "Item", "Qty", "Unit", "Description", "Unit price", "Amount", "hr", Net, Total)
+    };
+
     private readonly CultureInfo culture = CultureInfo.GetCultureInfo(Language);
     internal string Money(decimal amount)
     {

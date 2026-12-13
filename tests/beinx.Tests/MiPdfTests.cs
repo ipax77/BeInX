@@ -11,7 +11,7 @@ namespace beinx.Tests;
 public sealed class MiPdfTests
 {
     // Byte generation and extraction must never require the browser module.
-    private static PdfJsInterop Renderer() => new(null!, null!);
+    private static PdfJsInterop Renderer(InvoiceLayout layout = InvoiceLayout.Layout1) => new(null!, null!) { Layout = layout };
     private const string DocumentId = "00112233445566778899aabbccddeeff";
 
     [TestMethod]
@@ -35,15 +35,34 @@ public sealed class MiPdfTests
     }
 
     [TestMethod]
-    public async Task HybridEmbedsExactCiiAndKeepsPermanentId()
+    [DataRow("de", "Bezeichnung", "Rechnungsbetrag", "119,00 €")]
+    [DataRow("en", "Description", "Total", "€119.00")]
+    [DataRow("fr", "Désignation", "Total TTC", "119,00 €")]
+    [DataRow("es", "Descripción", "Total", "119,00 €")]
+    public void LetterLayoutUsesLocalizedColumnsAndTotals(string locale, string description, string total, string amount)
+    {
+        var invoice = Fixtures.SampleInvoice.Create();
+        using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, locale, InvoiceLayout.Layout2));
+        Assert.AreEqual(1, pdf.Pages.Count);
+        var text = pdf.ExtractText();
+        foreach (var value in new[] { description, total, amount, "Test Job", "Buyer Name", "Seller Name", "09:00–10:00",
+                     "Test Note", "DE12 1234 1234 1234 1234 12", "000/000/0000 0" })
+            StringAssert.Contains(text, value);
+    }
+
+    [TestMethod]
+    [DataRow(InvoiceLayout.Layout1, "Tätigkeit")]
+    [DataRow(InvoiceLayout.Layout2, "Bezeichnung")]
+    public async Task HybridEmbedsExactCiiAndKeepsPermanentId(InvoiceLayout layout, string heading)
     {
         var invoice = ZugferdTests.GetInvoiceAnnDto();
         invoice.Note = "Prüfung & Abnahme";
         var xml = ZugferdMapper.MapToZugferd(invoice);
-        await using var renderer = Renderer();
+        await using var renderer = Renderer(layout);
         var bytes = await renderer.CreateInvoicePdfA3Bytes(invoice, "de", DocumentId, xml);
         Assert.AreEqual(xml, await renderer.GetXmlString(bytes));
         using var pdf = PdfDocument.Open(bytes);
+        StringAssert.Contains(pdf.ExtractText(), heading);
         var attachment = pdf.Attachments.Single();
         Assert.AreEqual("factur-x.xml", attachment.FileName);
         Assert.AreEqual(AttachmentRelationship.Alternative, attachment.Relationship);
@@ -89,7 +108,9 @@ public sealed class MiPdfTests
     }
 
     [TestMethod]
-    public async Task MultipagePreviewSortsWithoutChangingDraftAndUsesProvidedTotals()
+    [DataRow(InvoiceLayout.Layout1, "01:30")]
+    [DataRow(InvoiceLayout.Layout2, "08:00–09:30")]
+    public async Task MultipagePreviewSortsWithoutChangingDraftAndUsesProvidedTotals(InvoiceLayout layout, string time)
     {
         var invoice = ZugferdTests.GetInvoiceAnnDto();
         invoice.InvoiceLines.Clear();
@@ -97,14 +118,14 @@ public sealed class MiPdfTests
             invoice.InvoiceLines.Add(new() { Id = i.ToString(), QuantityCode = "HUR", Name = $"Position-{i:000}",
                 Quantity = 1.5m, UnitPrice = 100m, StartDate = new(2025, 2, 1, 8, 0, 0), EndDate = new(2025, 2, 1, 9, 30, 0) });
         var amounts = new InvoiceConversion(12750m, 2422.50m, 15172.50m, "S", "Special note");
-        await using var renderer = Renderer();
+        await using var renderer = Renderer(layout);
         var bytes = await renderer.CreateInvoicePdfBytes(invoice, "en", amounts);
         using var pdf = PdfDocument.Open(bytes);
         var text = pdf.ExtractText();
         Assert.IsTrue(pdf.Pages.Count > 1);
         Assert.AreEqual("85", invoice.InvoiceLines[0].Id);
         StringAssert.Contains(text, "Special note");
-        StringAssert.Contains(text, "01:30");
+        StringAssert.Contains(text, time);
         StringAssert.Contains(text, "€15,172.50");
         int previous = -1;
         for (int i = 1; i <= 85; i++)
