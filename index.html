@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>BeInX</title>
     <base href="/BeInX/" />
-    <link href="_framework/dotnet.sj326i39iu.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-iMMNGgwl0zy0L0yJpeGSSv9p2aKhuexk2yow0NDXXQI=" />
+    <link href="_framework/dotnet.25ccnxx22e.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-dvPcpdbKEvd7emlv5XsiOOwEky7xF44es3QBADX2lak=" />
     <link rel="stylesheet" href="_content/beinx.web/css/bootstrap.min.css" />
     <link rel="stylesheet" href="_content/beinx.web/css/app.css" />
     <link rel="stylesheet" href="_content/beinx.web/css/bootstrap-icons/font/bootstrap-icons.min.css" />
@@ -19,20 +19,20 @@
     <script type="importmap">{
   "imports": {
     "./_framework/blazor.webassembly.js": "./_framework/blazor.webassembly.sqtsbfbg9z.js",
+    "./_framework/dotnet.js": "./_framework/dotnet.25ccnxx22e.js",
     "./_framework/dotnet.native.js": "./_framework/dotnet.native.cmtws9jz3p.js",
-    "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.l54crp4aof.js",
-    "./_framework/dotnet.js": "./_framework/dotnet.sj326i39iu.js"
+    "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.l54crp4aof.js"
   },
   "scopes": {},
   "integrity": {
     "./_framework/blazor.webassembly.js": "sha256-bENDTeVDygKcWY0OWLqeiW3G77gsr9+HwOycG+C0gYA=",
     "./_framework/blazor.webassembly.sqtsbfbg9z.js": "sha256-bENDTeVDygKcWY0OWLqeiW3G77gsr9+HwOycG+C0gYA=",
-    "./_framework/dotnet.js": "sha256-iMMNGgwl0zy0L0yJpeGSSv9p2aKhuexk2yow0NDXXQI=",
+    "./_framework/dotnet.25ccnxx22e.js": "sha256-dvPcpdbKEvd7emlv5XsiOOwEky7xF44es3QBADX2lak=",
+    "./_framework/dotnet.js": "sha256-dvPcpdbKEvd7emlv5XsiOOwEky7xF44es3QBADX2lak=",
     "./_framework/dotnet.native.cmtws9jz3p.js": "sha256-DFLj/4+ofjaDo8ryZABuxFNmC3VvfIcl1dKLjigZR5g=",
     "./_framework/dotnet.native.js": "sha256-DFLj/4+ofjaDo8ryZABuxFNmC3VvfIcl1dKLjigZR5g=",
     "./_framework/dotnet.runtime.js": "sha256-CV91s0qrgeRX6YQJtZMc3TAjlZUHYJFvXPEmv2nIgjE=",
-    "./_framework/dotnet.runtime.l54crp4aof.js": "sha256-CV91s0qrgeRX6YQJtZMc3TAjlZUHYJFvXPEmv2nIgjE=",
-    "./_framework/dotnet.sj326i39iu.js": "sha256-iMMNGgwl0zy0L0yJpeGSSv9p2aKhuexk2yow0NDXXQI="
+    "./_framework/dotnet.runtime.l54crp4aof.js": "sha256-CV91s0qrgeRX6YQJtZMc3TAjlZUHYJFvXPEmv2nIgjE="
   }
 }</script>
 </head>
@@ -51,15 +51,26 @@
         <a href="." class="reload">Reload</a>
         <span class="dismiss">🗙</span>
     </div>
-    <script src="_framework/blazor.webassembly.sqtsbfbg9z.js" autostart="true"></script>
+    <script src="_framework/blazor.webassembly.sqtsbfbg9z.js" autostart="false"></script>
     <script>navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' });</script>
     <script src="_content/beinx.web/js/bootstrap.bundle.min.js"></script>
-    <script src="_content/beinx.web/js/blazorinvoice.js?v=0.7.0"></script>
+    <script src="_content/beinx.web/js/blazorinvoice.js?v=0.7.1-drafts"></script>
     <script>
         window.blazorCulture = {
-            get: () => window.localStorage['BlazorCulture'],
-            set: (value) => window.localStorage['BlazorCulture'] = value
+            get: () => {
+                const cached = localStorage.getItem('BlazorCulture');
+                // Earlier versions stored en-US automatically, even on first visit.
+                return !cached || cached === 'en-US' ? navigator.language : cached;
+            },
+            set: (value) => {
+                document.documentElement.lang = value;
+                localStorage.setItem('BlazorCulture', value);
+            }
         };
+        // Load the four supported languages using the runtime's fingerprinted asset manifest.
+        Blazor.start({
+            configureRuntime: runtime => runtime.withConfig({ loadAllSatelliteResources: true })
+        });
     </script>
 </body>
 
