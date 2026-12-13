@@ -115,17 +115,17 @@ public class PdfPreviewTests
     private sealed class FakePdf : IPdfJsInterop
     {
         public List<TaskCompletionSource<string>> Pending { get; } = [];
-        public ValueTask<string> CreateInvoicePdf(BlazorInvoiceDto invoice, string cultureName, InvoiceLayout layout, bool showPaymentQrCode)
+        public ValueTask<string> CreateInvoicePdf(BlazorInvoiceDto invoice, string cultureName, InvoiceOptions options)
         {
             var completion = new TaskCompletionSource<string>();
             Pending.Add(completion);
             return new ValueTask<string>(completion.Task);
         }
-        public ValueTask<string> CreateInvoicePdfA3(BlazorInvoiceDto invoice, string cultureName, string hexId, string xmlText, InvoiceLayout layout, bool showPaymentQrCode) => throw new NotSupportedException();
+        public ValueTask<string> CreateInvoicePdfA3(BlazorInvoiceDto invoice, string cultureName, string hexId, string xmlText, InvoiceOptions options) => throw new NotSupportedException();
         public ValueTask<byte[]> CreateInvoicePdfA3Bytes(BlazorInvoiceDto invoice, string cultureName, string hexId, string xmlText,
-            InvoiceConversion? amounts, InvoiceLayout layout, bool showPaymentQrCode) => throw new NotSupportedException();
+            InvoiceConversion? amounts, InvoiceOptions options) => throw new NotSupportedException();
         public ValueTask<byte[]> CreateInvoicePdfBytes(BlazorInvoiceDto invoice, string cultureName,
-            InvoiceConversion? amounts, InvoiceLayout layout, bool showPaymentQrCode) => throw new NotSupportedException();
+            InvoiceConversion? amounts, InvoiceOptions options) => throw new NotSupportedException();
         public ValueTask<string?> GetXmlString(byte[] pdfBytes) => throw new NotSupportedException();
     }
 

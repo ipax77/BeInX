@@ -22,10 +22,13 @@
     public BlazorInvoiceDto? Invoice { get; set; }
 
     [Parameter]
-    public InvoiceLayout Layout { get; set; } = InvoiceLayout.Layout2;
+    public InvoiceLayout Layout { get; set; } = InvoiceLayout.Classic;
 
     [Parameter]
     public bool ShowPaymentQrCode { get; set; }
+
+    [Parameter]
+    public InvoiceOptions? Options { get; set; }
 
     public string ObjectUrl { get; set; } = string.Empty;
     string error = string.Empty;
@@ -60,7 +63,8 @@
             if (invoice is not null)
             {
                 newUrl = await pdfJsInterop
-                    .CreateInvoicePdf(invoice, CultureInfo.CurrentCulture.TwoLetterISOLanguageName, Layout, ShowPaymentQrCode);
+                    .CreateInvoicePdf(invoice, CultureInfo.CurrentCulture.TwoLetterISOLanguageName,
+                        Options ?? new InvoiceOptions { Layout = Layout, ShowPaymentQrCode = ShowPaymentQrCode });
             }
         }
         catch (Exception ex)

@@ -28,15 +28,36 @@
 				<h3>@Loc["Export Options"]</h3>
 				<label for="pdf-layout" class="form-label">@Loc["PdfLayout"]</label>
 				<InputSelect id="pdf-layout" class="form-select mb-2" @bind-Value="appConfig.PdfLayout">
-					<option value="@InvoiceLayout.Layout2">@Loc["PdfLayout2"]</option>
-					<option value="@InvoiceLayout.Layout1">@Loc["PdfLayout1"]</option>
+					@foreach (var layout in Enum.GetValues<InvoiceLayout>())
+					{
+						<option value="@(layout)">@Loc[$"Pdf{layout}"]</option>
+					}
 				</InputSelect>
 				<details id="pdf-layout-preview" class="mb-3">
 					<summary class="text-primary-emphasis">@Loc["PdfLayoutPreview"]</summary>
 					<img class="img-fluid d-block mx-auto mt-2 border rounded shadow-sm" width="480" height="679"
-						 loading="lazy" src="./_content/beinx.web/images/@(appConfig.PdfLayout == InvoiceLayout.Layout1 ? "layout1.png" : "layout2.png")"
-						 alt="@Loc[appConfig.PdfLayout == InvoiceLayout.Layout1 ? "PdfLayout1" : "PdfLayout2"]" />
+						 loading="lazy" src="./_content/beinx.web/images/@(appConfig.PdfLayout.ToString().ToLowerInvariant()).png"
+						 alt="@Loc[$"Pdf{appConfig.PdfLayout}"]" />
 				</details>
+				@if (appConfig.PdfLayout == InvoiceLayout.Studio)
+				{
+					<label class="form-label" for="pdf-accent">@Loc["PdfAccent"]</label>
+					<div class="input-group mb-2" style="max-width: 20rem;">
+						<InputText id="pdf-accent" type="color" class="form-control form-control-color"
+								   @bind-Value="appConfig.AccentColor" />
+						<InputText id="pdf-accent-hex" class="form-control" aria-label="@(Loc["PdfAccent"] + " (#RRGGBB)")"
+								   pattern="#[a-fA-F0-9]{6}" maxlength="7" required @bind-Value="appConfig.AccentColor" />
+						<button type="button" class="btn btn-outline-secondary" @onclick="ResetAccent">@Loc["PdfReset"]</button>
+					</div>
+					<div class="form-check form-switch mb-2">
+						<label for="pdf-decorations" class="form-check-label">@Loc["PdfDecorations"]</label>
+						<InputCheckbox id="pdf-decorations" class="form-check-input" role="switch" @bind-Value="appConfig.ShowDecorations" />
+					</div>
+				}
+				<div class="form-check form-switch mb-2">
+					<label for="pdf-pages" class="form-check-label">@Loc["PdfPages"]</label>
+					<InputCheckbox id="pdf-pages" class="form-check-input" role="switch" @bind-Value="appConfig.ShowPageNumbers" />
+				</div>
 				<div class="mb-3">
 					<div class="form-check form-switch">
 						<label for="payment-qr" class="form-check-label">@Loc["ShowPaymentQrCode"]</label>
@@ -192,6 +213,12 @@
 		hasChanges = true;
 	}
 
+	private void ResetAccent()
+	{
+		appConfig.AccentColor = InvoiceOptions.DefaultAccentColor;
+		editContext?.NotifyFieldChanged(FieldIdentifier.Create(() => appConfig.AccentColor));
+	}
+
 	private async Task SaveChanges()
 	{
 		if (hasChanges)
@@ -199,6 +226,7 @@
 			var current = await ConfigService.GetConfig();
 			await ConfigService.UpdateConfig(appConfig with
 			{
+				AccentColor = InvoiceOptions.NormalizeAccentColor(appConfig.AccentColor),
 				LastBackup = current.LastBackup,
 				CultureName = current.CultureName
 			});

@@ -12,7 +12,7 @@ internal sealed partial class InvoiceDocument
     private Cell? PaymentQr()
     {
         var payment = invoice.PaymentMeans;
-        if (!showPaymentQrCode || invoice.DocumentCurrencyCode != "EUR" ||
+        if (!options.ShowPaymentQrCode || invoice.DocumentCurrencyCode != "EUR" ||
             IsCreditNote(invoice.InvoiceTypeCode) ||
             payment.PaymentMeansTypeCode is not ("30" or "58") ||
             amounts.Gross is <= 0 or > 999999999.99m || decimal.Round(amounts.Gross, 2) != amounts.Gross ||

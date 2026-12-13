@@ -16,8 +16,49 @@ public sealed class MiPdfTests
     private const string DocumentId = "00112233445566778899aabbccddeeff";
 
     [TestMethod]
-    [DataRow(InvoiceLayout.Layout1)]
-    [DataRow(InvoiceLayout.Layout2)]
+    public void PageNumbersCanBeHiddenWithoutChangingInvoiceContent()
+    {
+        var invoice = Fixtures.SampleInvoice.Create();
+        foreach (var layout in Enum.GetValues<InvoiceLayout>())
+        {
+            var options = new InvoiceOptions { Layout = layout };
+            using var numbered = PdfDocument.Open(InvoicePdf.Render(invoice, "de", options));
+            using var plain = PdfDocument.Open(InvoicePdf.Render(invoice, "de", options with { ShowPageNumbers = false }));
+            StringAssert.Contains(numbered.ExtractText(), "1/1");
+            Assert.DoesNotContain("1/1", plain.ExtractText());
+            StringAssert.Contains(plain.ExtractText(), "119,00 €");
+            Assert.AreEqual(numbered.Pages.Count, plain.Pages.Count);
+        }
+    }
+
+    [TestMethod]
+    public void AccentColorAndDecorationsApplyOnlyToStudio()
+    {
+        var invoice = Fixtures.SampleInvoice.Create();
+        var options = new InvoiceOptions { Layout = InvoiceLayout.Studio };
+        string Content(InvoiceOptions settings)
+        {
+            using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "de", settings));
+            return Encoding.ASCII.GetString(pdf.GetPage(1).GetContentBytes());
+        }
+
+        string studio = Content(options);
+        StringAssert.Contains(studio, " c\n");
+        Assert.AreEqual(studio, Content(options with { AccentColor = "broken" }));
+        string clean = Content(options with { ShowDecorations = false, AccentColor = "#FFFF00" });
+        Assert.DoesNotContain(" c\n", clean);
+        StringAssert.Contains(clean, "1 1 0 rg");
+        foreach (var layout in new[] { InvoiceLayout.Minimal, InvoiceLayout.Classic })
+        {
+            var original = options with { Layout = layout };
+            Assert.AreEqual(Content(original), Content(original with { ShowDecorations = false, AccentColor = "#FFFF00" }));
+        }
+    }
+
+    [TestMethod]
+    [DataRow(InvoiceLayout.Minimal)]
+    [DataRow(InvoiceLayout.Classic)]
+    [DataRow(InvoiceLayout.Studio)]
     public void OptionalBankNameKeepsAccountHolderAndOmitsBlankRows(InvoiceLayout layout)
     {
         var invoice = Fixtures.SampleInvoice.Create();
@@ -30,11 +71,11 @@ public sealed class MiPdfTests
         }
 
         var original = Render(null);
-        Assert.DoesNotContain("Bank", original);
+        Assert.DoesNotContain("Bank", original.Replace("Bank transfer", ""));
         Assert.AreEqual(original, Render(""));
         Assert.AreEqual(original, Render("   "));
         var text = Render("Example Bank");
-        StringAssert.Contains(text, layout == InvoiceLayout.Layout2 ? "Bank Example Bank" : "Example Bank");
+        StringAssert.Contains(text, layout == InvoiceLayout.Minimal ? "Example Bank" : "Bank Example Bank");
         StringAssert.Contains(text, "Seller Account");
         StringAssert.Contains(text, "IBAN");
     }
@@ -60,7 +101,7 @@ public sealed class MiPdfTests
         }
         invoice.PayableAmount = 45 * 119m;
 
-        foreach (var layout in new[] { InvoiceLayout.Layout1, InvoiceLayout.Layout2 })
+        foreach (var layout in Enum.GetValues<InvoiceLayout>())
         {
             using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, locale, layout, showPaymentQrCode: true));
             Assert.IsGreaterThan(1, pdf.Pages.Count);
@@ -75,8 +116,9 @@ public sealed class MiPdfTests
     }
 
     [TestMethod]
-    [DataRow(InvoiceLayout.Layout1)]
-    [DataRow(InvoiceLayout.Layout2)]
+    [DataRow(InvoiceLayout.Minimal)]
+    [DataRow(InvoiceLayout.Classic)]
+    [DataRow(InvoiceLayout.Studio)]
     public void PaymentQrIsOptionalAndInvalidDataKeepsOriginalLayout(InvoiceLayout layout)
     {
         var invoice = Fixtures.SampleInvoice.CreateForQr();
@@ -90,7 +132,8 @@ public sealed class MiPdfTests
         var enabled = Render(true);
         StringAssert.Contains(enabled, "Pay by QR code");
         StringAssert.Contains(enabled, "INV-001");
-        StringAssert.Contains(enabled, layout == InvoiceLayout.Layout1 ? "Payment reference: INV-001" : "Payment reference INV-001");
+        if (layout == InvoiceLayout.Studio) StringAssert.Contains(enabled, "Payment reference");
+        else StringAssert.Contains(enabled, layout == InvoiceLayout.Minimal ? "Payment reference: INV-001" : "Payment reference INV-001");
         foreach (Action<BlazorInvoiceDto> invalidate in new Action<BlazorInvoiceDto>[]
         {
             i => i.PaymentMeans.Name = " ",
@@ -116,8 +159,8 @@ public sealed class MiPdfTests
     public void SharedFontsKeepUnicodeMapsSeparateAcrossConcurrentRenders()
     {
         Parallel.Invoke(
-            () => Verify(InvoiceLayout.Layout1, 'Ø', 'Ž'),
-            () => Verify(InvoiceLayout.Layout2, 'Ž', 'Ø'));
+            () => Verify(InvoiceLayout.Minimal, 'Ø', 'Ž'),
+            () => Verify(InvoiceLayout.Classic, 'Ž', 'Ø'));
 
         static void Verify(InvoiceLayout layout, char included, char excluded)
         {
@@ -129,7 +172,7 @@ public sealed class MiPdfTests
             using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "en", layout));
             StringAssert.Contains(pdf.ExtractText(), invoice.Note);
             var fonts = pdf.GetPage(1).Resources.GetDictionary(PdfName.Font)!;
-            Assert.AreEqual(layout == InvoiceLayout.Layout1 ? 2 : 3, fonts.Count);
+            Assert.AreEqual(layout == InvoiceLayout.Minimal ? 2 : 3, fonts.Count);
             foreach (var key in fonts.Keys)
             {
                 var map = fonts.GetDictionary(key)!.GetStream(PdfName.ToUnicode)!;
@@ -150,7 +193,7 @@ public sealed class MiPdfTests
     {
         await using var renderer = Renderer();
         var invoice = ZugferdTests.GetInvoiceAnnDto();
-        var data = await renderer.CreateInvoicePdfBytes(invoice, locale, layout: InvoiceLayout.Layout1);
+        var data = await renderer.CreateInvoicePdfBytes(invoice, locale, layout: InvoiceLayout.Minimal);
         Assert.IsNull(await renderer.GetXmlString(data));
         using var pdf = PdfDocument.Open(data);
         var text = pdf.ExtractText();
@@ -182,7 +225,7 @@ public sealed class MiPdfTests
     [DataRow("en", "1234.125 hr", "€123,456,789.12", "€152,361,109,872.72", "€181,456,634,327.59")]
     [DataRow("fr", "1234,125 h", "123 456 789,12 €", "152 361 109 872,72 €", "181 456 634 327,59 €")]
     [DataRow("es", "1234,125 h", "123.456.789,12 €", "152.361.109.872,72 €", "181.456.634.327,59 €")]
-    public void LetterLayoutFitsWidestFormattedRow(string locale, string quantity, string price, string amount, string gross)
+    public void FiveColumnLayoutsFitWidestFormattedRow(string locale, string quantity, string price, string amount, string gross)
     {
         var invoice = Fixtures.SampleInvoice.Create();
         var first = invoice.InvoiceLines.Single();
@@ -194,15 +237,18 @@ public sealed class MiPdfTests
             Quantity = 1234.125m, UnitPrice = first.UnitPrice
         });
         invoice.PayableAmount = 181456634327.59m;
-        using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, locale, InvoiceLayout.Layout2));
-        var page = pdf.GetPage(1);
-        var text = page.ExtractText();
-        StringAssert.Contains(text, $"99887766 Consulting {quantity} {price} {amount}");
-        StringAssert.Contains(text, gross);
-        var words = PdfTextExtractor.ExtractWords(page);
-        var firstX = words.Single(word => word.Text == "Workshop").Bounds.Left;
-        var secondX = words.Single(word => word.Text == "Consulting").Bounds.Left;
-        Assert.AreEqual(firstX, secondX, 0.1);
+        foreach (var layout in new[] { InvoiceLayout.Classic, InvoiceLayout.Studio })
+        {
+            using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, locale, layout));
+            var page = pdf.GetPage(1);
+            var text = page.ExtractText();
+            StringAssert.Contains(text, $"99887766 Consulting {quantity} {price} {amount}");
+            StringAssert.Contains(text, gross);
+            var words = PdfTextExtractor.ExtractWords(page);
+            var firstX = words.Single(word => word.Text == "Workshop").Bounds.Left;
+            var secondX = words.Single(word => word.Text == "Consulting").Bounds.Left;
+            Assert.AreEqual(firstX, secondX, 0.1);
+        }
     }
 
     [TestMethod]
@@ -212,7 +258,7 @@ public sealed class MiPdfTests
         var line = invoice.InvoiceLines.Single();
         line.Id = new string('8', 100);
         line.Name = "Consulting and implementation of the new accounting and reporting system";
-        using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "en", InvoiceLayout.Layout2));
+        using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "en", InvoiceLayout.Classic));
         var page = pdf.GetPage(1);
         var words = PdfTextExtractor.ExtractWords(page);
         Assert.AreEqual(line.Id, string.Concat(words.Where(w => w.Text.All(c => c == '8')).Select(w => w.Text)));
@@ -231,7 +277,7 @@ public sealed class MiPdfTests
     {
         var invoice = Fixtures.SampleInvoice.Create();
         invoice.Note = note;
-        using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "de", InvoiceLayout.Layout2));
+        using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "de", InvoiceLayout.Classic));
         var text = pdf.ExtractText().ReplaceLineEndings("\n");
         var heading = text.IndexOf("\nRechnung ", StringComparison.Ordinal);
         Assert.IsGreaterThanOrEqualTo(0, heading);
@@ -252,7 +298,7 @@ public sealed class MiPdfTests
         var line = invoice.InvoiceLines.Single();
         line.StartDate = invoice.IssueDate.AddHours(9);
         line.EndDate = invoice.IssueDate.AddHours(10);
-        using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "en", InvoiceLayout.Layout2));
+        using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "en", InvoiceLayout.Classic));
         var text = pdf.ExtractText().ReplaceLineEndings("\n");
         StringAssert.Contains(text, "Item Description Quantity Unit price Amount");
         StringAssert.Contains(text, "Test Job 1 hr €100.00 €100.00");
@@ -275,7 +321,7 @@ public sealed class MiPdfTests
         var invoice = Fixtures.SampleInvoice.Create();
         invoice.Id = "INV-1234";
         invoice.PaymentMeans.Name = "";
-        using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "en", InvoiceLayout.Layout2));
+        using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "en", InvoiceLayout.Classic));
         var text = pdf.ExtractText();
         StringAssert.Contains(text, "Payment reference INV-1234");
         StringAssert.Contains(text, invoice.PaymentTermsNote);
@@ -288,7 +334,7 @@ public sealed class MiPdfTests
     {
         var invoice = Fixtures.SampleInvoice.Create();
         invoice.PaymentTermsNote = "   ";
-        using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "de", InvoiceLayout.Layout2));
+        using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "de", InvoiceLayout.Classic));
         var text = pdf.ExtractText();
         StringAssert.Contains(text, "BIC BICABCDE");
         Assert.DoesNotContain("Mit freundlichen Grüßen", text);
@@ -306,20 +352,21 @@ public sealed class MiPdfTests
             invoice.InvoiceLines.Add(line);
         }
         invoice.PayableAmount = 952m;
-        using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "en", InvoiceLayout.Layout2));
+        using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "en", InvoiceLayout.Classic));
         var lastPage = pdf.Pages.Last().ExtractText();
         foreach (var value in new[] { "Invoice total €952.00", "Amount due", "IBAN", invoice.PaymentTermsNote })
             StringAssert.Contains(lastPage, value);
 
-        using var german = PdfDocument.Open(InvoicePdf.Render(invoice, "de-DE", InvoiceLayout.Layout2));
+        using var german = PdfDocument.Open(InvoicePdf.Render(invoice, "de-DE", InvoiceLayout.Classic));
         Assert.AreEqual(2, german.Pages.Count);
         StringAssert.Contains(german.GetPage(1).ExtractText(), "Seite 1/2");
         StringAssert.Contains(german.GetPage(2).ExtractText(), "Seite 2/2");
     }
 
     [TestMethod]
-    [DataRow(InvoiceLayout.Layout1, "Tätigkeit")]
-    [DataRow(InvoiceLayout.Layout2, "Bezeichnung")]
+    [DataRow(InvoiceLayout.Minimal, "Tätigkeit")]
+    [DataRow(InvoiceLayout.Classic, "Bezeichnung")]
+    [DataRow(InvoiceLayout.Studio, "BEZEICHNUNG")]
     public async Task HybridEmbedsExactCiiAndKeepsPermanentId(InvoiceLayout layout, string heading)
     {
         var invoice = ZugferdTests.GetInvoiceAnnDto();
@@ -380,8 +427,9 @@ public sealed class MiPdfTests
     }
 
     [TestMethod]
-    [DataRow(InvoiceLayout.Layout1, "01:30")]
-    [DataRow(InvoiceLayout.Layout2, "08:00–09:30")]
+    [DataRow(InvoiceLayout.Minimal, "01:30")]
+    [DataRow(InvoiceLayout.Classic, "08:00–09:30")]
+    [DataRow(InvoiceLayout.Studio, "08:00–09:30")]
     public async Task MultipagePreviewSortsWithoutChangingDraftAndUsesProvidedTotals(InvoiceLayout layout, string time)
     {
         var invoice = ZugferdTests.GetInvoiceAnnDto();

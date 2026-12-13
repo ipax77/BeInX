@@ -66,15 +66,17 @@ BeInX does not collect or transmit any personal data. See our full [privacy poli
 # Invoice PDF layouts
 
 BeInX uses [beinx.pdf](src/beinx.pdf/README.md) for previews, exports and
-invoice extraction. Layout 2 shows service times below each description.
-Layout 1 has separate start, end and duration columns. Choose a layout
+invoice extraction. **Classic** (default) shows service times below each
+description. **Minimal** has separate start, end and duration columns.
+**Studio** adds a customizable color banner and an optional wave pattern.
+All three layouts support toggling page numbers. Choose a layout
 under **Settings → Export Options → PDF layout**. Expand **Preview selected
 layout** to see a sample invoice before selecting **Save**.
 The selection applies to previews, PDF downloads, PDFs included in ZIP
 files or embedded in XML, and ZUGFeRD invoices.
 
 Enable **Show payment QR code** in the same settings to add a SEPA transfer
-code to both layouts. It is off by default. BeInX generates the code offline
+code to any layout. It is off by default. BeInX generates the code offline
 for unpaid EUR invoices with a positive balance, an account holder and
 valid bank details. It uses the payment reference or, if blank, the invoice
 number. Check the recipient and amount in your banking app before paying.

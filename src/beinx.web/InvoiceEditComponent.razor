@@ -122,7 +122,7 @@
 									type="button"
 									disabled="@(!canPreviewPdf)" @onclick="e => ShowPdfComponent = !ShowPdfComponent">
 								<span>
-									@if (ShowPdfComponent && canPreviewPdf)
+									@if (ShowPdfComponent && canPreviewPdf && pdfOptions != null)
 									{
 										<i class="bi bi-chevron-double-up"></i>
 										<span>@Loc["Hide PDF"]</span>
@@ -135,11 +135,11 @@
 								</span>
 							</button>
 						</div>
-						@if (ShowPdfComponent && canPreviewPdf)
+						@if (ShowPdfComponent && canPreviewPdf && pdfOptions != null)
 						{
 							<div class="mt-2 mb-3">
-								<InvoicePdfComponent @key="(Language, showPaymentQrCode, CurrentDraft.Data)" @ref="invoicePdfComponent"
-													 Layout="pdfLayout" ShowPaymentQrCode="showPaymentQrCode" Invoice="CurrentDraft.Data.InvoiceDto" />
+								<InvoicePdfComponent @key="(Language, pdfOptions, CurrentDraft.Data)" @ref="invoicePdfComponent"
+													 Options="pdfOptions" Invoice="CurrentDraft.Data.InvoiceDto" />
 							</div>
 						}
 
@@ -291,8 +291,7 @@
 		&& CurrentDraft.Data.BuyerId > 0;
 
 	private ExportType exportType;
-	private InvoiceLayout pdfLayout;
-	private bool showPaymentQrCode;
+	private InvoiceOptions? pdfOptions;
 	private ZugferdRelease release;
 	private bool ShowPdfComponent = true;
 	private bool ShowJsonComponent = false;
@@ -308,7 +307,6 @@
 	{
 		var config = await Config.GetConfig();
 		exportType = config.ExportType;
-		pdfLayout = config.PdfLayout;
 		release = config.ZugferdRelease;
 		InvoiceEntity? entity = null;
 		if (SelectedInvoiceId.HasValue)
@@ -326,12 +324,11 @@
 		}
 		await base.OnInitializedAsync();
 		// The restored draft may belong to a different invoice than the initial selection.
-		if (config.ShowPaymentQrCode)
-		{
-			if (CurrentDraft.EntityId is > 0 && CurrentDraft.EntityId != entity?.Id)
-				entity = await InvoiceRepository.GetByIdAsync(CurrentDraft.EntityId.Value);
-			showPaymentQrCode = CurrentDraft.EntityId is not > 0 || entity?.IsPaid == false;
-		}
+		if (config.ShowPaymentQrCode && CurrentDraft.EntityId is > 0 && CurrentDraft.EntityId != entity?.Id)
+			entity = await InvoiceRepository.GetByIdAsync(CurrentDraft.EntityId.Value);
+
+		// Defer the first preview until the restored invoice is known to be unpaid.
+		pdfOptions = config.ToInvoiceOptions(isPaid: CurrentDraft.EntityId is > 0 && entity?.IsPaid != false);
 	}
 
 	private void OnPaymentSelected(PaymentMeansEntity args)
@@ -577,7 +574,7 @@
 			ToastService.ShowError(result.Error ?? "Import failed.");
 			return;
 		}
-		showPaymentQrCode = (await Config.GetConfig()).ShowPaymentQrCode;
+		pdfOptions = (await Config.GetConfig()).ToInvoiceOptions();
 		EditItem(result.Id, result.Info);
 		sellerSelectModal?.LoadItemsAsync();
 		buyerSelectModal?.LoadItemsAsync();

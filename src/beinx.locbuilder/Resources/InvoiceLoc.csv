@@ -136,8 +136,13 @@ ValidateXML;Validate locally before export. ZUGFeRD 2.6 always requires local va
 ExemptionReason;VAT exemption reason (BT-120);Grund der Steuerbefreiung (BT-120);Motivo de exención del IVA (BT-120);Motif d’exonération de TVA (BT-120)
 PdfLayout;PDF layout;PDF-Layout;Diseño del PDF;Mise en page du PDF
 PdfLayoutPreview;Preview selected layout;Ausgewähltes Layout ansehen;Vista previa del diseño seleccionado;Aperçu de la mise en page sélectionnée
-PdfLayout2;Layout 2 – Times below items;Layout 2 – Zeiten unter Positionen;Diseño 2 – Horas bajo cada línea;Modèle 2 – Horaires sous le libellé
-PdfLayout1;Layout 1 – Time columns;Layout 1 – Zeitspalten;Diseño 1 – Columnas de horas;Modèle 1 – Horaires en colonnes
+PdfMinimal;Minimal – Time columns;Minimal – Zeitspalten;Minimal – Columnas de horas;Minimal – Horaires en colonnes
+PdfClassic;Classic – Times below items;Classic – Zeiten unter Positionen;Classic – Horas bajo cada línea;Classic – Horaires sous le libellé
+PdfStudio;Studio – Color banner;Studio – Farbiger Kopfbereich;Studio – Cabecera de color;Studio – Bandeau coloré
+PdfAccent;Accent color;Akzentfarbe;Color de acento;Couleur d’accentuation
+PdfReset;Reset;Zurücksetzen;Restablecer;Réinitialiser
+PdfDecorations;Show decorations;Verzierungen anzeigen;Mostrar adornos;Afficher les ornements
+PdfPages;Show page numbers;Seitenzahlen anzeigen;Mostrar números de página;Afficher les numéros de page
 ShowPaymentQrCode;Show payment QR code;Zahlungs-QR-Code anzeigen;Mostrar código QR de pago;Afficher le code QR de paiement
 PaymentQrDescription;Add a SEPA QR code to unpaid EUR invoices with an account holder and valid bank details.;Fügt unbezahlten EUR-Rechnungen mit Kontoinhaber und gültiger Bankverbindung einen SEPA-QR-Code hinzu.;Añade un código QR SEPA a las facturas pendientes en euros con titular y datos bancarios válidos.;Ajoute un code QR SEPA aux factures impayées en euros si le titulaire du compte est indiqué et les coordonnées bancaires sont valides.
 ZugferdRelease;ZUGFeRD export version;ZUGFeRD-Exportversion;Versión de exportación ZUGFeRD;Version d’export ZUGFeRD

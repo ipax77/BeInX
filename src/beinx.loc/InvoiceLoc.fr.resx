@@ -469,11 +469,26 @@
   <data name="PdfLayoutPreview" xml:space="preserve">
     <value>Aperçu de la mise en page sélectionnée</value>
   </data>
-  <data name="PdfLayout2" xml:space="preserve">
-    <value>Modèle 2 – Horaires sous le libellé</value>
+  <data name="PdfMinimal" xml:space="preserve">
+    <value>Minimal – Horaires en colonnes</value>
   </data>
-  <data name="PdfLayout1" xml:space="preserve">
-    <value>Modèle 1 – Horaires en colonnes</value>
+  <data name="PdfClassic" xml:space="preserve">
+    <value>Classic – Horaires sous le libellé</value>
+  </data>
+  <data name="PdfStudio" xml:space="preserve">
+    <value>Studio – Bandeau coloré</value>
+  </data>
+  <data name="PdfAccent" xml:space="preserve">
+    <value>Couleur d’accentuation</value>
+  </data>
+  <data name="PdfReset" xml:space="preserve">
+    <value>Réinitialiser</value>
+  </data>
+  <data name="PdfDecorations" xml:space="preserve">
+    <value>Afficher les ornements</value>
+  </data>
+  <data name="PdfPages" xml:space="preserve">
+    <value>Afficher les numéros de page</value>
   </data>
   <data name="ShowPaymentQrCode" xml:space="preserve">
     <value>Afficher le code QR de paiement</value>

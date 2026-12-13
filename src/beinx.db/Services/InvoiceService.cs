@@ -35,7 +35,8 @@ public partial class InvoiceService(IConfigService configService,
                 return new(null, "", "BalanceMismatch");
             var amounts = config.ExportType == ExportType.Xml ? null : InvoiceConversion.Require(invoiceDto, model, pdf: true);
             var xmlText = config.ExportType == ExportType.PdfA3 ? ZugferdMapper.Export(invoiceDto, model, config) : "";
-            var pdfBytes = await GetPdfBytes(invoiceDto, config, xmlText, amounts, config.ShowPaymentQrCode && !invoiceInfo.IsPaid);
+            var pdfBytes = await GetPdfBytes(invoiceDto, config, xmlText, amounts,
+                config.ToInvoiceOptions(invoiceInfo.IsPaid));
 
             var embed = config.ExportEmbedPdf && config.ExportType is ExportType.XmlAndPdf or ExportType.Pdf;
             if (embed)
@@ -121,12 +122,12 @@ public partial class InvoiceService(IConfigService configService,
     }
 
     private async Task<byte[]> GetPdfBytes(BlazorInvoiceDto invoiceDto, AppConfigDto config,
-        string xmlText, InvoiceConversion? amounts, bool showPaymentQrCode) => config.ExportType switch
+        string xmlText, InvoiceConversion? amounts, InvoiceOptions options) => config.ExportType switch
     {
         ExportType.Xml => [],
-        ExportType.Pdf or ExportType.XmlAndPdf => await pdfJsInterop.CreateInvoicePdfBytes(invoiceDto, config.CultureName, amounts, config.PdfLayout, showPaymentQrCode),
+        ExportType.Pdf or ExportType.XmlAndPdf => await pdfJsInterop.CreateInvoicePdfBytes(invoiceDto, config.CultureName, amounts, options),
         ExportType.PdfA3 => await pdfJsInterop.CreateInvoicePdfA3Bytes(invoiceDto, config.CultureName,
-            GenerateHexDocumentId(), xmlText, amounts, config.PdfLayout, showPaymentQrCode),
+            GenerateHexDocumentId(), xmlText, amounts, options),
         _ => throw new NotSupportedException($"Export type {config.ExportType} is not supported.")
     };
 

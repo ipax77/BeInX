@@ -11,8 +11,9 @@ public enum BackupInterval
 
 public enum InvoiceLayout
 {
-    Layout1 = 1,
-    Layout2 = 2
+    Minimal = 1,
+    Classic = 2,
+    Studio = 3
 }
 
 public enum ExportType

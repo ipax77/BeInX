@@ -10,7 +10,7 @@ using pax.XRechnung.NET.AnnotatedDtos;
 
 namespace beinx.pdf;
 
-internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string culture, InvoiceConversion amounts, InvoiceLayout style, bool showPaymentQrCode)
+internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string culture, InvoiceConversion amounts, InvoiceOptions options)
 {
     private const double Margin = 50;
     private readonly InvoiceLabels labels = InvoiceLabels.For(culture);
@@ -24,7 +24,7 @@ internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string c
     private static readonly Lazy<PdfFont> regular = new(() => Font("Regular"));
     private static readonly Lazy<PdfFont> medium = new(() => Font("Medium"));
     private static readonly PdfFont bold = Font("Bold");
-    private PdfFont BodyFont => style == InvoiceLayout.Layout2 ? regular.Value : light.Value;
+    private PdfFont BodyFont => options.Layout == InvoiceLayout.Minimal ? light.Value : regular.Value;
 
     private static PdfFont Font(string weight)
     {
@@ -47,11 +47,12 @@ internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string c
         pdf.Info.Creator = sellerName;
         pdf.Info.CreationDate = pdf.Info.ModificationDate = new DateTimeOffset(invoice.IssueDate);
         var logo = Logo();
-        switch (style)
+        switch (options.Layout)
         {
-            case InvoiceLayout.Layout1: RenderLayout1(pdf, logo); break;
-            case InvoiceLayout.Layout2: RenderLayout2(pdf, logo); break;
-            default: throw new ArgumentOutOfRangeException(nameof(style));
+            case InvoiceLayout.Minimal: RenderMinimal(pdf, logo); break;
+            case InvoiceLayout.Classic: RenderClassic(pdf, logo); break;
+            case InvoiceLayout.Studio: RenderStudio(pdf, logo); break;
+            default: throw new ArgumentOutOfRangeException(nameof(options.Layout));
         }
         attach?.Invoke(pdf);
         return pdf.ToArray();
@@ -94,7 +95,7 @@ internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string c
         page.Canvas.DrawText(text, font, size, x, y, color, right ? TextAlignment.Right : TextAlignment.Left);
     }
 
-    private void RenderLayout1(PdfDocument pdf, PdfImage? logo)
+    private void RenderMinimal(PdfDocument pdf, PdfImage? logo)
     {
         using var layout = new LayoutDocument(pdf, PageSize.A4, new Thickness(Margin, 136, Margin, 122));
         layout.Header = page => Header(page, logo);
@@ -123,7 +124,8 @@ internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string c
             Label(page, seller.RegistrationName, x, top - 18, right - x, 11);
         Label(page, $"{sellerName} - {seller.StreetName} - {seller.PostCode} {seller.City}", Margin, top - 50, 330);
         Label(page, $"{labels.Date}: {labels.FormatDate(invoice.IssueDate, true)}", page.ContentArea.Right - 150, top - 50, 110);
-        Label(page, $"{page.PageNumber}/{page.TotalPages}", page.ContentArea.Right, top - 50, 38, right: true);
+        if (options.ShowPageNumbers)
+            Label(page, $"{page.PageNumber}/{page.TotalPages}", page.ContentArea.Right, top - 50, 38, right: true);
     }
 
     private static double DrawLogo(PageContext page, PdfImage logo, double centerY, double maxWidth = 75, double maxHeight = 62)

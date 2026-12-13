@@ -469,11 +469,26 @@
   <data name="PdfLayoutPreview" xml:space="preserve">
     <value>Preview selected layout</value>
   </data>
-  <data name="PdfLayout2" xml:space="preserve">
-    <value>Layout 2 – Times below items</value>
+  <data name="PdfMinimal" xml:space="preserve">
+    <value>Minimal – Time columns</value>
   </data>
-  <data name="PdfLayout1" xml:space="preserve">
-    <value>Layout 1 – Time columns</value>
+  <data name="PdfClassic" xml:space="preserve">
+    <value>Classic – Times below items</value>
+  </data>
+  <data name="PdfStudio" xml:space="preserve">
+    <value>Studio – Color banner</value>
+  </data>
+  <data name="PdfAccent" xml:space="preserve">
+    <value>Accent color</value>
+  </data>
+  <data name="PdfReset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="PdfDecorations" xml:space="preserve">
+    <value>Show decorations</value>
+  </data>
+  <data name="PdfPages" xml:space="preserve">
+    <value>Show page numbers</value>
   </data>
   <data name="ShowPaymentQrCode" xml:space="preserve">
     <value>Show payment QR code</value>

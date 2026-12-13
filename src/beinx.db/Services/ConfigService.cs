@@ -15,6 +15,7 @@ public sealed class ConfigService(InvoiceStore store) : IConfigService
         // A restored preference takes precedence over the browser's startup language.
         config.CultureName = (AppCulture.Find(config.CultureName)
             ?? AppCulture.Find(CultureInfo.CurrentUICulture.Name) ?? CultureInfo.GetCultureInfo("en")).Name;
+        config.AccentColor = InvoiceOptions.NormalizeAccentColor(config.AccentColor);
         return config;
     }
 

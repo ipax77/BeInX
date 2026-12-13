@@ -469,11 +469,26 @@
   <data name="PdfLayoutPreview" xml:space="preserve">
     <value>Vista previa del diseño seleccionado</value>
   </data>
-  <data name="PdfLayout2" xml:space="preserve">
-    <value>Diseño 2 – Horas bajo cada línea</value>
+  <data name="PdfMinimal" xml:space="preserve">
+    <value>Minimal – Columnas de horas</value>
   </data>
-  <data name="PdfLayout1" xml:space="preserve">
-    <value>Diseño 1 – Columnas de horas</value>
+  <data name="PdfClassic" xml:space="preserve">
+    <value>Classic – Horas bajo cada línea</value>
+  </data>
+  <data name="PdfStudio" xml:space="preserve">
+    <value>Studio – Cabecera de color</value>
+  </data>
+  <data name="PdfAccent" xml:space="preserve">
+    <value>Color de acento</value>
+  </data>
+  <data name="PdfReset" xml:space="preserve">
+    <value>Restablecer</value>
+  </data>
+  <data name="PdfDecorations" xml:space="preserve">
+    <value>Mostrar adornos</value>
+  </data>
+  <data name="PdfPages" xml:space="preserve">
+    <value>Mostrar números de página</value>
   </data>
   <data name="ShowPaymentQrCode" xml:space="preserve">
     <value>Mostrar código QR de pago</value>

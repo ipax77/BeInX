@@ -38,8 +38,9 @@ public sealed class InvoiceTest : BeInXPageTest
     }
 
     [TestMethod]
-    [DataRow("V233", "2.3.3", "Layout2", "Item Description")]
-    [DataRow("V26", "2.6", "Layout1", "Activity")]
+    [DataRow("V233", "2.3.3", "Classic", "Item Description")]
+    [DataRow("V26", "2.6", "Minimal", "Activity")]
+    [DataRow("V26", "2.6", "Studio", "Bank transfer")]
     public async Task ExportAndReopenHybridInvoice(string version, string label, string layout, string heading)
     {
         ILocator Button(string name) => Page.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
@@ -52,29 +53,49 @@ public sealed class InvoiceTest : BeInXPageTest
             await Page.ReloadAsync();
             await Expect(Page.Locator("#zugferd-release")).ToHaveValueAsync("V233");
         }
-        await Expect(Page.Locator("#pdf-layout")).ToHaveValueAsync("Layout2");
+        await Expect(Page.Locator("#pdf-layout")).ToHaveValueAsync("Classic");
         var paymentQr = Page.Locator("#payment-qr");
         await Expect(paymentQr).Not.ToBeCheckedAsync();
         await paymentQr.CheckAsync();
-        if (layout == "Layout1")
+        await Expect(Page.Locator("#pdf-accent")).ToHaveCountAsync(0);
+        await Expect(Page.Locator("#pdf-pages")).ToBeCheckedAsync();
+        if (layout != "Classic")
         {
             var sample = Page.Locator("#pdf-layout-preview img");
             await Expect(sample).ToBeHiddenAsync();
             await Page.Locator("#pdf-layout-preview summary").ClickAsync();
             await Expect(sample).ToBeVisibleAsync();
-            await Expect(sample).ToHaveAttributeAsync("src", new Regex("layout2[.]png$"));
+            await Expect(sample).ToHaveAttributeAsync("src", new Regex("classic[.]png$"));
             await sample.EvaluateAsync("img => img.decode()");
             await Page.SelectOptionAsync("#pdf-layout", layout);
-            await Expect(sample).ToHaveAttributeAsync("src", new Regex("layout1[.]png$"));
+            await Expect(sample).ToHaveAttributeAsync("src", new Regex($"{layout.ToLowerInvariant()}[.]png$"));
             await sample.EvaluateAsync("img => img.decode()");
             await Expect(sample).ToBeVisibleAsync();
             await Page.SelectOptionAsync("#zugferd-release", version);
+        }
+        if (layout == "Studio")
+        {
+            await Expect(Page.Locator("#pdf-accent-hex")).ToHaveValueAsync("#3028AC");
+            await Page.FillAsync("#pdf-accent-hex", "#556644");
+            await Button("Reset").ClickAsync();
+            await Expect(Page.Locator("#pdf-accent-hex")).ToHaveValueAsync("#3028AC");
+            await Page.FillAsync("#pdf-accent-hex", "#105533");
+            await Page.Locator("#pdf-accent-hex").BlurAsync();
+            await Expect(Page.Locator("#pdf-accent")).ToHaveValueAsync("#105533");
+            await Page.Locator("#pdf-decorations").UncheckAsync();
+            await Page.Locator("#pdf-pages").UncheckAsync();
         }
         await Button("Save").ClickAsync();
         await Expect(Page.GetByText("Settings have been saved successfully.")).ToBeVisibleAsync();
         await Page.ReloadAsync();
         await Expect(Page.Locator("#pdf-layout")).ToHaveValueAsync(layout);
         await Expect(paymentQr).ToBeCheckedAsync();
+        if (layout == "Studio")
+        {
+            await Expect(Page.Locator("#pdf-accent")).ToHaveValueAsync("#105533");
+            await Expect(Page.Locator("#pdf-decorations")).Not.ToBeCheckedAsync();
+            await Expect(Page.Locator("#pdf-pages")).Not.ToBeCheckedAsync();
+        }
         await Page.GotoAsync(AppUrl + "invoice");
         await Button("Create Sample Invoice").ClickAsync();
         var preview = Page.Locator("iframe[src^='blob:']");
@@ -90,6 +111,7 @@ public sealed class InvoiceTest : BeInXPageTest
 
         var unpaid = await PreviewText();
         StringAssert.Contains(unpaid, heading);
+        if (layout == "Studio") Assert.DoesNotContain("Page 1/", unpaid);
         StringAssert.Contains(unpaid, "DE71 1102 2033 0123 4567 89");
         StringAssert.Contains(unpaid, "BHBLDEHHXXX");
         StringAssert.Contains(unpaid, "Pay by QR code");
@@ -98,9 +120,10 @@ public sealed class InvoiceTest : BeInXPageTest
         var pdf = await File.ReadAllBytesAsync((await download.PathAsync())!);
         using var exportedPdf = PdfDocument.Open(pdf);
         StringAssert.Contains(exportedPdf.ExtractText(), heading);
+        if (layout == "Studio") Assert.DoesNotContain("Page 1/", exportedPdf.ExtractText());
         StringAssert.Contains(exportedPdf.ExtractText(), "Pay by QR code");
         if (Environment.GetEnvironmentVariable("BEINX_PDF_OUTPUT") is { Length: > 0 } directory)
-            await File.WriteAllBytesAsync(Path.Combine(directory, $"sample-{version}.pdf"), pdf);
+            await File.WriteAllBytesAsync(Path.Combine(directory, layout == "Studio" ? $"sample-{version}-studio.pdf" : $"sample-{version}.pdf"), pdf);
         await Page.GotoAsync(AppUrl + "import");
         await Page.Locator("input[type=file]").SetInputFilesAsync(new FilePayload
         {

@@ -30,6 +30,9 @@ internal sealed class InvoiceLabels
     internal required string AmountDue { get; init; }
     internal required string DueBy { get; init; }
     internal required string PayByQr { get; init; }
+    internal required string BillTo { get; init; }
+    internal required string Transfer { get; init; }
+    internal required string Contact { get; init; }
     internal required string Reference { get; init; }
     internal required string Bank { get; init; }
     internal required string AccountHolder { get; init; }
@@ -54,6 +57,9 @@ internal sealed class InvoiceLabels
     private static readonly InvoiceLabels German = new()
     {
         Language = "de",
+        BillTo = "Rechnung an",
+        Transfer = "Überweisung",
+        Contact = "Kontakt",
         Invoice = "Rechnung",
         Number = "Rechnungsnummer",
         Date = "Rechnungsdatum",
@@ -93,6 +99,9 @@ internal sealed class InvoiceLabels
     private static readonly InvoiceLabels French = new()
     {
         Language = "fr",
+        BillTo = "Facturer à",
+        Transfer = "Virement bancaire",
+        Contact = "Contact",
         Invoice = "Facture",
         Number = "Numéro de facture",
         Date = "Date de facture",
@@ -132,6 +141,9 @@ internal sealed class InvoiceLabels
     private static readonly InvoiceLabels Spanish = new()
     {
         Language = "es",
+        BillTo = "Facturar a",
+        Transfer = "Transferencia bancaria",
+        Contact = "Contacto",
         Invoice = "Factura",
         Number = "Número de factura",
         Date = "Fecha de factura",
@@ -171,6 +183,9 @@ internal sealed class InvoiceLabels
     private static readonly InvoiceLabels English = new()
     {
         Language = "en",
+        BillTo = "Bill to",
+        Transfer = "Bank transfer",
+        Contact = "Contact",
         Invoice = "Invoice",
         Number = "Invoice number",
         Date = "Invoice date",

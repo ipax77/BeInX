@@ -6,7 +6,7 @@ URL creation and revocation need JavaScript.
 
 Choose **Settings → Export Options → PDF layout** and save to change
 the layout for previews and exports. New installations and existing
-settings without a layout use Layout 2.
+settings without a layout use Classic.
 
 ## Run locally
 
@@ -38,19 +38,22 @@ It references `beinx.pdf` directly and runs without a browser.
 
 ```powershell
 dotnet run --project tools/beinx.pdf.sample
-dotnet run --project tools/beinx.pdf.sample -- layout1
-dotnet run --project tools/beinx.pdf.sample -- layout2
-dotnet run --project tools/beinx.pdf.sample -- layout1 --qr
-dotnet run --project tools/beinx.pdf.sample -- layout2 --qr
-dotnet run --project tools/beinx.pdf.sample -- artifacts/pdf/invoice-en.pdf en layout2
+dotnet run --project tools/beinx.pdf.sample -- minimal
+dotnet run --project tools/beinx.pdf.sample -- classic
+dotnet run --project tools/beinx.pdf.sample -- studio
+dotnet run --project tools/beinx.pdf.sample -- studio --qr
+dotnet run --project tools/beinx.pdf.sample -- studio --no-pages --no-decorations --no-logo '--accent=#146349'
+dotnet run --project tools/beinx.pdf.sample -- minimal --qr
+dotnet run --project tools/beinx.pdf.sample -- classic --qr
+dotnet run --project tools/beinx.pdf.sample -- artifacts/pdf/invoice-en.pdf en classic
 ```
 
 The first command writes a German PDF to `artifacts/pdf/sample-invoice.pdf`.
-Use a layout name alone to create `sample-invoice-layout1.pdf` or
-`sample-invoice-layout2.pdf` in the same directory.
+Use a layout name alone to create `sample-invoice-<layout>.pdf` in the same directory.
+The previous `layout1` and `layout2` shortcuts still work.
 
-- `layout1` shows start, end and duration in separate columns.
-- `layout2` (default) puts the invoice number alongside the title. The five-column table
+- `minimal` shows start, end and duration in separate columns.
+- `classic` (default) puts the invoice number alongside the title. The five-column table
   shows service dates and times under each description and combines hours
   with quantity. Column widths use the localized headings and the widest
   formatted values across all pages. The description gets the remaining
@@ -60,32 +63,55 @@ Use a layout name alone to create `sample-invoice-layout1.pdf` or
   assumes receipt on the issue date and shows a due date 14 days later.
   The sample seller is the account holder.
 
+- `studio` uses the five-column table with a full-width banner, a prominent
+  amount due and a separate transfer section. The QR sample includes a bank name.
+
 The last command shows how to set the output path, language (`de`, `en`, `fr`,
 or `es`) and layout together. The tool creates missing directories and replaces
 an existing output file. User-entered notes and payment terms are not translated.
 
-In `layout2`, the payment block groups the amount due, any supplied due date,
+In `classic`, the payment block groups the amount due, any supplied due date,
 payment reference, account holder, optional bank name, IBAN and BIC. If supplied, `PaymentTermsNote`
 appears directly below the block with its line breaks preserved. The renderer uses
 `PaymentMeans.PaymentId` when supplied and otherwise shows the invoice number
 as the reference. It reads the account holder from `PaymentMeans.Name` and
 never calculates a due date from payment terms.
 
-Both layouts display `PaymentMeans.BankName` when supplied. Layout 1 places it
+All layouts display `PaymentMeans.BankName` when supplied. Minimal places it
 above the account holder in the footer. BeInX saves this field locally and
 omits it from the structured invoice XML and SEPA QR code.
 
-In C#, `InvoicePdf.Render(invoice, "de")` uses Layout 2. Pass
-`InvoiceLayout.Layout1` as the third argument for Layout 1. The preview
-and export methods on `PdfJsInterop` also accept a layout per call.
+### Appearance options
+
+```csharp
+var options = new InvoiceOptions
+{
+    Layout = InvoiceLayout.Studio,
+    AccentColor = "#3028AC",
+    ShowPageNumbers = true,
+    ShowDecorations = true
+};
+var pdf = InvoicePdf.Render(invoice, "de", options);
+```
+
+`InvoiceOptions` lives in `beinx.shared`. The default layout is Classic.
+The layout-only overloads remain available. Replace `InvoiceLayout.Layout1`
+with `InvoiceLayout.Minimal` and `InvoiceLayout.Layout2` with `InvoiceLayout.Classic`.
+Saved selections keep the same numeric values.
+
+Page numbers include single-page invoices. Studio accepts a `#RRGGBB` accent
+color and defaults to `#3028AC` for invalid input. Turning off decorations
+hides the curves while keeping the banner. The settings thumbnail is a static
+sample. Save changes to see the selected appearance in the invoice preview.
 
 ### Optional SEPA payment QR code
 
 Enable **Settings → Export Options → Show payment QR code** and save.
-Layout 1 places the code beside the totals. Layout 2 shows it inside the
-payment block. The editor and export service suppress it on paid invoices.
-For a standalone PDF, pass the eligibility flag yourself, for example
-`InvoicePdf.Render(invoice, "de", InvoiceLayout.Layout2, showPaymentQrCode: true)`.
+Minimal places the code beside the totals. Classic shows it inside the
+payment block. Studio adds a third column to the transfer section when a QR
+code is available. The editor and export service suppress it on paid invoices.
+For a standalone PDF, set `ShowPaymentQrCode = true` on the options or use
+`InvoicePdf.Render(invoice, "de", InvoiceLayout.Classic, showPaymentQrCode: true)`.
 
 miPDFlib draws a vector EPC GiroCode locally using the account holder,
 IBAN, BIC when supplied, EUR balance and the displayed payment reference.
@@ -94,10 +120,10 @@ details, invalid checksums, credit notes, nonpositive balances or fields
 that exceed the EPC limits. Existing PDF conversion rules still apply.
 
 The sample tool's `--qr` flag uses an EPC example account for scanning
-tests. The layout shortcuts write `sample-invoice-layout1-qr.pdf` and
-`sample-invoice-layout2-qr.pdf`. Do not send payments to sample accounts.
+tests. The layout shortcuts write `sample-invoice-minimal-qr.pdf` and
+`sample-invoice-classic-qr.pdf`. Do not send payments to sample accounts.
 
-To include a seller logo in the upper-right corner of each page, place a PNG
+To include a seller logo in the page header (left in Studio, right in Minimal and Classic), place a PNG
 at `tools/beinx.pdf.sample/artifacts/pHlogo.png` before running the sample.
 The file is local to your checkout and ignored by Git. Without it, the sample
 renders the invoice without a logo.
@@ -110,8 +136,8 @@ quantity.
 
 - The existing conversion rules apply, including EUR hourly lines with a
   single rate. The renderer uses the supplied net, tax, gross and exemption.
-- The renderer caches each font weight on first use. Layout 1 uses Inter
-  Light and Bold. Layout 2 uses Regular, Medium and Bold. The additional
+- The renderer caches each font weight on first use. Minimal uses Inter
+  Light and Bold. Classic and Studio use Regular, Medium and Bold. The additional
   [Inter 4.1](https://github.com/rsms/inter/releases/tag/v4.1) weights are
   distributed under the [SIL Open Font License](Fonts/LICENSE.txt).
   Each PDF embeds its own glyph subsets and Unicode maps.

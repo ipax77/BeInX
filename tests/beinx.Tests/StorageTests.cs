@@ -56,6 +56,16 @@ public sealed class StorageTests
     }
 
     [TestMethod]
+    [DataRow(1, InvoiceLayout.Minimal)]
+    [DataRow(2, InvoiceLayout.Classic)]
+    public void ExistingPdfLayoutNumbersKeepTheirAppearance(int value, InvoiceLayout expected)
+    {
+        var config = JsonSerializer.Deserialize<AppConfigDto>(
+            $"{{\"pdfLayout\":{value}}}", InvoiceJson.Options)!;
+        Assert.AreEqual(new InvoiceOptions { Layout = expected }, config.ToInvoiceOptions());
+    }
+
+    [TestMethod]
     public async Task DraftWritesAndClearsStayOrderedAndReportFailures()
     {
         var drafts = new DraftCoordinator();
@@ -356,7 +366,11 @@ public sealed class StorageTests
         };
         await payments.SaveDraftAsync(new(info.PaymentId, dto.PaymentMeans));
         await sellers.SetPartyLogo(info.SellerId, new() { Id = "logo", Content = "YWJjZA==" });
-        await config.UpdateConfig(new() { CultureName = "de", PdfLayout = InvoiceLayout.Layout1, ShowPaymentQrCode = true });
+        await config.UpdateConfig(new()
+        {
+            CultureName = "de", PdfLayout = InvoiceLayout.Studio, ShowPaymentQrCode = true,
+            AccentColor = "#AF45CE", ShowDecorations = false, ShowPageNumbers = false
+        });
         var id = await invoices.CreateAsync(info);
         await invoices.SaveDraftAsync(new(id, info));
         await invoices.FinalizeAsync(id, new(DateTime.UtcNow, "hash", [1, 2, 3]));
@@ -377,7 +391,10 @@ public sealed class StorageTests
         await store.Write(data.Replace);
         var restoredConfig = await config.GetConfig();
         Assert.AreEqual("de", restoredConfig.CultureName);
-        Assert.AreEqual(InvoiceLayout.Layout1, restoredConfig.PdfLayout);
+        Assert.AreEqual(InvoiceLayout.Studio, restoredConfig.PdfLayout);
+        Assert.AreEqual("#AF45CE", restoredConfig.AccentColor);
+        Assert.IsFalse(restoredConfig.ShowDecorations);
+        Assert.IsFalse(restoredConfig.ShowPageNumbers);
         Assert.IsTrue(restoredConfig.ShowPaymentQrCode);
         Assert.AreEqual("YWJjZA==", (await sellers.GetAllAsync()).Single().Logo!.Content);
         var payment = (await payments.GetAllAsync()).Single().Payment;
@@ -425,7 +442,7 @@ public sealed class StorageTests
         await store.Write(backup.Replace);
         var restoredConfig = await new ConfigService(store).GetConfig();
         Assert.AreEqual("es", restoredConfig.CultureName);
-        Assert.AreEqual(InvoiceLayout.Layout2, restoredConfig.PdfLayout);
+        Assert.AreEqual(new InvoiceOptions(), restoredConfig.ToInvoiceOptions());
         Assert.IsFalse(restoredConfig.ShowPaymentQrCode);
         Assert.AreEqual("Unfinished", (await new BuyerRepository(store).LoadDraftAsync())!.Data.Name);
         Assert.AreEqual(123, (await invoices.GetPageAsync(new() { Search = "sult", Year = 2025, IsPaid = true })).Items.Single().Id);

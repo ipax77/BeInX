@@ -15,7 +15,7 @@ internal sealed partial class InvoiceDocument
     private static readonly PdfColor Rule = PdfColor.FromRgb(211, 217, 232);
     private const double SectionGap = 18;
 
-    private void RenderLayout2(PdfDocument pdf, PdfImage? logo)
+    private void RenderClassic(PdfDocument pdf, PdfImage? logo)
     {
         using var layout = new LayoutDocument(pdf, PageSize.A4, new Thickness(54, 54, 54, 100));
         layout.Header = page =>
@@ -35,7 +35,8 @@ internal sealed partial class InvoiceDocument
             .Add(Text(labels.LetterDate(invoice.IssueDate), 10.5, right: true).SetColor(Muted)));
         layout.Add(heading);
         if (!string.IsNullOrWhiteSpace(invoice.Note)) layout.Add(Text(invoice.Note, 10.5, after: SectionGap));
-        LetterItemsAndTotals(layout);
+        var amountWidth = Items(layout);
+        LetterSummary(layout, amountWidth);
     }
 
     private void LetterAddresses(LayoutDocument layout, PdfImage? logo)
@@ -64,94 +65,6 @@ internal sealed partial class InvoiceDocument
             addresses.AddCell(new Cell { VerticalAlignment = VerticalAlignment.Middle }
                 .Add(new ImageElement(logo, height: 78) { Alignment = TextAlignment.Right }));
         layout.Add(addresses);
-    }
-
-    private static void Separator(Table table) =>
-        table.AddCell(new Cell(table.ColumnCount) { Background = Rule, Padding = new Thickness(0, 0.35) });
-
-    private void LetterItemsAndTotals(LayoutDocument layout)
-    {
-        const double headerSize = 9.5, valueSize = 10;
-        var padding = new Thickness(8, 8);
-        string[] columns = [labels.Position, labels.Description, labels.Quantity, labels.Price, labels.Amount];
-        var rows = ordered.Select(line => new
-        {
-            Line = line,
-            Position = Printable(line.Id, BodyFont),
-            Quantity = $"{labels.Decimal(line.Quantity)} {labels.Hours}",
-            Price = labels.Money(line.UnitPrice),
-            Amount = labels.Money(line.LineTotal)
-        }).ToArray();
-
-        var headerWidths = columns.Select(name =>
-            Math.Ceiling(medium.Value.GetTextWidth(name, headerSize)) + padding.Horizontal).ToArray();
-        double ValueWidth(string value, bool emphasis = false) =>
-            Math.Ceiling((emphasis ? medium.Value : BodyFont).GetTextWidth(value, valueSize)) + padding.Horizontal;
-
-        var widths = headerWidths.ToArray();
-        foreach (var row in rows)
-        {
-            widths[0] = Math.Max(widths[0], ValueWidth(row.Position));
-            widths[2] = Math.Max(widths[2], ValueWidth(row.Quantity));
-            widths[3] = Math.Max(widths[3], ValueWidth(row.Price));
-            widths[4] = Math.Max(widths[4], ValueWidth(row.Amount, emphasis: true));
-        }
-
-        var available = layout.ContentArea.Width;
-        var summaryWidth = Math.Max(Math.Ceiling(bold.GetTextWidth(labels.Money(amounts.Gross), 14)) + padding.Horizontal,
-            Math.Max(ValueWidth(labels.Money(amounts.Net)), ValueWidth(labels.Money(amounts.Vat))));
-        FitLineColumns(widths, headerWidths, available, summaryWidth);
-
-        var table = new Table(widths)
-        {
-            BorderWidth = 0, CellPadding = padding, HeaderBackground = Tint, RepeatHeader = true
-        };
-        for (int i = 0; i < columns.Length; i++)
-            table.AddHeaderCell(new Cell().Add(Text(columns[i], headerSize, medium.Value, right: i >= 2).SetColor(Ink)));
-
-        foreach (var row in rows)
-        {
-            var line = row.Line;
-            table.AddCell(Text(row.Position, valueSize).SetColor(Muted));
-            var description = new Cell().Add(Text(line.Name, 10.5, medium.Value).SetColor(Ink));
-            if (line.StartDate is { } start && line.EndDate is { } end)
-            {
-                var period = start.Date == end.Date
-                    ? $"{labels.LetterDate(start, true)} · {Time(start)}–{Time(end)}"
-                    : $"{labels.LetterDate(start, true)} · {Time(start)} – {labels.LetterDate(end, true)} · {Time(end)}";
-                description.Add(Text(period, 9).SetSpacing(3, 0).SetColor(Muted));
-            }
-            table.AddCell(description);
-            table.AddCell(Text(row.Quantity, valueSize, right: true));
-            table.AddCell(Text(row.Price, valueSize, right: true));
-            table.AddCell(Text(row.Amount, valueSize, medium.Value, right: true));
-            Separator(table);
-        }
-        layout.Add(table);
-        LetterSummary(layout, Math.Max(widths[4], summaryWidth));
-    }
-
-    private static void FitLineColumns(double[] widths, double[] headerWidths, double available, double summaryWidth)
-    {
-        const int position = 0, description = 1, quantity = 2, price = 3, amount = 4;
-        // Reserve a quarter of the page body for descriptions. Wrap IDs before numeric cells.
-        widths[description] = Math.Max(headerWidths[description], available / 4);
-        var remaining = available - widths.Sum();
-        foreach (int column in new[] { position, quantity, price, amount })
-        {
-            if (remaining >= 0) break;
-            var reduction = Math.Min(-remaining, widths[column] - headerWidths[column]);
-            widths[column] -= reduction;
-            remaining += reduction;
-        }
-
-        // Align the summary with the amount column when the larger bold total fits.
-        if (summaryWidth > widths[amount] && summaryWidth - widths[amount] <= remaining)
-        {
-            remaining -= summaryWidth - widths[amount];
-            widths[amount] = summaryWidth;
-        }
-        widths[description] += remaining;
     }
 
     private void LetterSummary(LayoutDocument layout, double amountWidth)
@@ -224,10 +137,7 @@ internal sealed partial class InvoiceDocument
         var right = page.ContentArea.Right;
         const double ruleY = 84;
         const double pageSize = 8.5;
-        var pageNumber = labels.FormatPageNumber(page.PageNumber, page.TotalPages);
-        var pageWidth = medium.Value.GetTextWidth(pageNumber, pageSize);
-        page.Canvas.DrawLine(left, ruleY, right - pageWidth - 10, ruleY, Rule, 0.7);
-        Label(page, pageNumber, right, ruleY - 3, pageWidth, pageSize, medium.Value, right: true, color: Muted);
+        DrawPageRule(page, ruleY, pageSize);
         Label(page, sellerName, left, 68, 140, 9, bold, color: Ink);
         Label(page, seller.StreetName, left, 55, 140, 8.5, color: Muted);
         Label(page, $"{seller.PostCode} {seller.City}", left, 42, 140, 8.5, color: Muted);
