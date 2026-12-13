@@ -22,7 +22,7 @@
 							OnValidSubmit="@SaveItemAsync"
 							OnCodeListRequested="HandleCodeListRequest"
 							OnLogoChanged="LogoChanged"
-							OnCancel="@(() => IsEditing = false)" />
+							OnCancel="CancelEdit" />
 			</CascadingValue>
 	}
 	else
@@ -32,9 +32,9 @@
 		<table class="table table-striped">
 			<thead>
 				<tr>
-					<th>Name</th>
-					<th>Tax ID</th>
-					<th>Email</th>
+					<th>@Loc["Name"]</th>
+					<th>@Loc["VatId"]</th>
+					<th>@Loc["Email"]</th>
 					<th></th>
 				</tr>
 			</thead>
@@ -42,7 +42,7 @@
 				@foreach (var s in Items)
 				{
 					<tr>
-						<td>@s.Party.Name</td>
+						<td>@s.Party.DisplayName()</td>
 						<td>@s.Party.TaxId</td>
 						<td>@s.Party.Email</td>
 						<td>
@@ -50,11 +50,11 @@
 							{
 								<button class="btn btn-sm btn-outline-secondary me-1"
 										@onclick="() => EditItem(s.Id.Value, s.Party)">
-										Edit
+										@Loc["Edit"]
 									</button>
 									<button class="btn btn-sm btn-outline-danger"
 											@onclick="() => DeleteItemAsync(s.Id.Value)">
-										Delete
+										@Loc["Delete"]
 								</button>
 							}
 						</td>

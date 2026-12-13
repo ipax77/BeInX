@@ -1,4 +1,4 @@
-﻿using beinx.shared;
+using beinx.shared;
 
 namespace beinx.db.Services;
 
@@ -10,7 +10,7 @@ public partial class InvoiceService
         {
             Year = year,
             Page = 0,
-            PageSize = 10_000,
+            PageSize = null,
         };
 
         var invoices = await invoiceRepository.GetFilteredListAsync(request);
@@ -30,8 +30,8 @@ public partial class InvoiceService
         DateTime start = new(year, 1, 1);
         DateTime end = new(year + 1, 1, 1);
         var periods = GetPeriods(year, monthStep, monthEndDay);
-        var totalsWithVat = new double[periods.Count];
-        var totalsWithoutVat = new double[periods.Count];
+        var totalsWithVat = new decimal[periods.Count];
+        var totalsWithoutVat = new decimal[periods.Count];
         List<InvoiceListItem> unpaidInvoices = [];
 
         foreach (var invoice in invoices)
@@ -55,7 +55,7 @@ public partial class InvoiceService
                     continue;
                 }
 
-                totalsWithVat[index] += invoice.PayableAmount;
+                totalsWithVat[index] += invoice.GrossAmount;
                 totalsWithoutVat[index] += invoice.TaxExclusiveAmount;
                 break;
             }

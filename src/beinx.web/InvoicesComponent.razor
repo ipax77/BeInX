@@ -1,4 +1,4 @@
-﻿@using Microsoft.Extensions.Localization
+@using Microsoft.Extensions.Localization
 @using Microsoft.JSInterop
 @using beinx.loc
 @using beinx.shared
@@ -33,21 +33,21 @@
 		<div class="card-body">
 			<div class="row g-3">
 				<div class="col-md-3">
-					<label class="form-label">@Loc["Year"]</label>
-					<input type="number" class="form-control" @bind="filterYear" @bind:event="oninput" />
+					<label class="form-label" for="invoiceYear">@Loc["Year"]</label>
+					<input id="invoiceYear" type="number" class="form-control" @bind="filterYear" @bind:event="oninput" />
 				</div>
 				<div class="col-md-3">
-					<label class="form-label">@Loc["Payment Status"]</label>
-					<select class="form-select" @bind="filterPaidStatus">
+					<label class="form-label" for="invoicePaid">@Loc["Payment Status"]</label>
+					<select id="invoicePaid" class="form-select" @bind="filterPaidStatus">
 						<option value="">@Loc["All"]</option>
 						<option value="paid">@Loc["Paid"]</option>
 						<option value="unpaid">@Loc["Unpaid"]</option>
 					</select>
 				</div>
 				<div class="col-md-4">
-					<label class="form-label">@Loc["Search"]</label>
-					<input type="text" class="form-control" placeholder="@Loc["SeachInvoice"]"
-						   @bind="filterSearch" @bind:event="oninput" />
+					<label class="form-label" for="invoiceSearch">@Loc["Search"]</label>
+					<input id="invoiceSearch" type="text" class="form-control" placeholder="@Loc["SeachInvoice"]"
+						   @bind="filterSearch" @bind:event="oninput" @onkeydown="SearchKey" />
 				</div>
 				<div class="col-md-2 d-flex align-items-end">
 					<button class="btn btn-primary w-100 me-2" @onclick="ApplyFilters">
@@ -58,6 +58,40 @@
 					</button>
 				</div>
 			</div>
+			<details class="mt-3">
+				<summary class="text-primary-emphasis">@Loc["AdvancedFilters"]</summary>
+				<div class="row g-3">
+					<label class="col-12 col-sm-6 col-md-4 col-lg-3 col-xxl">@Loc["DateFrom"]
+						<input type="date" class="form-control" @bind="advanced.From" />
+					</label>
+					<label class="col-12 col-sm-6 col-md-4 col-lg-3 col-xxl">@Loc["DateTo"]
+						<input type="date" class="form-control" @bind="advanced.To" />
+					</label>
+					<label class="col-12 col-sm-6 col-md-4 col-lg-3 col-xxl">@Loc["Minimum"]
+						<input type="number" step="0.01" class="form-control" @bind="advanced.Minimum" />
+					</label>
+					<label class="col-12 col-sm-6 col-md-4 col-lg-3 col-xxl">@Loc["Maximum"]
+						<input type="number" step="0.01" class="form-control" @bind="advanced.Maximum" />
+					</label>
+					<label class="col-12 col-sm-6 col-md-4 col-lg-3 col-xxl">@Loc["Currency"]
+						<input type="text" maxlength="3" placeholder="EUR" class="form-control" @bind="advanced.Currency" />
+					</label>
+					<label class="col-12 col-sm-6 col-md-4 col-lg-3 col-xxl">@Loc["Origin"]
+						<select class="form-select" @bind="origin">
+							<option value="">@Loc["All"]</option>
+							<option value="true">@Loc["Imported"]</option>
+							<option value="false">@Loc["ManualInvoice"]</option>
+						</select>
+					</label>
+					<label class="col-12 col-sm-6 col-md-4 col-lg-3 col-xxl">@Loc["Finalized"]
+						<select class="form-select" @bind="finalized">
+							<option value="">@Loc["All"]</option>
+							<option value="true">@Loc["Finalized"]</option>
+							<option value="false">@Loc["Unfinalized"]</option>
+						</select>
+					</label>
+				</div>
+			</details>
 		</div>
 	</div>
 
@@ -82,7 +116,9 @@
 					<th @onclick="@(() => SortByColumn("buyerName"))" style="cursor:pointer">
 						@Loc["Buyer"] @(sortBy == "buyerName" ? (sortAsc ? "▲" : "▼") : "")
 					</th>
-					<th>@Loc["Amount"]</th>
+					<th @onclick="@(() => SortByColumn("amount"))" style="cursor:pointer">
+						@Loc["AmountDue"] @(sortBy == "amount" ? (sortAsc ? "▲" : "▼") : "")
+					</th>
 					<th @onclick="@(() => SortByColumn("isPaid"))" style="cursor:pointer">
 						@Loc["Paid?"] @(sortBy == "isPaid" ? (sortAsc ? "▲" : "▼") : "")
 					</th>
@@ -101,11 +137,14 @@
 					@foreach (var inv in Items)
 					{
 						<tr>
-							<td>@inv.InvoiceId</td>
+							<td>@inv.InvoiceId
+								@if (inv.IsImported) { <i aria-hidden="true" class="bi bi-download ms-2" title="@Loc["Imported"]"></i> }
+								@if (inv.IsFinalized) { <i aria-hidden="true" class="bi bi-file-earmark-check ms-2" title="@Loc["Finalized"]"></i> }
+							</td>
 							<td>@inv.IssueDate.ToShortDateString()</td>
 							<td>@inv.SellerName</td>
 							<td>@inv.BuyerName</td>
-							<td>@inv.PayableAmount.ToString("N2")</td>
+							<td>@inv.PayableAmount.ToString("N2") @inv.Currency</td>
 							<td>@(inv.IsPaid ? "✔️" : "❌")</td>
 							<td>
 								<!-- Mobile: Compact icon buttons in a horizontal group -->
@@ -233,8 +272,11 @@
 	private int totalPages => totalCount > 0 ? (int)Math.Ceiling((double)totalCount / pageSize) : 1;
 
 	// Filter fields
+	private InvoicesRequest advanced = new();
 	private int? filterYear;
 	private string filterPaidStatus = "";
+	private string origin = "";
+	private string finalized = "";
 	private string filterSearch = "";
 
 	private string sortBy = "issueDate";
@@ -253,6 +295,10 @@
 		var request = new InvoicesRequest
 		{
 			Year = filterYear,
+			From = advanced.From, To = advanced.To,
+			Minimum = advanced.Minimum, Maximum = advanced.Maximum, Currency = advanced.Currency,
+			IsImported = bool.TryParse(origin, out var imported) ? imported : null,
+			IsFinalized = bool.TryParse(finalized, out var isFinalized) ? isFinalized : null,
 			IsPaid = filterPaidStatus switch
 			{
 				"paid" => true,
@@ -270,17 +316,28 @@
 				"buyerName" => "buyerName",
 				"isPaid" => "isPaid",
 				"year" => "year",
+				"amount" => "amount",
 				_ => "invoiceId"
 			},
 			SortAsc = sortAsc
 		};
 
-		totalCount = await InvoiceRepository.GetFilteredListCountAsync(request);
-		Items = await InvoiceRepository.GetFilteredListAsync(request);
+		var result = await InvoiceRepository.GetPageAsync(request);
+		totalCount = result.TotalCount;
+		Items = result.Items;
+		if (currentPage > totalPages)
+		{
+			currentPage = totalPages;
+			request.Page = currentPage - 1;
+			Items = await InvoiceRepository.GetFilteredListAsync(request);
+		}
 
 		isLoading = false;
 		await InvokeAsync(StateHasChanged);
 	}
+
+	private Task SearchKey(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e) =>
+		e.Key == "Enter" ? ApplyFilters() : Task.CompletedTask;
 
 	private async Task ApplyFilters()
 	{
@@ -318,7 +375,6 @@
 		var item = Items.FirstOrDefault(f => f.Id == id);
 		if (item != null)
 		{
-			item.IsPaid = isPaid;
 			await InvoiceRepository.SetPaidAsync(id, isPaid);
 
 			// Refresh to maintain filter consistency
@@ -360,15 +416,7 @@
 			return;
 		}
 
-		var invoiceDto = entity.Info.InvoiceDto;
-		invoiceDto.Id = invoiceDto.Id + "_copy";
-		invoiceDto.IssueDate = DateTime.UtcNow;
-		invoiceDto.DueDate = DateTime.UtcNow.AddDays(14);
-		invoiceDto.InvoiceLines.Clear();
-		invoiceDto.AdditionalDocumentReferences.Clear();
-		invoiceDto.PayableAmount = 0;
-
-		await InvoiceRepository.CreateAsync(entity.Info);
+		await InvoiceRepository.CreateAsync(entity.Info.NewCopy());
 
 		// Reload data after copying
 		await LoadDataAsync();
@@ -376,6 +424,8 @@
 
 	private async Task ResetFilters()
 	{
+		advanced = new();
+		origin = finalized = "";
 		filterYear = null;
 		filterPaidStatus = "";
 		filterSearch = "";

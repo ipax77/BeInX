@@ -1,16 +1,16 @@
-﻿using Microsoft.Playwright;
+using Microsoft.Playwright;
 using Microsoft.Playwright.MSTest;
 using System.Text.RegularExpressions;
 
 namespace beinx.PlaywrightTests;
 
 [TestClass]
-public sealed class PaymentTest : PageTest
+public sealed class PaymentTest : BeInXPageTest
 {
     [TestMethod]
     public async Task HasTitle()
     {
-        await Page.GotoAsync("https://localhost:6066/");
+        await Page.GotoAsync(AppUrl);
         await Expect(Page).ToHaveTitleAsync(new Regex("Home"));
         await Page.ClickAsync("a[href='payments']"); // or appropriate selector
         await Expect(Page).ToHaveTitleAsync(new Regex("Payments"));
@@ -20,7 +20,7 @@ public sealed class PaymentTest : PageTest
     public async Task CanCreateNewPayment()
     {
         // 1️⃣ Go to the payments page
-        await Page.GotoAsync("https://localhost:6066/");
+        await Page.GotoAsync(AppUrl);
         await Page.GetByRole(AriaRole.Link, new() { NameRegex = new Regex("Payment", RegexOptions.IgnoreCase) }).ClickAsync();
         await Expect(Page).ToHaveTitleAsync(new Regex("Payments"));
 
@@ -31,7 +31,7 @@ public sealed class PaymentTest : PageTest
         await Page.FillAsync("#name", "Test Bank");
         await Page.FillAsync("#iban", "DE12345678901234567890");
         await Page.FillAsync("#bic", "TESTDEFFXXX");
-        await Page.FillAsync("#bt81", "31");
+        await Page.SelectOptionAsync("#bt81", "58");
 
         // 4️⃣ Submit the form
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Save", RegexOptions.IgnoreCase) }).ClickAsync();
@@ -50,19 +50,19 @@ public sealed class PaymentTest : PageTest
         string _bankName = $"TestBank-{Guid.NewGuid():N}"[..8];
         const string _iban = "DE12345678901234567890";
         const string _bic = "TESTDEFFXXX";
-        const string _paymentCode = "31";
+        const string _paymentCode = "58";
 
         // 1️⃣ Navigate to the Payments page
-        await Page.GotoAsync("https://localhost:6066/");
+        await Page.GotoAsync(AppUrl);
         await Page.GetByRole(AriaRole.Link, new() { NameRegex = new Regex("Payment", RegexOptions.IgnoreCase) }).ClickAsync();
 
         // --- CREATE ---
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Add New Payment", RegexOptions.IgnoreCase) }).ClickAsync();
 
-        await Page.GetByLabel("Bank Name").FillAsync(_bankName);
+        await Page.GetByLabel("Account name").FillAsync(_bankName);
         await Page.GetByLabel("IBAN").FillAsync(_iban);
         await Page.GetByLabel("BIC").FillAsync(_bic);
-        await Page.GetByLabel("Payment Code").FillAsync(_paymentCode);
+        await Page.GetByLabel("Payment Code").SelectOptionAsync(_paymentCode);
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Save", RegexOptions.IgnoreCase) }).ClickAsync();
 
         // Wait for table to reappear and contain our new record
@@ -71,7 +71,7 @@ public sealed class PaymentTest : PageTest
 
         // --- UPDATE ---
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Edit", RegexOptions.IgnoreCase) }).ClickAsync();
-        await Page.GetByLabel("Bank Name").FillAsync($"{_bankName}-Edited");
+        await Page.GetByLabel("Account name").FillAsync($"{_bankName}-Edited");
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Save", RegexOptions.IgnoreCase) }).ClickAsync();
 
         await Expect(Page.Locator("table").First).ToContainTextAsync($"{_bankName}-Edited");

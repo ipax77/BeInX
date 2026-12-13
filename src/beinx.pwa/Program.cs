@@ -9,6 +9,8 @@ using pax.BBToast;
 using pax.BlazorChartJs;
 using System.Globalization;
 
+[assembly: System.Runtime.Versioning.SupportedOSPlatform("browser")]
+
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
@@ -29,7 +31,7 @@ builder.Services.AddChartJs(o =>
     o.ChartJsPluginDatalabelsLocation = $"{baseUri}_content/beinx.web/js/chartjs-plugin-datalabels.js?v=2.2.0";
 });
 
-builder.Services.AddBeinxDbServices();
+builder.Services.AddBeinxDbServices(new Uri(builder.HostEnvironment.BaseAddress).AbsolutePath);
 builder.Services.AddBbToast();
 builder.Services.AddPdfGenerator();
 

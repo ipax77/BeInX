@@ -9,6 +9,7 @@
 @inject IJSRuntime JSRuntime
 @inject NavigationManager NavigationManager
 @inject IConfigService ConfigService
+@inject IStorageSession Storage
 @implements IDisposable
 
 <nav class="navbar navbar-expand-xxl bg-body-tertiary sticky-top">
@@ -16,6 +17,16 @@
 		<div class="navbar-brand p-1 bg-light rounded rounded-2">
 			<img src="./_content/beinx.web/images/beinx.svg" alt="beinx"
 				 style="height: 25px;" />
+		</div>
+		<div class="ms-auto me-2 flex-shrink-0 text-nowrap">
+			@if (Storage.Encrypted)
+			{
+				<button class="btn btn-success btn-sm" @onclick="Storage.Lock"><i aria-hidden="true" class="bi bi-lock-fill"></i> @Loc["Lock"]</button>
+			}
+			else
+			{
+				<button class="btn btn-primary btn-sm" @onclick="() => showEncryption = true"><i aria-hidden="true" class="bi bi-shield-lock"></i> @Loc["Encrypt"]</button>
+			}
 		</div>
 		<button class="navbar-toggler" type="button"
 				data-bs-toggle="offcanvas"
@@ -78,7 +89,7 @@
 				</ul>
 				@if (IsBackupOld)
 				{
-					<div class="alert alert-warning py-1 px-2 mb-0 me-3 pointer" style="font-size: 0.9rem;" @onclick="e => ConfigService.DownloadBackup()">
+					<div class="alert alert-warning py-1 px-2 mb-0 me-3 pointer" style="font-size: 0.9rem;" @onclick="e => Storage.DownloadBackup()">
 						<i class="bi bi-exclamation-triangle-fill"></i>
 						@Loc["OldBackup"]
 					</div>
@@ -86,7 +97,7 @@
 				else
 				{
 					<div class="nav-version">
-						v0.6.1
+						v0.7.0
 					</div>
 				}
 				@if (IsHomePage)
@@ -118,8 +129,44 @@
 		</div>
 	</div>
 </nav>
+@if (Storage.LegacyExists)
+{
+    <div role="alert" class="alert alert-warning mx-2 my-1 py-2 d-flex flex-wrap gap-2 align-items-center">
+        @Loc["LegacyWarning"]
+        <button class="btn btn-sm btn-danger" @onclick="Storage.RemoveLegacy">@Loc["DeleteLegacy"]</button>
+    </div>
+}
+@if (showEncryption)
+{
+    <div class="modal d-block bg-black bg-opacity-50" role="dialog" aria-modal="true" aria-labelledby="encryptTitle">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="encryptTitle">@Loc["Encrypt"]</h2>
+                    <button class="btn-close" aria-label="@Loc["Cancel"]" @onclick="() => showEncryption = false"></button>
+                </div>
+                <div class="modal-body">
+                    <p>@Loc["ExplainEncryption"]</p>
+                    <p class="alert alert-warning">@Loc["RecoveryWarning"]</p>
+                    <button class="btn btn-outline-secondary" @onclick="() => Storage.DownloadBackup()">@Loc["Backup"]</button>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-secondary" @onclick="() => BeginEncryption(false)">@Loc["ExistingKey"]</button>
+                    <button class="btn btn-primary" @onclick="() => BeginEncryption(true)">@Loc["CreateKey"]</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
 
 @code {
+    private bool showEncryption;
+    private async Task BeginEncryption(bool register)
+    {
+        showEncryption = false;
+        await Storage.Encrypt(register);
+        StateHasChanged();
+    }
 	AppConfigDto appConfig = new();
 	string cultureName = "iv";
 
@@ -135,8 +182,11 @@
 			cultureName = appConfig.CultureName;
 		}
 		ConfigService.OnUpdate += UpdateConfig;
+		Storage.Changed += OnStorageChanged;
 		NavigationManager.LocationChanged += LocationChanged;
 	}
+
+	private void OnStorageChanged() => _ = InvokeAsync(StateHasChanged);
 
 	private void UpdateConfig(AppConfigDto newConfig)
 	{
@@ -181,6 +231,7 @@
 	public void Dispose()
 	{
 		ConfigService.OnUpdate -= UpdateConfig;
+		Storage.Changed -= OnStorageChanged;
 		NavigationManager.LocationChanged -= LocationChanged;
 	}
 }

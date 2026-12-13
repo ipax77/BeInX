@@ -1,4 +1,4 @@
-﻿using pax.XRechnung.NET.AnnotatedDtos;
+using pax.XRechnung.NET.AnnotatedDtos;
 using pax.XRechnung.NET.BaseDtos;
 
 namespace beinx.shared;
@@ -53,12 +53,26 @@ public class InvoiceListItem
     public string BuyerName { get; set; } = string.Empty;
     public bool IsPaid { get; set; }
     public int Year { get; set; }
-    public double PayableAmount { get; set; }
-    public double TaxExclusiveAmount { get; set; }
+    public string Currency { get; set; } = "";
+    public bool IsImported { get; set; }
+    public bool IsFinalized { get; set; }
+    public decimal PayableAmount { get; set; }
+    private decimal? grossAmount;
+    public decimal GrossAmount { get => grossAmount ?? PayableAmount; set => grossAmount = value; }
+    public decimal TaxExclusiveAmount { get; set; }
 }
+
+public sealed record InvoicePage(List<InvoiceListItem> Items, int TotalCount);
 
 public class InvoicesRequest
 {
+    public DateOnly? From { get; set; }
+    public DateOnly? To { get; set; }
+    public decimal? Minimum { get; set; }
+    public decimal? Maximum { get; set; }
+    public string? Currency { get; set; }
+    public bool? IsImported { get; set; }
+    public bool? IsFinalized { get; set; }
     public int? Year { get; set; }
     public bool? IsPaid { get; set; }
     public string? Search { get; set; }

@@ -21,7 +21,7 @@
                         <PaymentForm Payment="@CurrentDraft.Data"
                                      OnValidSubmit="@SaveItemAsync"
 									 OnCodeListRequested="OnCodeListRequested"
-                                     OnCancel="Close" />
+                                     OnCancel="@(async () => { await CancelEdit(); Close(); })" />
                     </CascadingValue>
                 }
                 else
@@ -32,7 +32,7 @@
                         <option value="">-- @Loc["PaymentSelect"] --</option>
                         @foreach (var payment in Items)
                         {
-                            <option value="@payment.Id">@payment.Payment.Name</option>
+                            <option value="@payment.Id">@payment.Payment.AccountLabel()</option>
                         }
                     </select>
                 }

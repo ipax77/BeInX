@@ -1,10 +1,27 @@
+import { execFileSync } from 'node:child_process';
 import { vi } from 'vitest';
 import { createInvoicePdfA3Bytes, sampleInvoice } from '../pdf-generator';
 import { documentId, invoiceXml, mockPdfAssets, nativeFetch, roundTripXml } from './pdf-test-helpers';
 
 const serviceUrl = process.env.VERAPDF_URL;
+const cli = process.env.VERAPDF_CLI_JAR;
 
-describe.skipIf(!serviceUrl)('veraPDF integration', () => {
+async function validate(bytes: Uint8Array) {
+    if (cli) {
+        return JSON.parse(execFileSync('java', ['-cp', cli, 'org.verapdf.apps.GreenfieldCliWrapper',
+            '--format', 'json', '--flavour', '3b'], { input: bytes, encoding: 'utf8', timeout: 30_000 }));
+    }
+    const body = new FormData();
+    body.append('file', new Blob([new Uint8Array(bytes).buffer], { type: 'application/pdf' }), 'invoice.pdf');
+    const response = await nativeFetch(`${serviceUrl!.replace(/\/$/, '')}/api/validate/3b`, {
+        method: 'POST', headers: { Accept: 'application/json' }, body,
+        signal: AbortSignal.timeout(30_000),
+    });
+    expect(response.ok, `veraPDF HTTP ${response.status}`).toBe(true);
+    return response.json();
+}
+
+describe.skipIf(!serviceUrl && !cli)('veraPDF integration', () => {
     beforeEach(mockPdfAssets);
     afterEach(() => vi.unstubAllGlobals());
 
@@ -20,14 +37,7 @@ describe.skipIf(!serviceUrl)('veraPDF integration', () => {
         }
         const bytes = await createInvoicePdfA3Bytes(invoice, 'de', documentId,
             scenario === 'sample' ? invoiceXml : roundTripXml);
-        const body = new FormData();
-        body.append('file', new Blob([new Uint8Array(bytes).buffer], { type: 'application/pdf' }), 'invoice.pdf');
-        const response = await nativeFetch(`${serviceUrl!.replace(/\/$/, '')}/api/validate/3b`, {
-            method: 'POST', headers: { Accept: 'application/json' }, body,
-            signal: AbortSignal.timeout(30_000),
-        });
-        expect(response.ok, `veraPDF HTTP ${response.status}`).toBe(true);
-        const report = await response.json();
+        const report = await validate(bytes);
         const jobs = report.report.jobs;
         expect(jobs).toHaveLength(1);
         expect(jobs[0].validationResult).toHaveLength(1);

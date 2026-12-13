@@ -10,12 +10,15 @@
 @inject IJSRuntime JSRuntime
 @inject NavigationManager NavigationManager
 @inject IConfigService ConfigService
+@inject IStorageSession Storage
 @inject IStringLocalizer<InvoiceLoc> Loc
 @implements IDisposable
 
 <div class="container-fluid mt-2 mb-5">
 	<h3 class="mt-2">@Loc["Settings"]</h3>
 	<div style="max-width: 800px;">
+		@if (editContext is not null)
+		{
 		<EditForm EditContext="editContext" FormName="ConfigFrom" OnValidSubmit="SaveChanges">
 			<div class="mb-1 form-check form-switch">
 				<label for="desc" class="form-label">@Loc["Show Form Descriptions"]</label>
@@ -23,6 +26,11 @@
 			</div>
 			<div class="mb-3 p-3 border rounded">
 				<h3>@Loc["Export Options"]</h3>
+				<label for="zugferd-release" class="form-label">@Loc["ZugferdRelease"]</label>
+				<InputSelect id="zugferd-release" class="form-select mb-2" @bind-Value="appConfig.ZugferdRelease">
+					<option value="V233">ZUGFeRD 2.3.3 EN16931</option>
+					<option value="V26">ZUGFeRD 2.6 EN16931</option>
+				</InputSelect>
 				<div class="mb-1">
 					<div class="form-switch form-check">
 						<label for="pdf" class="form-check-label">@Loc["Embed PDF"]</label>
@@ -69,6 +77,21 @@
 					<small id="statsperioddesc" class="form-text">@Loc["MonthlyPeriod"]</small>
 				</div>
 			</div>
+			@if (Storage.Capacity is { } storage)
+			{
+				<div class="mb-3 p-3 border rounded">
+					<h3>@Loc["BrowserStorage"]</h3>
+					@if (storage.Usage is long usage && storage.Quota is long quota)
+					{
+						<p>@Loc["StorageEstimate", usage / 1048576d, quota / 1048576d]</p>
+					}
+					<p>@Loc[storage.Persistent switch { true => "Persistent", false => "BestEffort", null => "PersistenceUnavailable" }]</p>
+					@if (storage.Persistent == false)
+					{
+						<button type="button" class="btn btn-outline-primary" @onclick="Storage.RequestPersistence">@Loc["RequestPersistence"]</button>
+					}
+				</div>
+			}
 			<hr />
 			<div class="row">
 				<div class="col-2 align-items-center">
@@ -81,23 +104,24 @@
 								data-bs-toggle="tooltip"
 								data-bs-placement="top"
 								data-bs-title="@Loc["Download a backup copy of your app data."]"
-								@onclick="e => ConfigService.DownloadBackup()">
+								@onclick="e => Storage.DownloadBackup()">
 							@Loc["Backup"]
 						</button>
 
-						<button type="button"
-								class="btn btn-outline-danger"
-								data-bs-toggle="tooltip"
-								data-bs-placement="top"
-								data-bs-title="@Loc["Restore your app data from a backup file."]"
-								@onclick="ConfirmRestore">
-							@Loc["Restore"]
-						</button>
+						<label class="btn btn-outline-danger" for="restoreBackup">@Loc["Restore"]</label>
+						<InputFile id="restoreBackup" class="visually-hidden" accept=".eds,.txt" @key="fileKey" OnChange="ConfirmRestore" />
 					</div>
 					<small class="text-muted d-block mt-1">@Loc["BackupInfo"]</small>
+					@if (Storage.Encrypted)
+					{
+						<p class="mt-3">@Loc["RecoveryWarning"]</p>
+						<button type="button" class="btn btn-outline-warning" @onclick="() => Storage.DownloadBackup(true)">@Loc["PlainBackup"]</button>
+						<button type="button" class="btn btn-outline-danger" @onclick="Storage.DisableEncryption">@Loc["DisableEncryption"]</button>
+					}
 				</div>
 			</div>
 		</EditForm>
+		}
 	</div>
 </div>
 @code {
@@ -105,24 +129,28 @@
 
 	EditContext editContext = null!;
 	bool hasChanges;
+	bool tooltips;
 
 	protected override async Task OnInitializedAsync()
 	{
-		editContext = new(appConfig);
 		appConfig = await ConfigService.GetConfig();
 		editContext = new EditContext(appConfig);
 		editContext.OnFieldChanged += OnFieldChanged;
 		NavigationManager.LocationChanged += LeavePage;
+		Storage.Changed += OnStorageChanged;
 	}
 
 	protected override void OnAfterRender(bool firstRender)
 	{
-		if (firstRender)
+		if (!tooltips && editContext != null)
 		{
+			tooltips = true;
 			JSRuntime.InvokeVoidAsync("enableTooltips", "configbuttons");
 		}
 		base.OnAfterRender(firstRender);
 	}
+
+	private void OnStorageChanged() => _ = InvokeAsync(StateHasChanged);
 
 	private async void LeavePage(object? sender, LocationChangedEventArgs e)
 	{
@@ -149,20 +177,18 @@
 	{
 		if (hasChanges)
 		{
+			appConfig.LastBackup = (await ConfigService.GetConfig()).LastBackup;
 			await ConfigService.UpdateConfig(appConfig);
 			hasChanges = false;
 			ToastService.ShowSuccess("Settings have been saved successfully.");
 		}
 	}
 
-	private async Task ConfirmRestore()
+	private int fileKey;
+	private async Task ConfirmRestore(InputFileChangeEventArgs args)
 	{
-		bool confirm = await JSRuntime.InvokeAsync<bool>("confirm", Loc["BackupWarning"].ToString());
-		if (confirm)
-		{
-			await ConfigService.RestoreBackup();
-			ToastService.ShowSuccess(Loc["Your data has been restored."]);
-		}
+		await Storage.RestoreBackup(args.File);
+		fileKey++;
 	}
 
 	public void Dispose()
@@ -172,6 +198,7 @@
 			editContext.OnFieldChanged -= OnFieldChanged;
 		}
 		NavigationManager.LocationChanged -= LeavePage;
+		Storage.Changed -= OnStorageChanged;
 
 		JSRuntime.InvokeVoidAsync("disableTooltips", "configbuttons");
 	}

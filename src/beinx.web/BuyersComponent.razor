@@ -19,7 +19,7 @@
 			<BuyerForm Party="@CurrentDraft.Data"
 					   OnValidSubmit="@SaveItemAsync"
 					   OnCodeListRequested="HandleCodeListRequest"
-					   OnCancel="@(() => IsEditing = false)" />
+					   OnCancel="CancelEdit" />
 		</CascadingValue>
 	}
 	else
@@ -29,9 +29,9 @@
 		<table class="table table-striped">
 			<thead>
 				<tr>
-					<th>Name</th>
-					<th>Tax ID</th>
-					<th>Email</th>
+					<th>@Loc["Name"]</th>
+					<th>@Loc["VatId"]</th>
+					<th>@Loc["Email"]</th>
 					<th></th>
 				</tr>
 			</thead>
@@ -39,7 +39,7 @@
 				@foreach (var b in Items)
 				{
 					<tr>
-						<td>@b.Party.Name</td>
+						<td>@b.Party.DisplayName()</td>
 						<td>@b.Party.TaxId</td>
 						<td>@b.Party.Email</td>
 						<td>
@@ -47,11 +47,11 @@
 							{
 								<button class="btn btn-sm btn-outline-secondary me-1"
 										@onclick="() => EditItem(b.Id.Value, b.Party)">
-									Edit
+									@Loc["Edit"]
 								</button>
 								<button class="btn btn-sm btn-outline-danger"
 										@onclick="() => DeleteItemAsync(b.Id.Value)">
-									Delete
+									@Loc["Delete"]
 								</button>
 							}
 						</td>

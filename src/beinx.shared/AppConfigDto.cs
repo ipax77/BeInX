@@ -14,6 +14,7 @@ public record AppConfigDto
     public bool ExportValidate { get; set; } = true;
     public bool ExportFinalize { get; set; } = true;
     public ExportType ExportType { get; set; } = ExportType.PdfA3;
+    public ZugferdRelease ZugferdRelease { get; set; } = ZugferdRelease.V233;
     public int StatsMonthEndDay { get; set; } = 10;
     public bool StatsIsMonthNotQuater { get; set; }
 }

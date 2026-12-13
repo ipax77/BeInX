@@ -3,7 +3,6 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const dbVersion = require('../src/beinx.db/package.json').version;
 const pdfVersion = require('../src/BlazorInvoice.Pdf/Typescript/package.json').version;
 
 const source = fs.readFileSync(require('node:path').join(__dirname, '../src/beinx.pwa/wwwroot/service-worker.published.js'), 'utf8');
@@ -13,7 +12,16 @@ for (const base of ['/', '/BeInX/']) {
         const scope = `https://example.test${base}`;
         const assets = ['index.html', '_content/beinx.web/js/blazorinvoice.js',
             '_content/beinx.web/js/chart.umd.min.js',
-            `_content/beinx.db/js/beinx-db.bundle.v${dbVersion}.js`,
+            '_content/beinx.db/js/storage.js',
+            '_content/beinx.db/js/recovery.js',
+            '_content/beinx.web/images/beinx.svg',
+            '_content/beinx.web/css/bootstrap-icons/font/fonts/bootstrap-icons.woff2',
+            '_content/SqliteWasmBlazor.Crypto/sqlite-wasm-bridge.js',
+            '_content/SqliteWasmBlazor.Crypto/crypto-bridge.js',
+            '_content/SqliteWasmBlazor.Crypto/sqlite-wasm-worker.js',
+            '_content/SqliteWasmBlazor.Crypto/sqlite3.wasm',
+            '_content/BlazorInvoice.Pdf/fonts/Inter-Light.ttf',
+            '_content/BlazorInvoice.Pdf/colorprofiles/sRGB2014.icc',
             `_content/BlazorInvoice.Pdf/dist/pdf-generator.v${pdfVersion}.js`];
         const cacheEntries = new Map();
         const listeners = {};
@@ -42,7 +50,8 @@ for (const base of ['/', '/BeInX/']) {
         }
         for (const asset of assets.slice(1)) {
             assert.equal((await request(asset)).url, new URL(asset, scope).href);
-            assert.equal((await request(`${asset}?v=0.6.1`)).url, new URL(asset, scope).href);
+            if (asset.endsWith('.woff2')) assert.equal((await request(asset + '?dd67030699838ea613ee6dbda90effa6')).url, new URL(asset, scope).href);
+            if (asset.endsWith('.js')) assert.equal((await request(`${asset}?v=0.7.0`)).url, new URL(asset, scope).href);
         }
         assert.equal((await request('invoices', 'navigate')).url, `${scope}index.html`);
         for (const path of ['missing.js?v=1', `${assets[1]}?lang=en`, `${assets[1]}?v=1&lang=en`,
@@ -55,7 +64,6 @@ for (const base of ['/', '/BeInX/']) {
 
 test('generated imports match the package versions and available bundles', () => {
     for (const [project, bundle, version] of [
-        ['beinx.db', 'js/beinx-db.bundle', dbVersion],
         ['BlazorInvoice.Pdf', 'dist/pdf-generator', pdfVersion],
     ]) {
         const relativePath = `${bundle}.v${version}.js`;

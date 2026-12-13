@@ -24,7 +24,7 @@ Each generator reuses its number and date/time formatters. Invoice lines are
 sorted for rendering using a copy, preserving the caller's array and objects.
 Tests cover the existing English, German, French, and Spanish formatting.
 
-Generated PDFs attach the supplied UTF-8 XML as `invoice.xml` with an
+Generated PDFs attach the supplied UTF-8 XML as `factur-x.xml` with Factur-X EN 16931 metadata and an
 `Alternative` relationship. Import extraction recognizes `invoice.xml`,
 `factur-x.xml`, and `zugferd-invoice.xml` case-insensitively, preferring
 `invoice.xml` if several recognized attachments exist. It reads flat or nested
@@ -33,8 +33,9 @@ filters, including uncompressed streams. Unrelated XML attachments are ignored.
 No matching attachment returns `null`; PDF parsing errors, unsupported stream
 filters, and invalid UTF-8 propagate to the caller.
 
-PDF/A-3b integration tests are skipped unless `VERAPDF_URL` is set. With the local
-veraPDF REST container running:
+Set `VERAPDF_CLI_JAR` to the absolute path of the local veraPDF CLI jar to run all
+three PDF/A-3b checks offline using Java. With neither variable set these checks
+are skipped. To use the local veraPDF REST container instead, run
 
 ```powershell
 $env:VERAPDF_URL = 'http://localhost:8080'

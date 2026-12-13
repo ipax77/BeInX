@@ -12,6 +12,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Localization" Version="10.0.*" />
+    <PackageReference Include="MessagePack" Version="3.1.9" />
+    <PackageReference Include="SqliteWasmBlazor" Version="[0.9.5-pre]" ExcludeAssets="contentFiles" />
+    <PackageReference Include="SqliteWasmBlazor.Crypto" Version="[0.9.5-pre]" />
+    <ProjectReference Include="..\beinx.loc\beinx.loc.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.*" />
   </ItemGroup>
 

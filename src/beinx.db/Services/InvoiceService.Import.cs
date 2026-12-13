@@ -59,32 +59,23 @@ public partial class InvoiceService
 
     private static bool IsSameParty(IPartyBaseDto existing, IPartyBaseDto incoming)
     {
-        // Check TaxId (strongest identifier)
-        if (!string.IsNullOrWhiteSpace(existing.TaxId) &&
-            !string.IsNullOrWhiteSpace(incoming.TaxId) &&
-            existing.TaxId.Equals(incoming.TaxId, StringComparison.OrdinalIgnoreCase))
+        static bool Present(string? id) => !string.IsNullOrWhiteSpace(id);
+        bool match = false;
+        foreach (var (left, right) in new[]
         {
-            return true;
+            (existing.TaxId, incoming.TaxId),
+            (existing.CompanyId, incoming.CompanyId),
+            (((PartyDetails)existing).LocalTaxNumber(), ((PartyDetails)incoming).LocalTaxNumber())
+        })
+        {
+            if (!Present(left) || !Present(right)) continue;
+            if (!string.Equals(left, right, StringComparison.OrdinalIgnoreCase)) return false;
+            match = true;
         }
 
-        // Check CompanyId
-        if (!string.IsNullOrWhiteSpace(existing.CompanyId) &&
-            !string.IsNullOrWhiteSpace(incoming.CompanyId) &&
-            existing.CompanyId.Equals(incoming.CompanyId, StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        // Check Name + Email combination (weaker, but useful fallback)
-        if (!string.IsNullOrWhiteSpace(existing.Email) &&
-            !string.IsNullOrWhiteSpace(incoming.Email) &&
-            existing.Name.Equals(incoming.Name, StringComparison.OrdinalIgnoreCase) &&
-            existing.Email.Equals(incoming.Email, StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        return false;
+        return match || (Present(existing.Email) && Present(existing.DisplayName())
+            && string.Equals(existing.DisplayName(), incoming.DisplayName(), StringComparison.OrdinalIgnoreCase)
+            && string.Equals(existing.Email, incoming.Email, StringComparison.OrdinalIgnoreCase));
     }
 
     private async Task<int> GetPaymentId(PaymentAnnotationDto payment)
@@ -92,8 +83,10 @@ public partial class InvoiceService
         var payments = await paymentsRepository.GetAllAsync();
 
         var duplicate = payments.FirstOrDefault(p =>
-            p.Payment.Iban.Equals(payment.Iban, StringComparison.OrdinalIgnoreCase) &&
-            p.Payment.Bic.Equals(payment.Bic, StringComparison.OrdinalIgnoreCase));
+            !string.IsNullOrWhiteSpace(payment.Iban) &&
+            p.Payment.PaymentMeansTypeCode == payment.PaymentMeansTypeCode &&
+            string.Equals(p.Payment.Iban, payment.Iban, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(p.Payment.Bic, payment.Bic, StringComparison.OrdinalIgnoreCase));
 
         if (duplicate?.Id != null)
         {
@@ -108,10 +101,16 @@ public partial class InvoiceService
         return ZugferdMapper.MapFromZugferd(xml);
     }
 
+    public BlazorInvoiceDto GetDtoFromZugferd(pax.XRechnung.NET.ZugferdReadResult result) =>
+        ZugferdMapper.MapFromZugferd(result);
+
     public string GetZugferdXmlString(BlazorInvoiceDto dto)
     {
         return ZugferdMapper.MapToZugferd(dto);
     }
+
+    public string GetZugferdXmlString(BlazorInvoiceDto dto, ZugferdRelease release) =>
+        ZugferdMapper.Preview(dto, dto.OutputSnapshot(), release.Target());
 
     public async Task<ImportResult> ImportSampleDto()
     {
@@ -141,7 +140,7 @@ public partial class InvoiceService
         {
             GlobalTaxCategory = "S",
             GlobalTaxScheme = "VAT",
-            GlobalTax = 19.0,
+            GlobalTax = 19.0m,
             Id = "1",
             IssueDate = DateTime.UtcNow,
             InvoiceTypeCode = "380",
@@ -157,8 +156,8 @@ public partial class InvoiceService
                 Telefone = "1234/54321",
                 Email = "seller@example.com",
                 RegistrationName = "Seller Name",
-                TaxId = "DE12345678",
-                CompanyId = "000/000/0000 0",
+                TaxId = "DE123456789",
+                PartyTaxSchemes = { new() { CompanyId = "000/000/0000 0", TaxScheme = new() { Id = new() { Content = "FC" } } } },
             },
             BuyerParty = new()
             {
@@ -176,20 +175,20 @@ public partial class InvoiceService
             {
                 Iban = "DE12 1234 1234 1234 1234 12",
                 Bic = "BICABCDE",
-                Name = "Bank Name",
+                Name = "Seller Account",
                 PaymentMeansTypeCode = "30",
             },
             PaymentTermsNote = "Zahlbar innerhalb von 14 Tagen nach Erhalt der Rechnung.",
-            PayableAmount = 119.0,
+            PayableAmount = 119.0m,
             InvoiceLines = [
                 new()
                 {
                     Id = "1",
                     StartDate = new(DateTime.Today.Year, DateTime.Today.Month, DateTime.Today.Day, 8, 0, 0),
                     EndDate = new(DateTime.Today.Year, DateTime.Today.Month, DateTime.Today.Day, 9, 0, 0),
-                    Quantity = 1.0,
+                    Quantity = 1.0m,
                     QuantityCode = "HUR",
-                    UnitPrice = 100.0,
+                    UnitPrice = 100.0m,
                     Name = "Test Job"
                 }
             ]

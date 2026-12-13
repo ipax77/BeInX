@@ -14,7 +14,19 @@ BeInX is available as a fully **functional Progressive Web App (PWA)** hosted on
 👉 [https://ipax77.github.io/BeInX/](https://ipax77.github.io/BeInX/)
 
 BeInX can be used directly in your browser or installed as a PWA on Windows, macOS, Linux, Android, or iOS.
-After the initial load, the app continues to work offline, with all data stored locally in the browser's IndexedDB.
+After installation, BeInX works offline. It keeps your data in a local [SQLite](https://github.com/b-straub/SqliteWasmBlazor) database in the browser's Origin Private File System (OPFS). Use one BeInX tab at a time. Clearing site data can remove your database.
+
+## Finding and protecting invoices
+
+- Search by invoice number, buyer, seller, buyer reference, document reference or line item. Combine the text search with payment status, year and **Advanced filters** for dates, amount, currency, origin and finalization. Amounts use the invoice currency without conversion.
+- On first launch, close older tabs and leave BeInX open while it copies and verifies IndexedDB records in batches. If interrupted, reopen BeInX to retry. Check the migrated records and save a backup before selecting **Delete old copy**. The original stays unencrypted until you confirm deletion. An old invoice is marked finalized only if the stored record contains finalization data.
+- Under **Settings → Browser storage**, check estimated usage and whether the browser granted persistent storage. You can request persistence again. If storage is low, free space without clearing BeInX site data. Keep an external backup even when persistence is granted.
+- Select **Encrypt** in the header to protect the local database with a WebAuthn PRF-compatible passkey. Save a recovery backup first. Use **Lock** to lock immediately. BeInX also locks on reload and after 30 minutes of inactivity. You can disable encryption in Settings after unlocking.
+- Manual and idle locking commit the focused field and wait up to five seconds for draft writes. Accept the draft prompt after unlocking to recover your edits. If BeInX warns that the draft did not finish saving, check the last fields you edited.
+- Under **Settings**, **Backup** downloads a portable `.json.gz.txt` file for a plain database or an encrypted `.eds` file for an encrypted database. Keep backups outside browser storage. The encrypted file requires the matching passkey on the same relying-party domain. BeInX cannot reset your passkey.
+- **Download plaintext backup** creates a recovery copy anyone can read. Keep it somewhere secure. If you lose your passkey, restore that file in a fresh browser profile. Encryption does not cover previously downloaded files, the old IndexedDB copy or exported invoices.
+- **Restore** accepts complete BeInX backups, including older IndexedDB dumps. For portable backups, review the counts and confirm replacement. This keeps the current encryption mode. Both the portable file and expanded JSON must fit within 256 MiB each.
+- For an encrypted restore, save the offered safety copy first. BeInX needs extra local space for the incoming file and a temporary copy of your current database. After the page reloads, select **Continue with passkey** and use the backup’s passkey. A successful restore replaces both the database and passkey binding. If replacement fails or is interrupted, reopen BeInX to recover the original. If recovery is blocked, keep your safety copy, close other tabs and retry without clearing site data.
 
 ## Supported Languages
 * English
@@ -23,10 +35,18 @@ After the initial load, the app continues to work offline, with all data stored 
 * French
 
 ## Limitations
-* Only **one VAT category** per invoice
-* Only **credit transfer** is supported as a payment method
-* PDF generation optimized for **time-based services**
-* Imported invoices are treated the same as newly created invoices.
+* New invoices support **one VAT category** and **credit transfer** (30 or 58). Enter the account identifier and use the account name field for the account holder. Review older entries previously labelled “Bank Name”.
+* For exempt invoices choose category `E`, enter 0% and supply the exemption reason. The existing `S` and 0% combination retains the German small-business default. Incomplete invoices can be recovered through autosave. Saving checks the date, parties, lines and amounts.
+* **Settings → Export Options** defaults to ZUGFeRD 2.3.3 EN16931. Select 2.6 to use its rules for ZUGFeRD PDF export, editor preview and validation. When importing XML or PDF, choose the sender’s release if prompted. Both versions use the same XML identifier.
+* Imported XML is retained inside invoice JSON and backups to preserve fields outside the editor. These files can contain the original values and attachments even after edits. Share the intended export instead of the working JSON.
+* PDF output is designed for **time-based services** in EUR with one hourly rate (HUR). BeInX disables unsupported PDF and ZUGFeRD conversions, including multiple VAT groups, adjustments, prepayments and rounding. Select XML in Settings to export supported UBL data without a PDF.
+* When an invoice includes declared totals, the editor locks its lines, type, currency and tax settings. You can change the buyer reference or first note and keep the declared breakdown, other notes and balance. Copying starts a new invoice with the parties and VAT defaults. Enter a new buyer reference, select payment details and add lines.
+* The invoice list, sorting and amount filters use the amount due (BT-115). Dashboard totals use net after adjustments (BT-109) or gross including VAT (BT-112). Marking an invoice paid changes its status separately.
+* UBL contains dates only for line periods. Times in the editor help calculate hours locally. Keep the original file if you need to retain data outside the supported mapping.
+* A legal name is required. Trading names are optional. Without an explicit electronic address, BeInX uses a valid contact email with scheme EM. Changing contact email leaves a separately entered address unchanged. For a seller without a trading name, specify a contact point.
+* Review older tax numbers before exporting. In legacy BeInX JSON without `PartyTaxSchemes`, the old `CompanyId` is read as a local tax number. Enter a legal registration ID separately if applicable. VAT registration has its own field.
+
+See [mapping and validation limits](docs/zugferd-validation.md) for the distinction between preserving imported fields and editing them.
 
 ## ⚠️ Important Legal Disclaimer
 
@@ -45,14 +65,29 @@ BeInX does not collect or transmit any personal data. See our full [privacy poli
 
 # Building JavaScript bundles
 
-When bumping either npm package version, run `npm run build` in `src/beinx.db`
-and `src/BlazorInvoice.Pdf/Typescript`. Commit the versioned JavaScript bundles
-and generated `JsModule.g.cs` files together. Run
+When bumping the PDF package version, run `npm run build` in `src/BlazorInvoice.Pdf/Typescript`. Commit the versioned JavaScript bundle and generated `JsModule.g.cs` file together. Run
 `node --test scripts/service-worker.test.cjs` to verify the import paths and offline caching.
 
 # Change Log
 
-<details open="open"><summary>v0.6.1</summary>
+<details open="open"><summary>v0.7.0</summary>
+
+>- **Breaking change** — Invoice quantities, prices, VAT rates, balances, invoice list amounts and dashboard totals now use `decimal` instead of `double`. Use decimal literals such as `19.0m` in custom code. SQLite stores amounts in cents.
+>- Use the semantic invoice API from [pax.XRechnung.NET 0.5.0](https://www.nuget.org/packages/pax.XRechnung.NET/0.5.0) for XRechnung 3.0.2 and ZUGFeRD. Calculate new invoices from drafts and preserve the original XML and declared amounts when editing or restoring imported invoices.
+>- Add optional ZUGFeRD 2.6 EN16931 support with local validation. If an imported invoice could match multiple releases, BeInX asks which one to use.
+>- Embed `factur-x.xml` and Factur-X metadata in new hybrid PDFs. Archive the embedded CII when finalizing a hybrid invoice. Existing archives remain unchanged.
+>- Distinguish legal and tax identifiers, check conversion totals before export, and update the localized form help and PDF renderer.
+>- Move local storage to SQLite with [SqliteWasmBlazor v0.9.5-pre](https://github.com/b-straub/SqliteWasmBlazor). BeInX copies and verifies IndexedDB data on first launch and keeps the original unencrypted copy until you confirm deletion.
+>- Search invoice numbers, parties, references and line items. Filter by issue date, amount, currency, origin and finalization status, and sort by amount.
+>- Add optional passkey encryption with manual locking and automatic locking on reload or after 30 minutes of inactivity.
+>- Add encrypted `.eds` backups and optional plaintext recovery copies. Preview record counts before replacing data from a complete IndexedDB backup.
+>- Preserve active draft fields on lock, recover interrupted encrypted restores and show migration progress and browser storage status. See the [SQLite pilot checks](docs/sqlite-readiness-v0.7.0.md).
+>- Save the XML and hash when finalizing invoices and include all invoices in dashboard statistics, even for years with more than 10,000 invoices.
+>- Fix offline loading on GitHub Pages and update MessagePack to v3.1.9.
+
+</details>
+
+<details><summary>v0.6.1</summary>
 
 >- Update pax.XRechnung.NET to v0.3.4 and pax.BlazorChartJs to v0.9.2
 >- Update bundled Chart.js to v4.6.2 while preserving offline chart loading

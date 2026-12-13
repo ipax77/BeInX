@@ -60,3 +60,21 @@ it('reuses formatters when drawing another invoice with the same generator', asy
     expect(numberFormat).toHaveBeenCalledTimes(1);
     expect(dateFormat).toHaveBeenCalledTimes(3);
 });
+
+it('uses the mapped totals and separates legal and tax registrations', async () => {
+    const invoice = sampleInvoice();
+    invoice.sellerParty.name = '';
+    invoice.invoiceLines = invoice.invoiceLines.slice(0, 1);
+    invoice.globalTax = 7.5;
+    invoice.netAmount = 60;
+    invoice.taxAmount = 4.5;
+    invoice.payableAmount = 64.5;
+    const encode = vi.spyOn(PDFFont.prototype, 'encodeText');
+    await createInvoicePdfBytes(invoice, 'en');
+    const text = encode.mock.calls.map(([value]) => value);
+    expect(text).toContain('€64.50');
+    expect(text).toContain('€4.50');
+    expect(text).toContain(invoice.sellerParty.registrationName);
+    expect(text).toContain('Registration ID: HRB 1234');
+    expect(text).toContain('Tax number: 123/1234/1234/9');
+});

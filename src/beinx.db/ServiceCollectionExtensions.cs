@@ -1,4 +1,8 @@
-﻿using beinx.db.Services;
+using beinx.db.Services;
+using Microsoft.EntityFrameworkCore;
+using SqliteWasmBlazor;
+using SqliteWasmBlazor.Crypto.Extensions;
+using SqliteWasmBlazor.Crypto.Configuration;
 using beinx.shared;
 using beinx.shared.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
@@ -6,11 +10,24 @@ using pax.XRechnung.NET.AnnotatedDtos;
 
 namespace beinx.db;
 
+[System.Runtime.Versioning.SupportedOSPlatform("browser")]
 public static class ServiceCollectionExtensions
 {
-    public static IServiceCollection AddBeinxDbServices(this IServiceCollection services)
+    public static IServiceCollection AddBeinxDbServices(this IServiceCollection services, string baseHref)
     {
-        services.AddSingleton<IIndexedDbInterop, IndexedDbInterop>();
+        services.AddDbContextFactory<BeInXDbContext>(options =>
+            options.UseSqliteWasm(new SqliteWasmConnection("Data Source=" + BeInXDbContext.FileName)));
+        services.AddSqliteWasm(o => o.BaseHref = baseHref);
+        services.AddSqliteWasmDbContext<BeInXDbContext>();
+        services.AddSqliteWasmBlazorCrypto(
+            configurePrf: p => { p.RpName = "BeInX"; p.Salt = "BeInX/passkey/v1"; },
+            configureCache: c => c.Strategy = KeyCacheStrategy.SESSION,
+            configure: o => o.BaseHref = baseHref);
+        services.AddScoped<InvoiceStore>();
+        services.AddScoped<DraftCoordinator>();
+        services.AddScoped<StorageSession>();
+        services.AddScoped<IStorageSession>(sp => sp.GetRequiredService<StorageSession>());
+        services.AddScoped<IDraftReader, DraftReader>();
         services.AddScoped<IConfigService, ConfigService>();
         services.AddScoped<IPaymentsRepository, PaymentsRepository>();
         services.AddScoped<IDraftRepository<PaymentAnnotationDto>>(sp =>

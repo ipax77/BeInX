@@ -1,6 +1,63 @@
-﻿<Router AppAssembly="@typeof(App).Assembly" NotFoundPage="typeof(Pages.NotFound)">
-    <Found Context="routeData">
-        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)"/>
-        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
-    </Found>
-</Router>
+@using beinx.db.Services
+@using beinx.loc
+@using Microsoft.Extensions.Localization
+@inject StorageSession Session
+@inject IStringLocalizer<InvoiceLoc> Loc
+@inject NavigationManager Navigation
+@implements IDisposable
+
+@if (Session.Ready)
+{
+    <div inert="@(Session.Progress != null)">
+        <Router AppAssembly="@typeof(App).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+            <Found Context="routeData">
+                <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)"/>
+                <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+            </Found>
+        </Router>
+    </div>
+}
+else
+{
+    <main class="container py-5 text-center">
+        <h1 class="h3">BeInX</h1>
+        @if (Session.Error != null)
+        {
+            <p class="alert alert-warning" role="alert">@Loc[Session.Error]</p>
+            <button class="btn btn-outline-secondary" @onclick="() => Navigation.Refresh(true)">@Loc["RetryStorage"]</button>
+        }
+        @if (Session.RestorePending)
+        {
+            <p>@Loc["RestorePending"]</p>
+            <button class="btn btn-primary" @onclick="Session.ContinueRestore">@Loc["ContinueRestore"]</button>
+            <button class="btn btn-outline-secondary" @onclick="Session.CancelRestore">@Loc["Cancel"]</button>
+        }
+        else if (Session.Locked)
+        {
+            <button class="btn btn-primary" @onclick="Session.Unlock"><i aria-hidden="true" class="bi bi-key"></i> @Loc["Unlock"]</button>
+        }
+    </main>
+}
+@if (Session.Progress != null)
+{
+    <div class="position-fixed top-0 start-0 w-100 h-100 bg-body bg-opacity-75 d-flex align-items-center justify-content-center"
+         style="z-index:2000" role="status">
+        <div class="spinner-border me-2"></div> @Loc[Session.Progress]
+        @if (Session.Migration is { } progress)
+        {
+            <span class="ms-2">@Loc[progress.Table] (@progress.Done / @progress.Total)</span>
+        }
+    </div>
+}
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        Session.Changed += Refresh;
+        await Session.Start();
+    }
+
+    private void Refresh() => _ = InvokeAsync(StateHasChanged);
+    public void Dispose() => Session.Changed -= Refresh;
+}

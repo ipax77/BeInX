@@ -1,40 +1,23 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System.Text.Json;
+using System.Text.Json.Serialization;
+using pax.XRechnung.NET;
 using pax.XRechnung.NET.AnnotatedDtos;
 using pax.XRechnung.NET.BaseDtos;
-using pax.XRechnung.NET.XmlModels;
 
 namespace beinx.shared;
 
 public class BlazorInvoiceDto : InvoiceAnnotationDto
 {
-    public new PaymentAnnotationDto PaymentMeans
-    {
-        get => base.PaymentMeans;
-        set => base.PaymentMeans = value;
-    }
+    public BlazorInvoiceDto() => BuyerParty = new();
 
-    public new SellerAnnotationDto SellerParty
-    {
-        get => base.SellerParty;
-        set => base.SellerParty = value;
-    }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public InvoiceSource? Source { get; set; }
+    internal (InvoiceSource Source, InvoiceForm<BlazorInvoiceDto> Form)? OriginalForm { get; set; }
 
-    public new BlazorBuyerAnnotationDto BuyerParty 
+    public new BlazorBuyerAnnotationDto BuyerParty
     {
         get => (BlazorBuyerAnnotationDto)base.BuyerParty;
         set => base.BuyerParty = value;
-    }    
-
-    public new List<InvoiceLineAnnotationDto> InvoiceLines
-    {
-        get => base.InvoiceLines;
-        set => base.InvoiceLines = value;
-    }
-
-    public new List<DocumentReferenceAnnotationDto> AdditionalDocumentReferences
-    {
-        get => base.AdditionalDocumentReferences;
-        set => base.AdditionalDocumentReferences = value;
     }
 }
 
@@ -53,37 +36,15 @@ public class BlazorInvoiceMapper : InvoiceMapperBase<BlazorInvoiceDto, DocumentR
     }
 }
 
-public class BlazorBuyerAnnotationDto : BuyerAnnotationDto
-{
-    public string? AdditionalStreetName { get; set; }
-}
+public class BlazorBuyerAnnotationDto : BuyerAnnotationDto { }
 
-public class BlazorInvoiceBuyerPartyAnnotationMapper : InvoiceBuyerPartyMapperBase<BlazorBuyerAnnotationDto>
-{
-    public override BlazorBuyerAnnotationDto FromXml(XmlParty xmlParty)
-    {
-        var dto = base.FromXml(xmlParty);
-        var myDto = (BlazorBuyerAnnotationDto)dto;
-        myDto.AdditionalStreetName = xmlParty.PostalAddress.AdditionalStreetName;
-        return myDto;
-    }
-
-    public override XmlParty ToXml(IPartyBaseDto partyBaseDto)
-    {
-        var xml = base.ToXml(partyBaseDto);
-        if (partyBaseDto is BlazorBuyerAnnotationDto annotationDto)
-        {
-            xml.PostalAddress.AdditionalStreetName = InvoiceMapperUtils.GetNullableString(annotationDto.AdditionalStreetName);
-        }
-        return xml;
-    }
-}
+public class BlazorInvoiceBuyerPartyAnnotationMapper : InvoiceBuyerPartyMapperBase<BlazorBuyerAnnotationDto> { }
 
 public static class BlazorInvoiceDtoExtensions
 {
     public static void EmbedPdf(this BlazorInvoiceDto invoice, DocumentReferenceAnnotationDto? doc)
     {
-        var existingDoc = invoice.AdditionalDocumentReferences.FirstOrDefault(d => d.FileName == "Invoice.pdf");
+        var existingDoc = invoice.AdditionalDocumentReferences.FirstOrDefault(d => d.FileName == "Invoice.pdf" && d.ExternalReference == null);
         if (existingDoc != null)
         {
             invoice.AdditionalDocumentReferences.Remove(existingDoc);
@@ -112,13 +73,61 @@ public static class BlazorInvoiceDtoExtensions
         }
     }
 
+    public static bool HasDeclaredAmounts(this BlazorInvoiceDto invoice) =>
+        invoice.Source != null || invoice.LegalMonetaryTotal != null || invoice.TaxTotals.Count != 0 ||
+        invoice.InvoiceLines.Any(l => l.LineExtensionAmount != null);
+
     public static void UpdateAmount(this BlazorInvoiceDto invoice)
     {
-        decimal taxRate = (decimal)invoice.GlobalTax / 100.0m;
-        decimal taxExclusiveAmount = Math.Round((decimal)invoice.InvoiceLines.Sum(s => s.LineTotal), 2);
-        decimal payableAmount = Math.Round(taxExclusiveAmount + taxExclusiveAmount * taxRate, 2);
-        invoice.PayableAmount = (double)payableAmount;
+        var snapshot = invoice.Snapshot();
+        if (!invoice.HasDeclaredAmounts()) invoice.PayableAmount = snapshot.Totals.PayableAmount.Value;
+        else if (snapshot.Totals.PayableAmount.Value != invoice.PayableAmount)
+            throw new InvalidOperationException("BalanceMismatch");
+    }
 
+    public static bool CanReplaceWith(this BlazorInvoiceDto invoice, BlazorInvoiceDto edited) =>
+        invoice.Source == edited.Source && (!invoice.HasDeclaredAmounts() || invoice.SameFinancialFields(edited));
+
+    internal static bool SameFinancialFields(this BlazorInvoiceDto invoice, BlazorInvoiceDto edited)
+    {
+        // Also protect against stale drafts and edits that leave the sum of lines unchanged.
+        static JsonElement FinancialFields(BlazorInvoiceDto dto) => JsonSerializer.SerializeToElement(new
+        {
+            dto.InvoiceTypeCode, dto.DocumentCurrencyCode, dto.TaxCurrencyCode,
+            dto.GlobalTax, dto.GlobalTaxScheme, dto.GlobalTaxCategory, dto.InvoiceLines,
+            dto.AllowanceCharges, dto.LegalMonetaryTotal, dto.TaxTotals, dto.AdvancePayments, dto.ExemptionReason
+        });
+        return JsonElement.DeepEquals(FinancialFields(invoice), FinancialFields(edited));
+    }
+
+    public static InvoiceDtoInfo NewCopy(this InvoiceDtoInfo source)
+    {
+        var original = source.InvoiceDto;
+        var seller = JsonSerializer.Deserialize<SellerAnnotationDto>(JsonSerializer.Serialize(original.SellerParty))!;
+        var buyer = JsonSerializer.Deserialize<BlazorBuyerAnnotationDto>(JsonSerializer.Serialize(original.BuyerParty))!;
+        seller.LogoReferenceId = null;
+        buyer.LogoReferenceId = null;
+        buyer.BuyerReference = "";
+        return new()
+        {
+            SellerId = source.SellerId,
+            BuyerId = source.BuyerId,
+            InvoiceDto = new()
+            {
+                Id = original.Id + "_copy",
+                IssueDate = DateTime.Today,
+                DueDate = DateTime.Today.AddDays(14),
+                InvoiceTypeCode = "380",
+                DocumentCurrencyCode = original.DocumentCurrencyCode,
+                SellerParty = seller,
+                BuyerParty = buyer,
+                GlobalTax = original.GlobalTax,
+                GlobalTaxScheme = original.GlobalTaxScheme,
+                GlobalTaxCategory = original.GlobalTaxCategory,
+                ExemptionReason = original.ExemptionReason ?? original.TaxTotals.SelectMany(t => t.TaxSubTotal)
+                    .FirstOrDefault(t => t.TaxCategory.Id.Content == "E")?.TaxCategory.ExemptionReason
+            }
+        };
     }
 
     public static void SetLineIds(this BlazorInvoiceDto invoice)

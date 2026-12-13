@@ -20,7 +20,7 @@
 						<BuyerForm Party="@CurrentDraft.Data"
 								   OnValidSubmit="@SaveItemAsync"
 								   OnCodeListRequested="OnCodeListRequested"
-								   OnCancel="Close" />
+								   OnCancel="@(async () => { await CancelEdit(); Close(); })" />
 					</CascadingValue>
 				}
 				else
@@ -31,7 +31,7 @@
 						<option value="">-- @Loc["BuyerSelect"] --</option>
 						@foreach (var payment in Items)
 						{
-							<option value="@payment.Id">@payment.Party.Name</option>
+							<option value="@payment.Id">@payment.Party.DisplayName()</option>
 						}
 					</select>
 				}

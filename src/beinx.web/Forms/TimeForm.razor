@@ -1,25 +1,21 @@
 ﻿@using Microsoft.AspNetCore.Components.Forms
 
-<div>
-    <form name="@_id">
-        <fieldset>
-            <label for="time_@_id" class="form-label">
-                @ChildContent
-            </label>
-            <div id="time_@_id" class="d-flex align-items-center">
-                <div class="me-2">
-                    <input type="date" @bind="_dateOnly" @bind:event="oninput" @bind:after="SetTime" />
-                </div>
-                <div class="me-2">
-                    <input type="time" @bind="_timeOnly" @bind:event="oninput" @bind:after="SetTime" />
-                </div>
-                <div>
-                    <i class="pointer text-danger bi bi-x-lg" @onclick="ClearValues"></i>
-                </div>
-            </div>
-        </fieldset>
-    </form>
-</div>
+<fieldset>
+    <label for="@Id" id="@(Id + "label")" class="form-label">
+        @ChildContent
+    </label>
+    <div class="d-flex align-items-center">
+        <div class="me-2">
+            <input id="@Id" aria-describedby="@(Id + "desc")" type="date" @bind="_dateOnly" @bind:event="oninput" @bind:after="SetTime" />
+        </div>
+        <div class="me-2">
+            <input aria-labelledby="@(Id + "label")" aria-describedby="@(Id + "desc")" type="time" @bind="_timeOnly" @bind:event="oninput" @bind:after="SetTime" />
+        </div>
+        <div>
+            <i class="pointer text-danger bi bi-x-lg" @onclick="ClearValues"></i>
+        </div>
+    </div>
+</fieldset>
 
 @code {
     [Parameter, EditorRequired]
@@ -31,7 +27,8 @@
     [Parameter]
     public EventCallback<DateTime?> OnTimeValueChanged { get; set; }
 
-    private Guid _id = Guid.NewGuid();
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = null!;
 
     private TimeOnly _timeOnly;
     private DateOnly _dateOnly;

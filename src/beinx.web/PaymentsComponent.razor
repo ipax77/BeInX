@@ -22,7 +22,7 @@
             <PaymentForm Payment="@CurrentDraft.Data"
                          OnValidSubmit="@SaveItemAsync"
                          OnCodeListRequested="HandleCodeListRequest"
-                         OnCancel="@(() => IsEditing = false)" />
+                         OnCancel="CancelEdit" />
         </CascadingValue>
     }
     else
@@ -32,10 +32,10 @@
         <table class="table table-striped">
             <thead>
                 <tr>
-                    <th>Bank Name</th>
+                    <th>@Loc["AccountName"]</th>
                     <th>IBAN</th>
                     <th>BIC</th>
-                    <th>Type</th>
+                    <th>@Loc["Payment Code"]</th>
                     <th></th>
                 </tr>
             </thead>
@@ -52,11 +52,11 @@
                             {
                                 <button class="btn btn-sm btn-outline-secondary me-1"
                                         @onclick="() => EditItem(p.Id.Value, p.Payment)">
-                                    Edit
+                                    @Loc["Edit"]
                                 </button>
                                 <button class="btn btn-sm btn-outline-danger"
                                         @onclick="() => DeleteItemAsync(p.Id.Value)">
-                                    Delete
+                                    @Loc["Delete"]
                                 </button>
                             }
                         </td>
