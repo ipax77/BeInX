@@ -18,8 +18,10 @@ internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string c
     private readonly List<InvoiceLineAnnotationDto> ordered = invoice.InvoiceLines
         .OrderBy(line => long.TryParse(line.Id, out var n) ? (long?)n : null)
         .ThenBy(line => line.Id, StringComparer.Ordinal).ToList();
-    private readonly PdfFont regular = Font("Light");
-    private readonly PdfFont bold = Font("Bold");
+
+    // Share parsed fonts across renders. miPDFlib keeps glyph subsets and Unicode maps per document.
+    private static readonly PdfFont regular = Font("Light");
+    private static readonly PdfFont bold = Font("Bold");
 
     private static PdfFont Font(string weight)
     {

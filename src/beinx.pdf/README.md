@@ -78,8 +78,10 @@ quantity.
 
 - The existing conversion rules apply, including EUR hourly lines with a
   single rate. The renderer uses the supplied net, tax, gross and exemption.
-- Both outputs use embedded Inter fonts. The preview supports English,
-  German, French and Spanish. Other locales fall back to English.
+- Both layouts reuse the parsed Inter Light and Bold fonts across previews
+  and exports. Each PDF embeds its own glyph subsets and Unicode maps.
+  The preview supports English, German, French and Spanish. Other locales
+  fall back to English.
 - Hybrid exports attach the supplied EN 16931 CII as UTF-8 `factur-x.xml`.
   miPDFlib preserves the supplied permanent PDF ID and generates the revision ID.
 - Import checks the embedded file tree and catalog associated files, preferring

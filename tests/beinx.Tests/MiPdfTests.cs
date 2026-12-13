@@ -15,6 +15,33 @@ public sealed class MiPdfTests
     private const string DocumentId = "00112233445566778899aabbccddeeff";
 
     [TestMethod]
+    public void SharedFontsKeepUnicodeMapsSeparateAcrossConcurrentRenders()
+    {
+        Parallel.Invoke(
+            () => Verify(InvoiceLayout.Layout1, 'Ø', 'Ž'),
+            () => Verify(InvoiceLayout.Layout2, 'Ž', 'Ø'));
+
+        static void Verify(InvoiceLayout layout, char included, char excluded)
+        {
+            var invoice = Fixtures.SampleInvoice.Create();
+            // The seller name and note exercise bold and light in both layouts.
+            invoice.SellerParty.Name = $"Seller {included}";
+            invoice.Note = $"Note {included}";
+            using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "en", layout));
+            StringAssert.Contains(pdf.ExtractText(), invoice.Note);
+            var fonts = pdf.GetPage(1).Resources.GetDictionary(PdfName.Font)!;
+            Assert.AreEqual(2, fonts.Count);
+            foreach (var key in fonts.Keys)
+            {
+                var map = fonts.GetDictionary(key)!.GetStream(PdfName.ToUnicode)!;
+                var text = Encoding.ASCII.GetString(map.GetBytes());
+                StringAssert.Contains(text, $"> <{(int)included:X4}>");
+                Assert.DoesNotContain($"> <{(int)excluded:X4}>", text);
+            }
+        }
+    }
+
+    [TestMethod]
     [DataRow("de-DE", "Rechnungsnummer", "119,00 €")]
     [DataRow("en", "Invoice number", "€119.00")]
     [DataRow("fr", "Numéro de facture", "119,00 €")]
