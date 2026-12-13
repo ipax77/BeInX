@@ -204,6 +204,44 @@ public sealed class MiPdfTests
     }
 
     [TestMethod]
+    [DataRow(InvoiceLayout.Minimal)]
+    [DataRow(InvoiceLayout.Classic)]
+    [DataRow(InvoiceLayout.Studio)]
+    public void LineTimesAreOmittedOnlyWhenBothAreMidnight(InvoiceLayout layout)
+    {
+        var invoice = Fixtures.SampleInvoice.Create();
+        var line = invoice.InvoiceLines.Single();
+        line.Quantity = 1.5m;
+        invoice.PayableAmount = 178.5m;
+        var date = new DateTime(2026, 10, 24);
+
+        string Render(DateTime start, DateTime end)
+        {
+            line.StartDate = start;
+            line.EndDate = end;
+            using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "de", layout));
+            return pdf.ExtractText();
+        }
+
+        var single = Render(date, date);
+        Assert.DoesNotContain("00:00", single);
+        Assert.DoesNotContain("·", single);
+        StringAssert.Contains(single, layout == InvoiceLayout.Minimal ? "24.10.26" : "24. Okt. 2026");
+        StringAssert.Contains(single, layout == InvoiceLayout.Minimal ? "01:30" : "1,5 Std.");
+        StringAssert.Contains(single, "150,00 €");
+
+        var range = Render(date, date.AddDays(1));
+        Assert.DoesNotContain("00:00", range);
+        StringAssert.Contains(range, layout == InvoiceLayout.Minimal ? "24-25.10.26" : "24. Okt. 2026 – 25. Okt. 2026");
+
+        var early = Render(date, date.AddMinutes(90));
+        StringAssert.Contains(early, layout == InvoiceLayout.Minimal ? "00:00 01:30" : "00:00–01:30");
+        var late = Render(date.AddHours(22), date.AddDays(1));
+        StringAssert.Contains(late, "22:00");
+        StringAssert.Contains(late, "00:00");
+    }
+
+    [TestMethod]
     [DataRow("de", "Pos. Bezeichnung", "Rechnungsbetrag", "119,00 €", "zzgl. 19 % USt.", "Seite 1/1")]
     [DataRow("en", "Item Description", "Invoice total", "€119.00", "VAT (19%)", "Page 1/1")]
     [DataRow("fr", "N° Désignation", "Total TTC", "119,00 €", "TVA (19 %)", "Page 1/1")]

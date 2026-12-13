@@ -180,6 +180,9 @@ internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string c
         layout.Add(table);
     }
 
+    private static bool IsDateOnly(DateTime? start, DateTime? end) =>
+        start is { Hour: 0, Minute: 0 } && end is { Hour: 0, Minute: 0 };
+
     private static string Time(DateTime? date) => date?.ToString("HH:mm", CultureInfo.InvariantCulture) ?? "";
 
     private static string Duration(decimal hours)
@@ -204,8 +207,9 @@ internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string c
         {
             table.AddCell(Text(labels.Period(line.StartDate, line.EndDate), 10));
             table.AddCell(Text(line.Name, 10));
-            table.AddCell(Text(Time(line.StartDate), 10));
-            table.AddCell(Text(Time(line.EndDate), 10));
+            bool dateOnly = IsDateOnly(line.StartDate, line.EndDate);
+            table.AddCell(Text(dateOnly ? "" : Time(line.StartDate), 10));
+            table.AddCell(Text(dateOnly ? "" : Time(line.EndDate), 10));
             table.AddCell(Text(Duration(line.Quantity), 10));
             table.AddCell(Text(labels.Money(line.LineTotal), 10, right: true));
         }

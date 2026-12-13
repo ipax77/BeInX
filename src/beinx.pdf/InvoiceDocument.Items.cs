@@ -83,10 +83,7 @@ internal sealed partial class InvoiceDocument
             var description = new Cell().Add(Text(line.Name, studio ? 11 : 10.5, emphasisFont).SetColor(Ink));
             if (line.StartDate is { } start && line.EndDate is { } end)
             {
-                var period = start.Date == end.Date
-                    ? $"{labels.LetterDate(start, true)} · {Time(start)}–{Time(end)}"
-                    : $"{labels.LetterDate(start, true)} · {Time(start)} – {labels.LetterDate(end, true)} · {Time(end)}";
-                description.Add(Text(period, 9).SetSpacing(3, 0).SetColor(Muted));
+                description.Add(Text(ItemPeriod(start, end), 9).SetSpacing(3, 0).SetColor(Muted));
             }
             if (studio) description.Padding = new Thickness(0, 13, 8, 13);
             table.AddCell(description);
@@ -97,6 +94,18 @@ internal sealed partial class InvoiceDocument
         }
         layout.Add(table);
         return Math.Max(widths[4], summaryWidth);
+    }
+
+    private string ItemPeriod(DateTime start, DateTime end)
+    {
+        var first = labels.LetterDate(start, true);
+        bool sameDay = start.Date == end.Date;
+        if (IsDateOnly(start, end))
+            return sameDay ? first : $"{first} – {labels.LetterDate(end, true)}";
+
+        return sameDay
+            ? $"{first} · {Time(start)}–{Time(end)}"
+            : $"{first} · {Time(start)} – {labels.LetterDate(end, true)} · {Time(end)}";
     }
 
     private static void FitLineColumns(double[] widths, double[] headerWidths, double available, double summaryWidth)
