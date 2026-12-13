@@ -63,18 +63,18 @@ public sealed class MiPdfTests
     }
 
     [TestMethod]
-    [DataRow("de", "Bezeichnung", "Rechnungsbetrag", "119,00 €", "zzgl. 19 % USt.", "Seite 1/1")]
-    [DataRow("en", "Description", "Invoice total", "€119.00", "VAT (19%)", "Page 1/1")]
-    [DataRow("fr", "Désignation", "Total TTC", "119,00 €", "TVA (19 %)", "Page 1/1")]
-    [DataRow("es", "Descripción", "Total factura", "119,00 €", "IVA (19 %)", "Página 1/1")]
-    public void LetterLayoutUsesLocalizedColumnsAndTotals(string locale, string description, string total,
+    [DataRow("de", "Pos. Bezeichnung", "Rechnungsbetrag", "119,00 €", "zzgl. 19 % USt.", "Seite 1/1")]
+    [DataRow("en", "Item Description", "Invoice total", "€119.00", "VAT (19%)", "Page 1/1")]
+    [DataRow("fr", "N° Désignation", "Total TTC", "119,00 €", "TVA (19 %)", "Page 1/1")]
+    [DataRow("es", "N.º Descripción", "Total factura", "119,00 €", "IVA (19 %)", "Página 1/1")]
+    public void LetterLayoutUsesLocalizedColumnsAndTotals(string locale, string headers, string total,
         string amount, string vat, string page)
     {
         var invoice = Fixtures.SampleInvoice.Create();
         using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, locale, InvoiceLayout.Layout2));
         Assert.AreEqual(1, pdf.Pages.Count);
         var text = pdf.ExtractText();
-        foreach (var value in new[] { description, total, amount, vat, page, "Test Job", "Buyer Name", "Seller Name", "09:00–10:00",
+        foreach (var value in new[] { headers, total, amount, vat, page, "Test Job", "Buyer Name", "Seller Name", "09:00–10:00",
                      "Test Note", "DE12 1234 1234 1234 1234 12", "000/000/0000 0" })
             StringAssert.Contains(text, value);
     }
@@ -92,7 +92,7 @@ public sealed class MiPdfTests
         var heading = text.IndexOf("\nRechnung ", StringComparison.Ordinal);
         Assert.IsGreaterThanOrEqualTo(0, heading);
         var start = text.IndexOf('\n', heading + 1) + 1;
-        var end = text.IndexOf("# Bezeichnung", start, StringComparison.Ordinal);
+        var end = text.IndexOf("Pos. Bezeichnung", start, StringComparison.Ordinal);
         Assert.AreEqual(note.Trim(), text[start..end].Trim());
     }
 
@@ -110,7 +110,7 @@ public sealed class MiPdfTests
         line.EndDate = invoice.IssueDate.AddHours(10);
         using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "en", InvoiceLayout.Layout2));
         var text = pdf.ExtractText().ReplaceLineEndings("\n");
-        StringAssert.Contains(text, "# Description Quantity Unit price Amount");
+        StringAssert.Contains(text, "Item Description Quantity Unit price Amount");
         StringAssert.Contains(text, "Test Job 1 hr €100.00 €100.00");
         StringAssert.Contains(text, "13 Dec 2026 · 09:00–10:00");
         var start = text.IndexOf("Amount due", StringComparison.Ordinal);

@@ -2,110 +2,217 @@ using System.Globalization;
 
 namespace BlazorInvoice.Pdf;
 
-internal sealed record InvoiceLabels(
-    string Language, string Invoice, string Date, string Phone, string Email, string Website,
-    string Net, string Tax, string Total, string Regards, string Number, string Start, string End,
-    string Duration, string Activity, string VatId, string TaxNumber, string Registration)
+internal sealed class InvoiceLabels
 {
+    private InvoiceLabels() { }
+
+    internal required string Language { get; init; }
+    internal required string Invoice { get; init; }
+    internal required string Number { get; init; }
+    internal required string Date { get; init; }
+    internal required string Page { get; init; }
+
+    internal required string Position { get; init; }
+    internal required string Description { get; init; }
+    internal required string Quantity { get; init; }
+    internal required string Price { get; init; }
+    internal required string Amount { get; init; }
+    internal required string Hours { get; init; }
+
+    internal required string Activity { get; init; }
+    internal required string Start { get; init; }
+    internal required string End { get; init; }
+    internal required string Duration { get; init; }
+
+    internal required string Net { get; init; }
+    internal required string Vat { get; init; }
+    internal required string Total { get; init; }
+    internal required string AmountDue { get; init; }
+    internal required string DueBy { get; init; }
+    internal required string Reference { get; init; }
+    internal required string AccountHolder { get; init; }
+    internal required string Regards { get; init; }
+
+    internal required string Phone { get; init; }
+    internal required string Email { get; init; }
+    internal required string Website { get; init; }
+    internal required string VatId { get; init; }
+    internal required string TaxNumber { get; init; }
+    internal required string Registration { get; init; }
+
     internal static InvoiceLabels For(string culture) =>
         culture.Split('-')[0].ToLowerInvariant() switch
         {
-            "de" => new(
-                "de", "Rechnung", "Rechnungsdatum",
-                "Telefon", "E-Mail", "Website",
-                "Nettobetrag", "USt.", "Rechnungsbetrag",
-                "Mit freundlichen Grüßen", "Rechnungsnummer",
-                "Start", "Ende", "Dauer (h)", "Tätigkeit",
-                "USt-IdNr.", "Steuernummer", "Registernummer"),
-
-            "fr" => new(
-                "fr", "Facture", "Date de facture",
-                "Téléphone", "E-mail", "Site web",
-                "Total HT", "TVA", "Total TTC",
-                "Cordialement", "Numéro de facture",
-                "Début", "Fin", "Durée (h)", "Activité",
-                "N° de TVA", "N° fiscal", "N° d’immatriculation"),
-
-            "es" => new(
-                "es", "Factura", "Fecha de factura",
-                "Teléfono", "Correo electrónico", "Sitio web",
-                "Total neto", "IVA", "Total factura",
-                "Atentamente", "Número de factura",
-                "Inicio", "Fin", "Duración (h)", "Actividad",
-                "NIF-IVA", "NIF", "N.º de registro"),
-
-            _ => new(
-                "en", "Invoice", "Invoice date",
-                "Phone", "Email", "Website",
-                "Net total", "VAT", "Invoice total",
-                "Best regards", "Invoice number",
-                "Start", "End", "Duration (h)", "Activity",
-                "VAT ID", "Tax number", "Registration number")
+            "de" => German,
+            "fr" => French,
+            "es" => Spanish,
+            _ => English
         };
 
-    internal record LetterLabels(
-        string Description,
-        string Quantity,
-        string Price,
-        string Amount,
-        string Hours,
-        string Net,
-        string Total,
-        string AmountDue,
-        string DueBy,
-        string Reference,
-        string AccountHolder);
-
-    internal LetterLabels Letter => Language switch
+    private static readonly InvoiceLabels German = new()
     {
-        "de" => new(
-            "Bezeichnung", "Menge", "Einzelpreis", "Gesamtpreis",
-            "Std.", Net, Total,
-            "Zu zahlen", "Fällig am",
-            "Verwendungszweck", "Kontoinhaber"),
+        Language = "de",
+        Invoice = "Rechnung",
+        Number = "Rechnungsnummer",
+        Date = "Rechnungsdatum",
+        Page = "Seite",
 
-        "fr" => new(
-            "Désignation", "Quantité", "Prix unitaire", "Montant",
-            "h", Net, Total,
-            "Net à payer", "Date d’échéance",
-            "Référence de paiement", "Titulaire du compte"),
+        Position = "Pos.",
+        Description = "Bezeichnung",
+        Quantity = "Menge",
+        Price = "Einzelpreis",
+        Amount = "Gesamtpreis",
+        Hours = "Std.",
 
-        "es" => new(
-            "Descripción", "Cantidad", "Precio unitario", "Importe",
-            "h", Net, Total,
-            "Importe a pagar", "Fecha de vencimiento",
-            "Referencia de pago", "Titular de la cuenta"),
+        Activity = "Tätigkeit",
+        Start = "Start",
+        End = "Ende",
+        Duration = "Dauer (h)",
 
-        _ => new(
-            "Description", "Quantity", "Unit price", "Amount",
-            "hr", Net, Total,
-            "Amount due", "Due date",
-            "Payment reference", "Account holder")
+        Net = "Nettobetrag",
+        Vat = "USt.",
+        Total = "Rechnungsbetrag",
+        AmountDue = "Zu zahlen",
+        DueBy = "Fällig am",
+        Reference = "Verwendungszweck",
+        AccountHolder = "Kontoinhaber",
+        Regards = "Mit freundlichen Grüßen",
+
+        Phone = "Telefon",
+        Email = "E-Mail",
+        Website = "Website",
+        VatId = "USt-IdNr.",
+        TaxNumber = "Steuernummer",
+        Registration = "Registernummer",
     };
 
-    internal string FormatPageNumber(int current, int total) => Language switch
+    private static readonly InvoiceLabels French = new()
     {
-        "de" => $"Seite {current}/{total}",
-        "es" => $"Página {current}/{total}",
-        _ => $"Page {current}/{total}"
+        Language = "fr",
+        Invoice = "Facture",
+        Number = "Numéro de facture",
+        Date = "Date de facture",
+        Page = "Page",
+
+        Position = "N°",
+        Description = "Désignation",
+        Quantity = "Quantité",
+        Price = "Prix unitaire",
+        Amount = "Montant",
+        Hours = "h",
+
+        Activity = "Activité",
+        Start = "Début",
+        End = "Fin",
+        Duration = "Durée (h)",
+
+        Net = "Total HT",
+        Vat = "TVA",
+        Total = "Total TTC",
+        AmountDue = "Net à payer",
+        DueBy = "Date d’échéance",
+        Reference = "Référence de paiement",
+        AccountHolder = "Titulaire du compte",
+        Regards = "Cordialement",
+
+        Phone = "Téléphone",
+        Email = "E-mail",
+        Website = "Site web",
+        VatId = "N° de TVA",
+        TaxNumber = "N° fiscal",
+        Registration = "N° d’immatriculation",
     };
 
-    internal string FormatVatLabel(string percentage) => Language switch
+    private static readonly InvoiceLabels Spanish = new()
     {
-        "de" => $"zzgl. {percentage} {Tax}",
-        _ => $"{Tax} ({percentage})"
+        Language = "es",
+        Invoice = "Factura",
+        Number = "Número de factura",
+        Date = "Fecha de factura",
+        Page = "Página",
+
+        Position = "N.º",
+        Description = "Descripción",
+        Quantity = "Cantidad",
+        Price = "Precio unitario",
+        Amount = "Importe",
+        Hours = "h",
+
+        Activity = "Actividad",
+        Start = "Inicio",
+        End = "Fin",
+        Duration = "Duración (h)",
+
+        Net = "Total neto",
+        Vat = "IVA",
+        Total = "Total factura",
+        AmountDue = "Importe a pagar",
+        DueBy = "Fecha de vencimiento",
+        Reference = "Referencia de pago",
+        AccountHolder = "Titular de la cuenta",
+        Regards = "Atentamente",
+
+        Phone = "Teléfono",
+        Email = "Correo electrónico",
+        Website = "Sitio web",
+        VatId = "NIF-IVA",
+        TaxNumber = "NIF",
+        Registration = "N.º de registro",
     };
+
+    private static readonly InvoiceLabels English = new()
+    {
+        Language = "en",
+        Invoice = "Invoice",
+        Number = "Invoice number",
+        Date = "Invoice date",
+        Page = "Page",
+
+        Position = "Item",
+        Description = "Description",
+        Quantity = "Quantity",
+        Price = "Unit price",
+        Amount = "Amount",
+        Hours = "hr",
+
+        Activity = "Activity",
+        Start = "Start",
+        End = "End",
+        Duration = "Duration (h)",
+
+        Net = "Net total",
+        Vat = "VAT",
+        Total = "Invoice total",
+        AmountDue = "Amount due",
+        DueBy = "Due date",
+        Reference = "Payment reference",
+        AccountHolder = "Account holder",
+        Regards = "Best regards",
+
+        Phone = "Phone",
+        Email = "Email",
+        Website = "Website",
+        VatId = "VAT ID",
+        TaxNumber = "Tax number",
+        Registration = "Registration number",
+    };
+
+    internal string FormatPageNumber(int current, int total) => $"{Page} {current}/{total}";
+
+    internal string FormatVatLabel(string percentage) =>
+        Language == "de" ? $"zzgl. {percentage} {Vat}" : $"{Vat} ({percentage})";
 
     internal string Percentage(decimal rate) => Decimal(rate) + (Language == "en" ? "%" : " %");
 
-    private readonly CultureInfo culture = CultureInfo.GetCultureInfo(Language);
+    private CultureInfo Culture => CultureInfo.GetCultureInfo(Language);
+
     internal string Money(decimal amount)
     {
-        var number = amount.ToString("N2", culture).Replace('\u202F', ' ').Replace('\u00A0', ' ');
+        var number = amount.ToString("N2", Culture).Replace('\u202F', ' ').Replace('\u00A0', ' ');
         return Language == "en" ? $"€{number}" : $"{number} €";
     }
 
-    internal string Decimal(decimal value) => value.ToString("0.############################", culture);
+    internal string Decimal(decimal value) => value.ToString("0.############################", Culture);
 
     internal string LetterDate(DateTime date, bool abbreviated = false)
     {
@@ -117,7 +224,7 @@ internal sealed record InvoiceLabels(
             (_, true) => "d MMM yyyy",
             _ => "d MMMM yyyy"
         };
-        return date.ToString(format, culture);
+        return date.ToString(format, Culture);
     }
 
     internal string FormatDate(DateTime date, bool fullYear = false)

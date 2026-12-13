@@ -216,7 +216,7 @@ internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string c
         layout.Canvas.DrawLine(right - 205, layout.CurrentY, right, layout.CurrentY, lineWidth: 1.5);
         var table = new Table(55, 25, 20) { BorderWidth = 0, CellPadding = 2, SpacingBefore = 4, SpacingAfter = 16 };
         Total(labels.Net, amounts.Net, bold);
-        Total($"{labels.Tax} {labels.Decimal(invoice.GlobalTax)}%", amounts.Vat, BodyFont);
+        Total($"{labels.Vat} {labels.Decimal(invoice.GlobalTax)}%", amounts.Vat, BodyFont);
         Total(labels.Total, amounts.Gross, bold);
         layout.Add(table);
         if (!string.IsNullOrWhiteSpace(invoice.PaymentTermsNote)) layout.Add(Text(invoice.PaymentTermsNote, after: 12));

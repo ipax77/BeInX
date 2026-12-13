@@ -35,9 +35,8 @@ internal sealed partial class InvoiceDocument
             .Add(Text(labels.LetterDate(invoice.IssueDate), 10.5, right: true).SetColor(Muted)));
         layout.Add(heading);
         if (!string.IsNullOrWhiteSpace(invoice.Note)) layout.Add(Text(invoice.Note, 10.5, after: SectionGap));
-        var terms = labels.Letter;
-        LetterLines(layout, terms);
-        LetterSummary(layout, terms);
+        LetterLines(layout);
+        LetterSummary(layout);
     }
 
     private void LetterAddresses(LayoutDocument layout, PdfImage? logo)
@@ -71,13 +70,13 @@ internal sealed partial class InvoiceDocument
     private static void Separator(Table table) =>
         table.AddCell(new Cell(table.ColumnCount) { Background = Rule, Padding = new Thickness(0, 0.35) });
 
-    private void LetterLines(LayoutDocument layout, InvoiceLabels.LetterLabels terms)
+    private void LetterLines(LayoutDocument layout)
     {
-        var table = new Table(34, 188, 74, 94, 97)
+        var table = new Table(40, 182, 74, 94, 97)
         {
             BorderWidth = 0, CellPadding = new Thickness(8, 8), HeaderBackground = Tint, RepeatHeader = true
         };
-        string[] columns = ["#", terms.Description, terms.Quantity, terms.Price, terms.Amount];
+        string[] columns = [labels.Position, labels.Description, labels.Quantity, labels.Price, labels.Amount];
         for (int i = 0; i < columns.Length; i++)
             table.AddHeaderCell(new Cell().Add(Text(columns[i], 9.5, medium.Value, right: i >= 2).SetColor(Ink)));
 
@@ -93,7 +92,7 @@ internal sealed partial class InvoiceDocument
                 description.Add(Text(period, 9).SetSpacing(3, 0).SetColor(Muted));
             }
             table.AddCell(description);
-            table.AddCell(Text($"{labels.Decimal(line.Quantity)} {terms.Hours}", 10, right: true));
+            table.AddCell(Text($"{labels.Decimal(line.Quantity)} {labels.Hours}", 10, right: true));
             table.AddCell(Text(labels.Money(line.UnitPrice), 10, right: true));
             table.AddCell(Text(labels.Money(line.LineTotal), 10, medium.Value, right: true));
             Separator(table);
@@ -101,18 +100,18 @@ internal sealed partial class InvoiceDocument
         layout.Add(table);
     }
 
-    private void LetterSummary(LayoutDocument layout, InvoiceLabels.LetterLabels terms)
+    private void LetterSummary(LayoutDocument layout)
     {
         var totals = new Table(390, 97) { BorderWidth = 0, CellPadding = new Thickness(8, 4), SpacingBefore = 4 };
-        Total(terms.Net, amounts.Net);
+        Total(labels.Net, amounts.Net);
         Total(labels.FormatVatLabel(labels.Percentage(invoice.GlobalTax)), amounts.Vat);
-        Total(terms.Total, amounts.Gross, highlight: true);
+        Total(labels.Total, amounts.Gross, highlight: true);
 
         // Keep totals, transfer details and payment terms together across page breaks.
         var summary = new Table(1) { BorderWidth = 0, CellPadding = 0 };
         var section = new Cell().Add(totals);
         if (!string.IsNullOrWhiteSpace(amounts.Exemption)) section.Add(Text(amounts.Exemption, 10));
-        section.Add(new Spacer(SectionGap)).Add(PaymentBlock(terms));
+        section.Add(new Spacer(SectionGap)).Add(PaymentBlock());
         if (!string.IsNullOrWhiteSpace(invoice.PaymentTermsNote))
             section.Add(new Spacer(SectionGap)).Add(Text(invoice.PaymentTermsNote, 10));
         summary.AddCell(section);
@@ -126,15 +125,15 @@ internal sealed partial class InvoiceDocument
         }
     }
 
-    private Table PaymentBlock(InvoiceLabels.LetterLabels terms)
+    private Table PaymentBlock()
     {
         var payment = invoice.PaymentMeans;
         var table = new Table(34, 66) { BorderWidth = 0, CellPadding = new Thickness(14, 2) };
         table.AddCell(new Cell(2) { Background = Tint, Padding = new Thickness(14, 11, 14, 6) }
-            .Add(Text($"{terms.AmountDue}   {labels.Money(amounts.Gross)}", 13, bold).SetColor(Accent)));
-        if (invoice.DueDate is { } due) Field(terms.DueBy, labels.LetterDate(due));
-        Field(terms.Reference, string.IsNullOrWhiteSpace(payment.PaymentId) ? invoice.Id : payment.PaymentId);
-        Field(terms.AccountHolder, payment.Name);
+            .Add(Text($"{labels.AmountDue}   {labels.Money(amounts.Gross)}", 13, bold).SetColor(Accent)));
+        if (invoice.DueDate is { } due) Field(labels.DueBy, labels.LetterDate(due));
+        Field(labels.Reference, string.IsNullOrWhiteSpace(payment.PaymentId) ? invoice.Id : payment.PaymentId);
+        Field(labels.AccountHolder, payment.Name);
         if (!string.IsNullOrWhiteSpace(payment.Iban)) Field("IBAN", FormatIban(payment.Iban));
         Field("BIC", payment.Bic);
         table.AddCell(new Cell(2) { Background = Tint, Padding = new Thickness(0, 5) });
@@ -153,7 +152,12 @@ internal sealed partial class InvoiceDocument
         var seller = invoice.SellerParty;
         var left = page.ContentArea.Left;
         var right = page.ContentArea.Right;
-        page.Canvas.DrawLine(left, 84, right, 84, Rule, 0.7);
+        const double ruleY = 84;
+        const double pageSize = 8.5;
+        var pageNumber = labels.FormatPageNumber(page.PageNumber, page.TotalPages);
+        var pageWidth = medium.Value.GetTextWidth(pageNumber, pageSize);
+        page.Canvas.DrawLine(left, ruleY, right - pageWidth - 10, ruleY, Rule, 0.7);
+        Label(page, pageNumber, right, ruleY - 3, pageWidth, pageSize, medium.Value, right: true, color: Muted);
         Label(page, sellerName, left, 68, 140, 9, bold, color: Ink);
         Label(page, seller.StreetName, left, 55, 140, 8.5, color: Muted);
         Label(page, $"{seller.PostCode} {seller.City}", left, 42, 140, 8.5, color: Muted);
@@ -161,8 +165,6 @@ internal sealed partial class InvoiceDocument
             Field(labels.Email, seller.Email), Field(labels.Website, seller.Website));
         Column(right, 162, true, Field(labels.VatId, seller.TaxId), Field(labels.TaxNumber, seller.LocalTaxNumber()),
             Field(labels.Registration, seller.CompanyId));
-        Label(page, labels.FormatPageNumber(page.PageNumber, page.TotalPages), right, 22, 100, 8.5,
-            medium.Value, right: true, color: Muted);
 
         static string? Field(string label, string? value) => string.IsNullOrWhiteSpace(value) ? null : $"{label}: {value}";
 
