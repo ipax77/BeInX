@@ -1,7 +1,7 @@
 # beinx.pdf
 
-This .NET 10 Razor class library uses the local WebAssembly fork of
-miPDFlib for invoice preview, PDF export and XML extraction. Only Blob
+This .NET 10 Razor class library uses [miPDFlib 1.9.2](https://www.nuget.org/packages/miPDFlib/1.9.2)
+for invoice preview, PDF export and XML extraction. Only Blob
 URL creation and revocation need JavaScript.
 
 Choose **Settings → Export Options → PDF layout** and save to change
@@ -15,11 +15,8 @@ the subtitle. The subtitle stays out of the structured invoice XML.
 
 ## Run locally
 
-[NuGet.Config](../../NuGet.Config) restores `miPDFlib` version `1.9.0-wasm.1`
-from [LocalPackages](../../LocalPackages/). This build includes the fork's
-browser checksum changes. No separate miPDFlib checkout is required.
-
-To develop against the fork's source, pass
+The official miPDFlib package supports embedded file checksums in Blazor WebAssembly.
+To test a local miPDFlib checkout, pass
 `-p:MiPdfProject=/absolute/path/to/MiPdf.csproj`.
 
 From the BeInX repository root, run the app with

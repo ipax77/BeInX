@@ -9,7 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Playwright.MSTest.v4" Version="1.65.1" />
-    <PackageReference Include="miPDFlib" Version="[1.9.0-wasm.1]" />
+    <PackageReference Include="miPDFlib" Version="[1.9.2]" />
     <PackageReference Include="MSTest" Version="4.5.3" />
   </ItemGroup>
 
