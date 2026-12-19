@@ -8,7 +8,7 @@
 @inject IJSRuntime JSRuntime
 @inject IStringLocalizer<InvoiceLoc> Loc
 
-<div class="modal fade" id="@_modalId" tabindex="-1" aria-labelledby="codeListModalLabel" aria-hidden="true">
+<div class="modal" id="@_modalId" tabindex="-1" aria-labelledby="codeListModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
@@ -17,7 +17,7 @@
             </div>
             <div class="modal-body">
                 <p>@_codeList?.Metadaten.Beschreibung.FirstOrDefault()?.Value</p>
-                <input type="text" class="form-control mb-2" placeholder="@Loc["Search"]" @bind="_searchTerm" />
+                <input type="text" class="form-control mb-2" placeholder="@Loc["Search"]" @bind="_searchTerm" @bind:event="oninput" />
                 <div class="table-responsive">
                     <table class="table table-sm table-striped table-hover">
                         <thead>
@@ -37,7 +37,7 @@
                                     if (!string.IsNullOrWhiteSpace(codeName))
                                     {
                                         <tr class="pointer" @onclick="() => Select(codeName)">
-                                            <td>@codeName</td>
+                                            <td><button type="button" class="btn btn-link p-0">@codeName</button></td>
                                             <td>@desc</td>
                                         </tr>
                                     }

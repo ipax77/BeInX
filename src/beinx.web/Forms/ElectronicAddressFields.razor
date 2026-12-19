@@ -1,0 +1,64 @@
+@using beinx.loc
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.Extensions.Localization
+@using pax.XRechnung.NET.BaseDtos
+@inject IStringLocalizer<InvoiceLoc> Loc
+
+<div class="mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-7">
+            <label for="@Id" class="form-label">@Loc["Endpoint"]</label>
+            <DraftText class="form-control" id="@Id" aria-describedby="@DescriptionId" @bind-Value="Endpoint" />
+        </div>
+        <div class="col-12 col-md-5">
+            <label for="@SchemeId" class="form-label">@Loc["EndpointScheme"]</label>
+            <div class="input-group">
+                <DraftText class="form-control" id="@SchemeId" aria-describedby="@DescriptionId" @bind-Value="EndpointScheme" />
+                <button type="button" class="btn btn-sm btn-outline-light ms-1" aria-haspopup="dialog"
+                        @onclick="ChooseScheme">@Loc["Pick"]<span class="visually-hidden"> @Loc["EndpointScheme"]</span></button>
+            </div>
+        </div>
+    </div>
+    <small id="@DescriptionId" class="@(ShowDescriptions ? "form-text text-muted" : "d-none")">@Description.WithSpecId()</small>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Id { get; set; } = default!;
+    [Parameter, EditorRequired] public PartyDetails Party { get; set; } = default!;
+    [Parameter, EditorRequired] public LocalizedString Description { get; set; } = default!;
+    [Parameter] public EventCallback<CodeListRequest> OnCodeListRequested { get; set; }
+    [CascadingParameter] private EditContext EditContext { get; set; } = default!;
+    [CascadingParameter(Name = "ShowDescriptions")] private bool ShowDescriptions { get; set; } = true;
+
+    private string SchemeId => Id + "scheme";
+    private string DescriptionId => Id + "desc";
+
+    private string? Endpoint
+    {
+        get => Party.EndpointId?.Content;
+        set
+        {
+            if (string.IsNullOrWhiteSpace(value)) Party.EndpointId = null;
+            else (Party.EndpointId ??= new() { SchemeId = "EM" }).Content = value;
+        }
+    }
+
+    // The code list picker writes to the same public property as the text input.
+    public string? EndpointScheme
+    {
+        get => Party.EndpointId?.SchemeId;
+        set
+        {
+            if (Party.EndpointId != null || !string.IsNullOrWhiteSpace(value))
+                (Party.EndpointId ??= new()).SchemeId = value;
+        }
+    }
+
+    private Task ChooseScheme() => OnCodeListRequested.InvokeAsync(new CodeListRequest
+    {
+        Target = this,
+        PropertyName = nameof(EndpointScheme),
+        CodeList = "EAS",
+        EditContext = EditContext
+    });
+}

@@ -9,88 +9,96 @@
 <div>
     <EditForm EditContext="invoiceEditContext" FormName="InvoiceLineForm" OnValidSubmit="HandleValidSubmit">
         <DataAnnotationsValidator />
-        <div class="mb-3">
-            <label for="lid" class="form-label">@Loc["Auto generated Id"]</label>
-            <DraftText class="form-control" id="lid" aria-describedby="liddesc" disabled @bind-Value="Line.Id" />
-            <small id="liddesc" class="@descClass">@Loc["LID"]</small>
-        </div>
-        <div class="mb-3">
-            <label for="bt127" class="form-label">@Loc["Note"]</label>
-            <DraftTextArea class="form-control" id="bt127" aria-describedby="bt127desc" @bind-Value="Line.Note" />
-            <small id="bt127desc" class="@descClass">@Loc["BT-127"]</small>
-            <div>
-                <ValidationMessage For="@(() => Line.Note)" />
+        <SpecGroup Description='@Loc["BG-25"]'>
+            <div class="mb-3">
+                <label for="lid" class="form-label">@Loc["Auto generated Id"]</label>
+                <DraftText class="form-control" id="lid" aria-describedby="liddesc" disabled @bind-Value="Line.Id" />
+                <small id="liddesc" class="@descClass">@Loc["BT-126"].WithSpecId()</small>
             </div>
-        </div>
-        <div class="mb-3">
-            <label for="bt129" class="form-label">
-                @Loc["Quantity"]
-                @if (Line.StartDate != null && Line.EndDate != null && Line.StartDate <= Line.EndDate)
-                {
-                    <button type="button" class="btn btn-sm btn-outline-warning" @onclick="CalculateQuantity">@Loc["Calculate"]</button>
-                }
-            </label>
-            <DraftNumber class="form-control" id="bt129" aria-describedby="bt129desc" min="0" step=".01" placeholder="0.00"
-                         @bind-Value="Line.Quantity" @bind-InvalidText="Pending.InvalidQuantity" />
-            <small id="bt129desc" class="@descClass">@Loc["BT-129"]</small>
-            <div>
-                <ValidationMessage For="@(() => Line.Quantity)" />
+            <div class="mb-3">
+                <label for="bt127" class="form-label">@Loc["Note"]</label>
+                <DraftTextArea class="form-control" id="bt127" aria-describedby="bt127desc" @bind-Value="Line.Note" />
+                <small id="bt127desc" class="@descClass">@Loc["BT-127"].WithSpecId()</small>
+                <div>
+                    <ValidationMessage For="@(() => Line.Note)" />
+                </div>
             </div>
-        </div>
-        <div class="mb-3">
-            <label for="bt130" class="form-label">@Loc["Quantity Code"]</label>
-            <div class="input-group">
-                <DraftText class="form-control" id="bt130" aria-describedby="bt130desc" @bind-Value="Line.QuantityCode" />
-                <button type="button" class="btn btn-sm btn-outline-light ms-1" @onclick="@(() => RequestCodeList(nameof(Line.QuantityCode), "UN_ECE_Recommendation_N_20"))">@Loc["Pick"]</button>
+            <div class="mb-3">
+                <label for="bt129" class="form-label">
+                    @Loc["Quantity"]
+                    @if (Line.StartDate != null && Line.EndDate != null && Line.StartDate <= Line.EndDate)
+                    {
+                        <button type="button" class="btn btn-sm btn-outline-warning" @onclick="CalculateQuantity">@Loc["Calculate"]</button>
+                    }
+                </label>
+                <DraftNumber class="form-control" id="bt129" aria-describedby="bt129desc" min="0" step=".01" placeholder="0.00"
+                             @bind-Value="Line.Quantity" @bind-InvalidText="Pending.InvalidQuantity" />
+                <small id="bt129desc" class="@descClass">@Loc["BT-129"].WithSpecId()</small>
+                <div>
+                    <ValidationMessage For="@(() => Line.Quantity)" />
+                </div>
             </div>
-            <small id="bt130desc" class="@descClass">@Loc["BT-130"] - UN/ECE Recommendation No. 20</small>
-            <div>
-                <ValidationMessage For="@(() => Line.QuantityCode)" />
+            <div class="mb-3">
+                <label for="bt130" class="form-label">@Loc["Quantity Code"]</label>
+                <div class="input-group">
+                    <DraftText class="form-control" id="bt130" aria-describedby="bt130desc" @bind-Value="Line.QuantityCode" />
+                    <button type="button" class="btn btn-sm btn-outline-light ms-1" @onclick="@(() => RequestCodeList(nameof(Line.QuantityCode), "UN_ECE_Recommendation_N_20"))">@Loc["Pick"]</button>
+                </div>
+                <small id="bt130desc" class="@descClass">@Loc["BT-130"].WithSpecId() - UN/ECE Recommendation No. 20</small>
+                <div>
+                    <ValidationMessage For="@(() => Line.QuantityCode)" />
+                </div>
             </div>
-        </div>
-        <div class="mb-3">
-            <label for="bt146" class="form-label">@Loc["Unit Price"] · @Loc["LineNet"] <b>@Line.NetAmount</b></label>
-            <DraftNumber class="form-control" id="bt146" aria-describedby="bt146desc" min="0" step=".01" placeholder="0.00"
-                         @bind-Value="Line.UnitPrice" @bind-InvalidText="Pending.InvalidUnitPrice" />
-            <small id="bt146desc" class="@descClass">@Loc["BT-146"]</small>
-            <div>
-                <ValidationMessage For="@(() => Line.UnitPrice)" />
+        </SpecGroup>
+        <SpecGroup Description='@Loc["BG-29"]'>
+            <div class="mb-3">
+                <label for="bt146" class="form-label">@Loc["Unit Price"] · @Loc["LineNet"] <b>@Line.NetAmount</b></label>
+                <DraftNumber class="form-control" id="bt146" aria-describedby="bt146desc" min="0" step=".01" placeholder="0.00"
+                             @bind-Value="Line.UnitPrice" @bind-InvalidText="Pending.InvalidUnitPrice" />
+                <small id="bt146desc" class="@descClass">@Loc["BT-146"].WithSpecId()</small>
+                <div>
+                    <ValidationMessage For="@(() => Line.UnitPrice)" />
+                </div>
             </div>
-        </div>
-        <div class="mb-3">
-            <TimeForm Id="bt134" TimeValue="Line.StartDate" OnTimeValueChanged="SetStartDate">
-                @Loc["Start Date"]
-            </TimeForm>
-            <small id="bt134desc" class="@descClass">@Loc["BT-134"]</small>
-            <div>
-                <ValidationMessage For="@(() => Line.StartDate)" />
+        </SpecGroup>
+        <SpecGroup Description='@Loc["BG-26"]'>
+            <div class="mb-3">
+                <TimeForm Id="bt134" TimeValue="Line.StartDate" OnTimeValueChanged="SetStartDate">
+                    @Loc["Start Date"]
+                </TimeForm>
+                <small id="bt134desc" class="@descClass">@Loc["BT-134"].WithSpecId()</small>
+                <div>
+                    <ValidationMessage For="@(() => Line.StartDate)" />
+                </div>
             </div>
-        </div>
-        <div class="mb-3">
-            <TimeForm Id="bt135" TimeValue="Line.EndDate" OnTimeValueChanged="SetEndDate">
-                @Loc["End Date"]
-            </TimeForm>
-            <small id="bt135desc" class="@descClass">@Loc["BT-135"]</small>
-            <div>
-                <ValidationMessage For="@(() => Line.EndDate)" />
+            <div class="mb-3">
+                <TimeForm Id="bt135" TimeValue="Line.EndDate" OnTimeValueChanged="SetEndDate">
+                    @Loc["End Date"]
+                </TimeForm>
+                <small id="bt135desc" class="@descClass">@Loc["BT-135"].WithSpecId()</small>
+                <div>
+                    <ValidationMessage For="@(() => Line.EndDate)" />
+                </div>
             </div>
-        </div>
-        <div class="mb-3">
-            <label for="bt154" class="form-label">@Loc["Description"]</label>
-            <DraftTextArea class="form-control" id="bt154" aria-describedby="bt154desc" @bind-Value="Line.Description" />
-            <small id="bt154desc" class="@descClass">@Loc["BT-154"]</small>
-            <div>
-                <ValidationMessage For="@(() => Line.Description)" />
+        </SpecGroup>
+        <SpecGroup Description='@Loc["BG-31"]'>
+            <div class="mb-3">
+                <label for="bt154" class="form-label">@Loc["Description"]</label>
+                <DraftTextArea class="form-control" id="bt154" aria-describedby="bt154desc" @bind-Value="Line.Description" />
+                <small id="bt154desc" class="@descClass">@Loc["BT-154"].WithSpecId()</small>
+                <div>
+                    <ValidationMessage For="@(() => Line.Description)" />
+                </div>
             </div>
-        </div>
-        <div class="mb-3">
-            <label for="bt153" class="form-label">@Loc["Name"]</label>
-            <DraftText class="form-control" id="bt153" aria-describedby="bt153desc" @bind-Value="Line.Name" />
-            <small id="bt153desc" class="@descClass">@Loc["BT-153"]</small>
-            <div>
-                <ValidationMessage For="@(() => Line.Name)" />
+            <div class="mb-3">
+                <label for="bt153" class="form-label">@Loc["Name"]</label>
+                <DraftText class="form-control" id="bt153" aria-describedby="bt153desc" @bind-Value="Line.Name" />
+                <small id="bt153desc" class="@descClass">@Loc["BT-153"].WithSpecId()</small>
+                <div>
+                    <ValidationMessage For="@(() => Line.Name)" />
+                </div>
             </div>
-        </div>
+        </SpecGroup>
         <div class="mt-3">
             <button type="button" class="btn btn-danger" @onclick="e => OnCancel.InvokeAsync()">@Loc["Cancel"]</button>
             <button type="submit" class="btn btn-primary">@Loc["Save"]</button>

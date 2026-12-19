@@ -20,7 +20,7 @@ BT-42;Telephone number of the contact person or contact point. ;Telefonnummer de
 BT-43;An email address of the contact person or contact point. ;Eine E-Mail-Adresse des Ansprechpartners oder der Kontaktstelle.;Una dirección de correo electrónico de la persona de contacto o del punto de contacto. ;Une adresse e-mail de la personne de contact ou du point de contact. 
 BT-81;The expected or used means of payment expressed as a code.;Das als Code ausgedrückte erwartete oder genutzte Zahlungsmittel.;El medio de pago esperado o utilizado expresado como un código.;Le moyen de paiement prévu ou utilisé, exprimé sous forme de code.
 BT-118;VAT category in the tax breakdown (BG-23).;Umsatzsteuerkategorie der Steueraufschlüsselung (BG-23).;Categoría de IVA en el desglose fiscal (BG-23).;Catégorie de TVA dans la ventilation fiscale (BG-23).
-BT-118-global;Default VAT category for new lines (BT-151). Imported line categories take priority.;Standardkategorie für neue Positionen (BT-151). Importierte Positionskategorien haben Vorrang.;Categoría de IVA predeterminada para líneas nuevas (BT-151). Prevalecen las categorías importadas.;Catégorie de TVA par défaut des nouvelles lignes (BT-151). Les catégories importées sont prioritaires.
+BT-151;Default VAT category for new lines. Imported line categories take priority.;Standardkategorie für neue Positionen. Importierte Positionskategorien haben Vorrang.;Categoría de IVA predeterminada para líneas nuevas. Prevalecen las categorías importadas.;Catégorie de TVA par défaut des nouvelles lignes. Les catégories importées sont prioritaires.
 BT-119;VAT rate in the tax breakdown (BG-23).;Steuersatz in der Steueraufschlüsselung (BG-23).;Tipo de IVA en el desglose fiscal (BG-23).;Taux de TVA dans la ventilation fiscale (BG-23).
 BT-127;A text note containing unstructured information relevant to the invoice line item.;Ein Textvermerk, der unstrukturierte Informationen enthält, die für die Rechnungsposition maßgeblich sind.;Una nota de texto que contiene información no estructurada relevante para la línea de factura.;Une note textuelle contenant des informations non structurées pertinentes pour la ligne de facture.
 BT-128;An identifier provided by the seller for an item to which the invoice line refers.;Eine vom Verkäufer angegebene Kennung für ein Objekt, auf das sich die Rechnungsposition bezieht.;Un identificador proporcionado por el vendedor para un objeto al que se refiere la línea de factura.;Un identifiant fourni par le vendeur pour un objet auquel se réfère la ligne de facture.
@@ -39,10 +39,26 @@ BT-156;Buyer's identifier for the item. (Optional);Käufer-Kennung des Postens. 
 BT-157;Standard identifier for the item. (Optional);Standard-Kennung des Postens. (Optional);Identificador estándar del artículo. (Opcional);Identifiant standard de l'article. (Optionnel)
 BT-160;"The name of the item's property, such as ""Color.""";"Der Name der Eigenschaft des Postens, wie z. B. ""Farbe"".";"El nombre de la propiedad del artículo, como ""Color.""";"Le nom de la propriété de l'article, comme ""Couleur."""
 BT-161;"The value of the item's property, such as ""red.""";"Der Wert der Eigenschaft des Postens, wie z. B. ""rot"".";"El valor de la propiedad del artículo, como ""rojo.""";"La valeur de la propriété de l'article, comme ""rouge."""
-BG-1;First invoice note with optional subject (BT-21) and text (BT-22). Additional notes are preserved.;Erste Rechnungsnotiz mit optionalem Betreff (BT-21) und Text (BT-22). Weitere Notizen bleiben erhalten.;Primera nota con asunto opcional (BT-21) y texto (BT-22). Se conservan las demás notas.;Première note avec objet facultatif (BT-21) et texte (BT-22). Les autres notes sont conservées.
+BG-1;Invoice note;Rechnungsnotiz;Nota de factura;Note de facture
+BG-4;Seller;Verkäufer;Vendedor;Vendeur
+BG-5;Seller postal address;Postanschrift des Verkäufers;Dirección postal del vendedor;Adresse postale du vendeur
+BG-6;Seller contact;Verkäuferkontakt;Contacto del vendedor;Contact du vendeur
+BG-7;Buyer;Käufer;Comprador;Acheteur
+BG-8;Buyer postal address;Postanschrift des Käufers;Dirección postal del comprador;Adresse postale de l’acheteur
+BG-9;Buyer contact;Käuferkontakt;Contacto del comprador;Contact de l’acheteur
+BG-16;Payment instructions;Zahlungsanweisungen;Instrucciones de pago;Instructions de paiement
+BG-17;Credit transfer;Überweisung;Transferencia bancaria;Virement bancaire
+BG-23;VAT breakdown;Umsatzsteueraufschlüsselung;Desglose del IVA;Ventilation de la TVA
+BG-25;Invoice line;Rechnungsposition;Línea de factura;Ligne de facture
+BG-26;Invoice line period;Leistungszeitraum der Position;Período de la línea de factura;Période de la ligne de facture
+BG-29;Price details;Preisangaben;Detalles del precio;Détail du prix
+BG-30;VAT defaults for new lines;Umsatzsteuervorgaben für neue Positionen;IVA predeterminado para nuevas líneas;TVA par défaut des nouvelles lignes
+BG-31;Item information;Artikelinformationen;Información del artículo;Informations sur l’article
+BT-120;Explain why this sale is exempt from VAT.;Geben Sie den Grund für die Umsatzsteuerbefreiung an.;Indique el motivo de la exención del IVA.;Indiquez le motif de l’exonération de TVA.
+BT-22;First invoice note with optional subject (BT-21) and text. Additional notes are preserved.;Erste Rechnungsnotiz mit optionalem Betreff (BT-21) und Text. Weitere Notizen bleiben erhalten.;Primera nota con asunto opcional (BT-21) y texto. Se conservan las demás notas.;Première note avec objet facultatif (BT-21) et texte. Les autres notes sont conservées.
 GlobalTaxScheme;Default tax scheme for new lines, usually VAT.;Standardsteuersystem für neue Positionen, üblicherweise VAT.;Esquema fiscal predeterminado para líneas nuevas, normalmente VAT.;Régime fiscal par défaut des nouvelles lignes, généralement VAT.
-GlobalTax;Default VAT rate for new lines (BT-152). UBL applies the small business shortcut only to new invoices with category S at 0%.;Standardsteuersatz für neue Positionen (BT-152). UBL nutzt die Kleinunternehmerregel nur bei neuen Rechnungen mit Kategorie S und 0 %.;Tipo de IVA predeterminado para líneas nuevas (BT-152). UBL aplica la simplificación para pequeñas empresas solo a facturas nuevas de categoría S al 0 %.;Taux de TVA par défaut des nouvelles lignes (BT-152). UBL applique le régime des petites entreprises uniquement aux nouvelles factures de catégorie S à 0 %.
-LID;Auto generated ID;Automatisch generierte ID;ID generada automáticamente;ID généré automatiquement
+BT-152;Default VAT rate for new lines. UBL applies the small business shortcut only to new invoices with category S at 0%.;Standardsteuersatz für neue Positionen. UBL nutzt die Kleinunternehmerregel nur bei neuen Rechnungen mit Kategorie S und 0 %.;Tipo de IVA predeterminado para líneas nuevas. UBL aplica la simplificación para pequeñas empresas solo a facturas nuevas de categoría S al 0 %.;Taux de TVA par défaut des nouvelles lignes. UBL applique le régime des petites entreprises uniquement aux nouvelles factures de catégorie S à 0 %.
+BT-126;Auto generated ID;Automatisch generierte ID;ID generada automáticamente;ID généré automatiquement
 Dashboard;Dashboard;Dashboard;Panel de control;Tableau de bord
 Invoice;Invoice;Rechnung;Factura;Facture
 Invoices;Invoices;Rechnungen;Facturas;Factures
@@ -162,7 +178,7 @@ Embed PDF;Embed PDF;PDF einbetten;In PDF einbetten;Intégrer le PDF
 EmbedPDF;Embed invoice as PDF in the XML document.;Rechnung als PDF im XML-Dokument einbetten.;Incluir la factura como PDF en el documento XML.;Intégrer la facture en PDF dans le document XML.
 Validate XML;Validate XML;XML validieren;Validar XML;Valider XML
 ValidateXML;Validate locally before export. ZUGFeRD 2.6 always requires local validation.;Vor Export lokal prüfen. ZUGFeRD 2.6 wird immer lokal geprüft.;Validar localmente antes de exportar. ZUGFeRD 2.6 siempre se valida localmente.;Valider localement avant l’export. ZUGFeRD 2.6 est toujours validé localement.
-ExemptionReason;VAT exemption reason (BT-120);Grund der Steuerbefreiung (BT-120);Motivo de exención del IVA (BT-120);Motif d’exonération de TVA (BT-120)
+ExemptionReason;VAT exemption reason;Grund der Steuerbefreiung;Motivo de exención del IVA;Motif d’exonération de TVA
 PdfLayout;PDF layout;PDF-Layout;Diseño del PDF;Mise en page du PDF
 PdfLayoutPreview;Preview selected layout;Ausgewähltes Layout ansehen;Vista previa del diseño seleccionado;Aperçu de la mise en page sélectionnée
 PdfMinimal;Minimal – Time columns;Minimal – Zeitspalten;Minimal – Columnas de horas;Minimal – Horaires en colonnes

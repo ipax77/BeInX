@@ -121,8 +121,8 @@
   <data name="BT-118" xml:space="preserve">
     <value>Catégorie de TVA dans la ventilation fiscale (BG-23).</value>
   </data>
-  <data name="BT-118-global" xml:space="preserve">
-    <value>Catégorie de TVA par défaut des nouvelles lignes (BT-151). Les catégories importées sont prioritaires.</value>
+  <data name="BT-151" xml:space="preserve">
+    <value>Catégorie de TVA par défaut des nouvelles lignes. Les catégories importées sont prioritaires.</value>
   </data>
   <data name="BT-119" xml:space="preserve">
     <value>Taux de TVA dans la ventilation fiscale (BG-23).</value>
@@ -179,15 +179,63 @@
     <value>La valeur de la propriété de l'article, comme "rouge."</value>
   </data>
   <data name="BG-1" xml:space="preserve">
-    <value>Première note avec objet facultatif (BT-21) et texte (BT-22). Les autres notes sont conservées.</value>
+    <value>Note de facture</value>
+  </data>
+  <data name="BG-4" xml:space="preserve">
+    <value>Vendeur</value>
+  </data>
+  <data name="BG-5" xml:space="preserve">
+    <value>Adresse postale du vendeur</value>
+  </data>
+  <data name="BG-6" xml:space="preserve">
+    <value>Contact du vendeur</value>
+  </data>
+  <data name="BG-7" xml:space="preserve">
+    <value>Acheteur</value>
+  </data>
+  <data name="BG-8" xml:space="preserve">
+    <value>Adresse postale de l’acheteur</value>
+  </data>
+  <data name="BG-9" xml:space="preserve">
+    <value>Contact de l’acheteur</value>
+  </data>
+  <data name="BG-16" xml:space="preserve">
+    <value>Instructions de paiement</value>
+  </data>
+  <data name="BG-17" xml:space="preserve">
+    <value>Virement bancaire</value>
+  </data>
+  <data name="BG-23" xml:space="preserve">
+    <value>Ventilation de la TVA</value>
+  </data>
+  <data name="BG-25" xml:space="preserve">
+    <value>Ligne de facture</value>
+  </data>
+  <data name="BG-26" xml:space="preserve">
+    <value>Période de la ligne de facture</value>
+  </data>
+  <data name="BG-29" xml:space="preserve">
+    <value>Détail du prix</value>
+  </data>
+  <data name="BG-30" xml:space="preserve">
+    <value>TVA par défaut des nouvelles lignes</value>
+  </data>
+  <data name="BG-31" xml:space="preserve">
+    <value>Informations sur l’article</value>
+  </data>
+  <data name="BT-120" xml:space="preserve">
+    <value>Indiquez le motif de l’exonération de TVA.</value>
+  </data>
+  <data name="BT-22" xml:space="preserve">
+    <value>Première note avec objet facultatif (BT-21) et texte. Les autres notes sont conservées.</value>
   </data>
   <data name="GlobalTaxScheme" xml:space="preserve">
     <value>Régime fiscal par défaut des nouvelles lignes, généralement VAT.</value>
   </data>
-  <data name="GlobalTax" xml:space="preserve">
-    <value>Taux de TVA par défaut des nouvelles lignes (BT-152). UBL applique le régime des petites entreprises uniquement aux nouvelles factures de catégorie S à 0 %.</value>
+  <data name="BT-152" xml:space="preserve">
+    <value>Taux de TVA par défaut des nouvelles lignes. UBL applique le régime des petites entreprises uniquement aux nouvelles factures de catégorie S à 0 %.</value>
   </data>
-  <data name="LID" xml:space="preserve">
+  <data name="BT-126" xml:space="preserve">
     <value>ID généré automatiquement</value>
   </data>
   <data name="Dashboard" xml:space="preserve">
@@ -548,7 +596,7 @@
     <value>Valider localement avant l’export. ZUGFeRD 2.6 est toujours validé localement.</value>
   </data>
   <data name="ExemptionReason" xml:space="preserve">
-    <value>Motif d’exonération de TVA (BT-120)</value>
+    <value>Motif d’exonération de TVA</value>
   </data>
   <data name="PdfLayout" xml:space="preserve">
     <value>Mise en page du PDF</value>

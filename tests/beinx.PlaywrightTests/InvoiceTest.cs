@@ -75,6 +75,47 @@ public sealed class InvoiceTest : BeInXPageTest
         await Expect(Page.Locator("#bt130desc")).ToBeVisibleAsync();
         await Expect(Page.Locator("#bt130desc")).ToContainTextAsync(help);
         await Expect(Page.Locator("#bt130")).ToHaveAttributeAsync("aria-describedby", "bt130desc");
+        await Expect(Page.Locator("#bt130desc")).ToContainTextAsync("(BT-130) - UN/ECE");
+        await Expect(Page.Locator("#liddesc")).ToContainTextAsync("(BT-126)");
+        await Expect(Page.Locator("#bg1desc")).ToContainTextAsync("(BT-21)");
+        await Expect(Page.Locator("#bg1desc")).ToContainTextAsync("(BT-22)");
+        await Expect(Page.Locator("#gtaxdesc")).ToContainTextAsync("(BT-151) - UNTDID 5305");
+        await Expect(Page.Locator("#taxdesc")).ToContainTextAsync("(BT-152)");
+        await Expect(Page.Locator("#taxschemedesc")).Not.ToContainTextAsync("BT-");
+        await Expect(Page.Locator("legend")).ToContainTextAsync(new[] { "(BG-1)", "(BG-30)", "(BG-25)", "(BG-29)", "(BG-26)", "(BG-31)" });
+    }
+
+    [TestMethod]
+    public async Task ExemptionHasItsOwnDescriptionAndGroup()
+    {
+        await Page.GotoAsync(AppUrl + "invoice");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Create Sample Invoice" }).ClickAsync();
+        await Page.FillAsync("#gtax", "E");
+        var breakdown = Page.GetByRole(AriaRole.Group, new() { Name = "VAT breakdown (BG-23)" });
+        await Expect(breakdown.Locator("#bt120")).ToHaveAttributeAsync("aria-describedby", "bt120desc");
+        await Expect(breakdown.Locator("#bt120desc")).ToContainTextAsync("(BT-120)");
+        await Expect(breakdown.Locator("label")).Not.ToContainTextAsync("BT-");
+        await Page.FillAsync("#gtax", "S");
+        await Expect(breakdown).ToHaveCountAsync(0);
+    }
+
+    [TestMethod]
+    public async Task HidingDescriptionsKeepsFieldsInTheEditorAndDialog()
+    {
+        await Page.GotoAsync(AppUrl + "config");
+        await Page.Locator("#desc").UncheckAsync();
+        await Page.Locator("button[type=submit]").ClickAsync();
+        await Expect(Page.GetByText("Settings have been saved successfully.")).ToBeVisibleAsync();
+        await Page.GotoAsync(AppUrl + "invoice");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Create Sample Invoice" }).ClickAsync();
+        await Expect(Page.Locator("#gtax")).ToBeVisibleAsync();
+        await Expect(Page.Locator("#gtaxdesc")).ToBeHiddenAsync();
+        await Expect(Page.Locator("form legend")).ToHaveCountAsync(0);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Edit Seller" }).ClickAsync();
+        var seller = Page.Locator("#sellerSelectModal");
+        await Expect(seller.Locator("#bt41")).ToBeVisibleAsync();
+        await Expect(seller.Locator("#bt41desc")).ToBeHiddenAsync();
+        await Expect(seller.Locator("legend")).ToHaveCountAsync(0);
     }
 
     [TestMethod]
@@ -383,6 +424,12 @@ public sealed class InvoiceTest : BeInXPageTest
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Select or Create Seller", RegexOptions.IgnoreCase) }).ClickAsync();
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Add New Seller", RegexOptions.IgnoreCase) }).ClickAsync();
 
+        var contact = Page.GetByRole(AriaRole.Group, new() { Name = "Seller contact (BG-6)" });
+        await Expect(contact.Locator("small")).ToContainTextAsync(new[] { "(BT-41)", "(BT-42)", "(BT-43)" });
+        await Expect(Page.Locator("#bt34scheme")).ToHaveAttributeAsync("aria-describedby", "bt34desc");
+        await Expect(Page.Locator("#bt34desc")).ToContainTextAsync("(BT-34)");
+        await Expect(Page.Locator("#pdfSubtitleDesc")).Not.ToContainTextAsync("BT-");
+
         await Page.FillAsync("#bt28", "Test Seller");         // Name
         await Page.FillAsync("#bt27", "My Registration");     // Registration Name
         await Page.FillAsync("#bt35", "Main Street 1");       // Street Name
@@ -401,6 +448,10 @@ public sealed class InvoiceTest : BeInXPageTest
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Select or Create Buyer", RegexOptions.IgnoreCase) }).ClickAsync();
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Add New Buyer", RegexOptions.IgnoreCase) }).ClickAsync();
 
+        await Expect(Page.Locator("#bt49scheme")).ToHaveAttributeAsync("aria-describedby", "bt49desc");
+        await Expect(Page.Locator("#bt49desc")).ToContainTextAsync("(BT-49)");
+        await Expect(Page.Locator("#buyerSelectModal legend")).ToContainTextAsync(new[] { "(BG-7)", "(BG-8)", "(BG-9)" });
+
         await Page.FillAsync("#bt45", "Test Buyer");         // Name
         await Page.FillAsync("#bt44", "My Registration");     // Registration Name
         await Page.FillAsync("#bt50", "Main Street 1");       // Street Name
@@ -416,6 +467,10 @@ public sealed class InvoiceTest : BeInXPageTest
 
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Select or Create Payment Means", RegexOptions.IgnoreCase) }).ClickAsync();
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Add New Payment Means", RegexOptions.IgnoreCase) }).ClickAsync();
+
+        await Expect(Page.Locator("#paymentsSelectModal legend")).ToContainTextAsync(new[] { "(BG-16)", "(BG-17)" });
+        await Expect(Page.Locator("#ibandesc")).ToContainTextAsync("(BT-84)");
+        await Expect(Page.Locator("#bankNameDesc")).Not.ToContainTextAsync("BT-");
 
         await Page.FillAsync("#name", "Test Seller");
         await Page.FillAsync("#bankName", "Example Bank");

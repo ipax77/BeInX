@@ -121,8 +121,8 @@
   <data name="BT-118" xml:space="preserve">
     <value>Umsatzsteuerkategorie der Steueraufschlüsselung (BG-23).</value>
   </data>
-  <data name="BT-118-global" xml:space="preserve">
-    <value>Standardkategorie für neue Positionen (BT-151). Importierte Positionskategorien haben Vorrang.</value>
+  <data name="BT-151" xml:space="preserve">
+    <value>Standardkategorie für neue Positionen. Importierte Positionskategorien haben Vorrang.</value>
   </data>
   <data name="BT-119" xml:space="preserve">
     <value>Steuersatz in der Steueraufschlüsselung (BG-23).</value>
@@ -179,15 +179,63 @@
     <value>Der Wert der Eigenschaft des Postens, wie z. B. "rot".</value>
   </data>
   <data name="BG-1" xml:space="preserve">
-    <value>Erste Rechnungsnotiz mit optionalem Betreff (BT-21) und Text (BT-22). Weitere Notizen bleiben erhalten.</value>
+    <value>Rechnungsnotiz</value>
+  </data>
+  <data name="BG-4" xml:space="preserve">
+    <value>Verkäufer</value>
+  </data>
+  <data name="BG-5" xml:space="preserve">
+    <value>Postanschrift des Verkäufers</value>
+  </data>
+  <data name="BG-6" xml:space="preserve">
+    <value>Verkäuferkontakt</value>
+  </data>
+  <data name="BG-7" xml:space="preserve">
+    <value>Käufer</value>
+  </data>
+  <data name="BG-8" xml:space="preserve">
+    <value>Postanschrift des Käufers</value>
+  </data>
+  <data name="BG-9" xml:space="preserve">
+    <value>Käuferkontakt</value>
+  </data>
+  <data name="BG-16" xml:space="preserve">
+    <value>Zahlungsanweisungen</value>
+  </data>
+  <data name="BG-17" xml:space="preserve">
+    <value>Überweisung</value>
+  </data>
+  <data name="BG-23" xml:space="preserve">
+    <value>Umsatzsteueraufschlüsselung</value>
+  </data>
+  <data name="BG-25" xml:space="preserve">
+    <value>Rechnungsposition</value>
+  </data>
+  <data name="BG-26" xml:space="preserve">
+    <value>Leistungszeitraum der Position</value>
+  </data>
+  <data name="BG-29" xml:space="preserve">
+    <value>Preisangaben</value>
+  </data>
+  <data name="BG-30" xml:space="preserve">
+    <value>Umsatzsteuervorgaben für neue Positionen</value>
+  </data>
+  <data name="BG-31" xml:space="preserve">
+    <value>Artikelinformationen</value>
+  </data>
+  <data name="BT-120" xml:space="preserve">
+    <value>Geben Sie den Grund für die Umsatzsteuerbefreiung an.</value>
+  </data>
+  <data name="BT-22" xml:space="preserve">
+    <value>Erste Rechnungsnotiz mit optionalem Betreff (BT-21) und Text. Weitere Notizen bleiben erhalten.</value>
   </data>
   <data name="GlobalTaxScheme" xml:space="preserve">
     <value>Standardsteuersystem für neue Positionen, üblicherweise VAT.</value>
   </data>
-  <data name="GlobalTax" xml:space="preserve">
-    <value>Standardsteuersatz für neue Positionen (BT-152). UBL nutzt die Kleinunternehmerregel nur bei neuen Rechnungen mit Kategorie S und 0 %.</value>
+  <data name="BT-152" xml:space="preserve">
+    <value>Standardsteuersatz für neue Positionen. UBL nutzt die Kleinunternehmerregel nur bei neuen Rechnungen mit Kategorie S und 0 %.</value>
   </data>
-  <data name="LID" xml:space="preserve">
+  <data name="BT-126" xml:space="preserve">
     <value>Automatisch generierte ID</value>
   </data>
   <data name="Dashboard" xml:space="preserve">
@@ -548,7 +596,7 @@
     <value>Vor Export lokal prüfen. ZUGFeRD 2.6 wird immer lokal geprüft.</value>
   </data>
   <data name="ExemptionReason" xml:space="preserve">
-    <value>Grund der Steuerbefreiung (BT-120)</value>
+    <value>Grund der Steuerbefreiung</value>
   </data>
   <data name="PdfLayout" xml:space="preserve">
     <value>PDF-Layout</value>

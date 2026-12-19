@@ -121,8 +121,8 @@
   <data name="BT-118" xml:space="preserve">
     <value>VAT category in the tax breakdown (BG-23).</value>
   </data>
-  <data name="BT-118-global" xml:space="preserve">
-    <value>Default VAT category for new lines (BT-151). Imported line categories take priority.</value>
+  <data name="BT-151" xml:space="preserve">
+    <value>Default VAT category for new lines. Imported line categories take priority.</value>
   </data>
   <data name="BT-119" xml:space="preserve">
     <value>VAT rate in the tax breakdown (BG-23).</value>
@@ -179,15 +179,63 @@
     <value>The value of the item's property, such as "red."</value>
   </data>
   <data name="BG-1" xml:space="preserve">
-    <value>First invoice note with optional subject (BT-21) and text (BT-22). Additional notes are preserved.</value>
+    <value>Invoice note</value>
+  </data>
+  <data name="BG-4" xml:space="preserve">
+    <value>Seller</value>
+  </data>
+  <data name="BG-5" xml:space="preserve">
+    <value>Seller postal address</value>
+  </data>
+  <data name="BG-6" xml:space="preserve">
+    <value>Seller contact</value>
+  </data>
+  <data name="BG-7" xml:space="preserve">
+    <value>Buyer</value>
+  </data>
+  <data name="BG-8" xml:space="preserve">
+    <value>Buyer postal address</value>
+  </data>
+  <data name="BG-9" xml:space="preserve">
+    <value>Buyer contact</value>
+  </data>
+  <data name="BG-16" xml:space="preserve">
+    <value>Payment instructions</value>
+  </data>
+  <data name="BG-17" xml:space="preserve">
+    <value>Credit transfer</value>
+  </data>
+  <data name="BG-23" xml:space="preserve">
+    <value>VAT breakdown</value>
+  </data>
+  <data name="BG-25" xml:space="preserve">
+    <value>Invoice line</value>
+  </data>
+  <data name="BG-26" xml:space="preserve">
+    <value>Invoice line period</value>
+  </data>
+  <data name="BG-29" xml:space="preserve">
+    <value>Price details</value>
+  </data>
+  <data name="BG-30" xml:space="preserve">
+    <value>VAT defaults for new lines</value>
+  </data>
+  <data name="BG-31" xml:space="preserve">
+    <value>Item information</value>
+  </data>
+  <data name="BT-120" xml:space="preserve">
+    <value>Explain why this sale is exempt from VAT.</value>
+  </data>
+  <data name="BT-22" xml:space="preserve">
+    <value>First invoice note with optional subject (BT-21) and text. Additional notes are preserved.</value>
   </data>
   <data name="GlobalTaxScheme" xml:space="preserve">
     <value>Default tax scheme for new lines, usually VAT.</value>
   </data>
-  <data name="GlobalTax" xml:space="preserve">
-    <value>Default VAT rate for new lines (BT-152). UBL applies the small business shortcut only to new invoices with category S at 0%.</value>
+  <data name="BT-152" xml:space="preserve">
+    <value>Default VAT rate for new lines. UBL applies the small business shortcut only to new invoices with category S at 0%.</value>
   </data>
-  <data name="LID" xml:space="preserve">
+  <data name="BT-126" xml:space="preserve">
     <value>Auto generated ID</value>
   </data>
   <data name="Dashboard" xml:space="preserve">
@@ -548,7 +596,7 @@
     <value>Validate locally before export. ZUGFeRD 2.6 always requires local validation.</value>
   </data>
   <data name="ExemptionReason" xml:space="preserve">
-    <value>VAT exemption reason (BT-120)</value>
+    <value>VAT exemption reason</value>
   </data>
   <data name="PdfLayout" xml:space="preserve">
     <value>PDF layout</value>
