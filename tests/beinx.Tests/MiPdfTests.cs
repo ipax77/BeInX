@@ -271,6 +271,7 @@ public sealed class MiPdfTests
         var invoice = ZugferdTests.GetInvoiceAnnDto();
         var data = await renderer.CreateInvoicePdfBytes(invoice, locale, layout: InvoiceLayout.Minimal);
         Assert.IsNull(await renderer.GetXmlString(data));
+        Assert.AreEqual(PdfComparison.MissingInvoice, (await renderer.InspectInvoice(data)).Comparison);
         using var pdf = PdfDocument.Open(data);
         var text = pdf.ExtractText();
         StringAssert.Contains(text, label);
@@ -493,6 +494,12 @@ public sealed class MiPdfTests
         await using var renderer = Renderer();
         var bytes = await renderer.CreateInvoicePdfA3Bytes(invoice, "de", DocumentId, xml, layout: layout, showPaymentQrCode: true);
         Assert.AreEqual(xml, await renderer.GetXmlString(bytes));
+        var inspection = await renderer.InspectInvoice(bytes);
+        Assert.AreEqual(xml, inspection.Xml);
+        Assert.AreEqual(PdfComparison.Completed, inspection.Comparison);
+        // The current layouts omit the buyer reference from the visible invoice.
+        Assert.AreEqual("BT-10", inspection.Findings.Single().BusinessTerm);
+        Assert.AreEqual(invoice.BuyerParty.BuyerReference, inspection.Findings.Single().Value);
         using var pdf = PdfDocument.Open(bytes);
         StringAssert.Contains(pdf.ExtractText(), heading);
         StringAssert.Contains(pdf.ExtractText(), "Per QR-Code bezahlen");
@@ -506,6 +513,65 @@ public sealed class MiPdfTests
     }
 
     [TestMethod]
+    public async Task AllKeyValuesVisibleNeedsNoConfirmation()
+    {
+        var invoice = ZugferdTests.GetInvoiceAnnDto();
+        invoice.Note = $"Buyer reference {invoice.BuyerParty.BuyerReference}";
+        var xml = ZugferdMapper.MapToZugferd(invoice);
+        await using var renderer = Renderer();
+        var bytes = await renderer.CreateInvoicePdfA3Bytes(invoice, "de", DocumentId, xml);
+        var result = await renderer.InspectInvoice(bytes);
+        Assert.AreEqual(PdfComparison.Completed, result.Comparison);
+        Assert.IsEmpty(result.Findings, string.Join(", ", result.Findings));
+        Assert.IsFalse(result.RequiresConfirmation);
+    }
+
+    [TestMethod]
+    public async Task MissingPaymentReferenceIsReportedWithItsXmlValue()
+    {
+        var invoice = ZugferdTests.GetInvoiceAnnDto();
+        invoice.PaymentMeans.PaymentId = "ONLY-IN-XML-84721";
+        var xml = ZugferdMapper.MapToZugferd(invoice);
+        invoice.PaymentMeans.PaymentId = "VISIBLE-331";
+        await using var renderer = Renderer();
+        var bytes = await renderer.CreateInvoicePdfA3Bytes(invoice, "en", DocumentId, xml);
+        var result = await renderer.InspectInvoice(bytes);
+        Assert.AreEqual(PdfComparison.Completed, result.Comparison);
+        Assert.IsTrue(result.RequiresConfirmation);
+        var finding = result.Findings.Single(f => f.BusinessTerm == "BT-83");
+        Assert.AreEqual("ONLY-IN-XML-84721", finding.Value);
+    }
+
+    [TestMethod]
+    public async Task BlankPageWithUtf8BomInvoiceReportsMissingValues()
+    {
+        var xml = ZugferdMapper.MapToZugferd(ZugferdTests.GetInvoiceAnnDto());
+        using var pdf = PdfDocument.Create();
+        pdf.AddPage();
+        pdf.AddAttachment("factur-x.xml", Encoding.UTF8.GetBytes("\uFEFF" + xml));
+        await using var renderer = Renderer();
+        var result = await renderer.InspectInvoice(pdf.ToArray());
+        Assert.AreEqual(xml, result.Xml);
+        Assert.AreEqual(PdfComparison.Completed, result.Comparison);
+        Assert.IsTrue(result.Findings.Any(f => f.BusinessTerm == "BT-1"));
+    }
+
+    [TestMethod]
+    public async Task UblWithFacturXFilenameCannotPassAsACleanComparison()
+    {
+        var ubl = new BlazorInvoiceMapper().ToXml(ZugferdTests.GetInvoiceAnnDto());
+        var xml = pax.XRechnung.NET.XmlInvoiceWriter.Serialize(ubl);
+        using var pdf = PdfDocument.Create();
+        pdf.AddPage();
+        pdf.AddAttachment("factur-x.xml", Encoding.UTF8.GetBytes(xml));
+        await using var renderer = Renderer();
+        var inspection = await renderer.InspectInvoice(pdf.ToArray());
+        Assert.AreEqual(xml, inspection.Xml);
+        Assert.AreEqual(PdfComparison.Unavailable, inspection.Comparison);
+        Assert.IsTrue(inspection.RequiresConfirmation);
+    }
+
+    [TestMethod]
     public async Task ReadsOriginalPdfLibInvoice()
     {
         var assembly = typeof(MiPdfTests).Assembly;
@@ -514,8 +580,12 @@ public sealed class MiPdfTests
         using var buffer = new MemoryStream();
         await pdf.CopyToAsync(buffer);
         await using var renderer = Renderer();
-        var actual = await renderer.GetXmlString(buffer.ToArray());
-        Assert.AreEqual((await xml.ReadToEndAsync()).ReplaceLineEndings(), actual?.ReplaceLineEndings());
+        var expected = (await xml.ReadToEndAsync()).ReplaceLineEndings();
+        Assert.AreEqual(expected, (await renderer.GetXmlString(buffer.ToArray()))?.ReplaceLineEndings());
+        var result = await renderer.InspectInvoice(buffer.ToArray());
+        Assert.AreEqual(expected, result.Xml?.ReplaceLineEndings());
+        Assert.AreEqual(PdfComparison.Unavailable, result.Comparison);
+        Assert.IsTrue(result.RequiresConfirmation);
     }
 
     [TestMethod]
@@ -525,11 +595,19 @@ public sealed class MiPdfTests
         using var pdf = PdfDocument.Create();
         pdf.AddPage();
         pdf.AddAttachment("other.xml", "<other/>"u8.ToArray());
-        pdf.AddAttachment("factur-x.xml", "<second/>"u8.ToArray());
-        pdf.AddAttachment("INVOICE.XML", "<first/>"u8.ToArray());
-        Assert.AreEqual("<first/>", await renderer.GetXmlString(pdf.ToArray()));
+        var second = ZugferdMapper.MapToZugferd(ZugferdTests.GetInvoiceAnnDto());
+        pdf.AddAttachment("factur-x.xml", Encoding.UTF8.GetBytes(second));
+        var first = second.Replace("04011000-12345-34", "BUYER-FIRST", StringComparison.Ordinal);
+        Assert.AreNotEqual(first, second);
+        pdf.AddAttachment("INVOICE.XML", Encoding.UTF8.GetBytes(first));
+        Assert.AreEqual(first, await renderer.GetXmlString(pdf.ToArray()));
+        var result = await renderer.InspectInvoice(pdf.ToArray());
+        Assert.AreEqual(first, result.Xml);
+        Assert.AreEqual(PdfComparison.Unavailable, result.Comparison);
+        Assert.IsEmpty(result.Findings);
         pdf.Catalog.Remove(PdfName.Get("Names"));
-        Assert.AreEqual("<first/>", await renderer.GetXmlString(pdf.ToArray()));
+        Assert.AreEqual(first, await renderer.GetXmlString(pdf.ToArray()));
+        Assert.AreEqual(PdfComparison.Unavailable, (await renderer.InspectInvoice(pdf.ToArray())).Comparison);
     }
 
     [TestMethod]
@@ -540,6 +618,7 @@ public sealed class MiPdfTests
         pdf.AddPage();
         pdf.AddAttachment("ZUGFeRD-invoice.xml", [0xff]);
         await Assert.ThrowsExactlyAsync<DecoderFallbackException>(async () => await renderer.GetXmlString(pdf.ToArray()));
+        await Assert.ThrowsExactlyAsync<DecoderFallbackException>(async () => await renderer.InspectInvoice(pdf.ToArray()));
     }
 
     [TestMethod]

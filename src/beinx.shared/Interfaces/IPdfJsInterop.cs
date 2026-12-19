@@ -26,4 +26,5 @@ public interface IPdfJsInterop
         CreateInvoicePdfA3Bytes(invoice, cultureName, hexId, xmlText, amounts, new InvoiceOptions { Layout = layout, ShowPaymentQrCode = showPaymentQrCode });
 
     ValueTask<string?> GetXmlString(byte[] pdfBytes);
+    ValueTask<PdfInvoiceInspection> InspectInvoice(byte[] pdfBytes);
 }

@@ -364,8 +364,95 @@
   <data name="LineImpDesc" xml:space="preserve">
     <value>Paste your time tracking data in the following tab-separated format (TSV). Each line should include:</value>
   </data>
+  <data name="UBL-CR-520" xml:space="preserve">
+    <value>Remove the start time from the invoice line period. Keep the date.</value>
+  </data>
+  <data name="UBL-CR-521" xml:space="preserve">
+    <value>Remove the end time from the invoice line period. Keep the date.</value>
+  </data>
+  <data name="BR-CO-16" xml:space="preserve">
+    <value>Check the amount due against the invoice total, payments and rounding.</value>
+  </data>
+  <data name="ImportTitle" xml:space="preserve">
+    <value>Import invoice</value>
+  </data>
   <data name="ImpDesc" xml:space="preserve">
-    <value>Copy Paste the xml text here or select file</value>
+    <value>XRechnung UBL or ZUGFeRD EN 16931</value>
+  </data>
+  <data name="ImportPdfHint" xml:space="preserve">
+    <value>ZUGFeRD or Factur-X with embedded invoice XML</value>
+  </data>
+  <data name="ImportJsonHint" xml:space="preserve">
+    <value>BeInX invoice</value>
+  </data>
+  <data name="ImportFile" xml:space="preserve">
+    <value>Choose a file (up to 5 MiB)</value>
+  </data>
+  <data name="ImportPaste" xml:space="preserve">
+    <value>Or paste XML or BeInX JSON</value>
+  </data>
+  <data name="ImportUnsupported" xml:space="preserve">
+    <value>Choose an XML, PDF or BeInX JSON file.</value>
+  </data>
+  <data name="ImportTooLarge" xml:space="preserve">
+    <value>This file exceeds 5 MiB. Choose a smaller file.</value>
+  </data>
+  <data name="ImportMissingXml" xml:space="preserve">
+    <value>This PDF has no supported invoice XML. Choose the invoice XML or a hybrid PDF with embedded XML.</value>
+  </data>
+  <data name="ImportUnreadablePdf" xml:space="preserve">
+    <value>Unable to read this PDF or its attachment. Choose a readable PDF or the original XML.</value>
+  </data>
+  <data name="ImportInvalidJson" xml:space="preserve">
+    <value>Unable to read this invoice. Use JSON exported by BeInX.</value>
+  </data>
+  <data name="ImportInvalidXml" xml:space="preserve">
+    <value>Unable to read this invoice XML. Choose XRechnung UBL or ZUGFeRD EN 16931.</value>
+  </data>
+  <data name="ImportReady" xml:space="preserve">
+    <value>Ready to import</value>
+  </data>
+  <data name="ImportBlocked" xml:space="preserve">
+    <value>Import blocked</value>
+  </data>
+  <data name="ImportReview" xml:space="preserve">
+    <value>Review PDF warnings</value>
+  </data>
+  <data name="ImportCompared" xml:space="preserve">
+    <value>The PDF check found all the values it looked for.</value>
+  </data>
+  <data name="ImportNotFound" xml:space="preserve">
+    <value>We could not find these XML values in the PDF text. Check the original invoice.</value>
+  </data>
+  <data name="ImportUnavailable" xml:space="preserve">
+    <value>PDF comparison unavailable</value>
+  </data>
+  <data name="ImportUnavailableHint" xml:space="preserve">
+    <value>BeInX could read the XML but could not compare it with this PDF. Review the invoice before importing.</value>
+  </data>
+  <data name="ImportConfirm" xml:space="preserve">
+    <value>I reviewed the warnings and agree to import the XML.</value>
+  </data>
+  <data name="ImportConfirmUnavailable" xml:space="preserve">
+    <value>I reviewed the invoice and agree to import the XML without a PDF comparison.</value>
+  </data>
+  <data name="ImportDetails" xml:space="preserve">
+    <value>Validation details</value>
+  </data>
+  <data name="ImportSellerVat" xml:space="preserve">
+    <value>Seller VAT ID</value>
+  </data>
+  <data name="ImportPaymentReference" xml:space="preserve">
+    <value>Payment reference</value>
+  </data>
+  <data name="ImportVatAmount" xml:space="preserve">
+    <value>VAT amount</value>
+  </data>
+  <data name="ImportNoPreview" xml:space="preserve">
+    <value>ZUGFeRD preview unavailable. You can still import the original invoice.</value>
+  </data>
+  <data name="No invoice to import." xml:space="preserve">
+    <value>No invoice to import.</value>
   </data>
   <data name="ValFailed" xml:space="preserve">
     <value>Invoice validation failed. Check the structure, fields and business rules below.</value>

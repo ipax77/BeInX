@@ -364,8 +364,95 @@
   <data name="LineImpDesc" xml:space="preserve">
     <value>Collez vos données de suivi du temps au format suivant, séparé par des tabulations (TSV). Chaque ligne doit inclure :</value>
   </data>
+  <data name="UBL-CR-520" xml:space="preserve">
+    <value>Retirez l’heure de début de la période de la ligne. Conservez la date.</value>
+  </data>
+  <data name="UBL-CR-521" xml:space="preserve">
+    <value>Retirez l’heure de fin de la période de la ligne. Conservez la date.</value>
+  </data>
+  <data name="BR-CO-16" xml:space="preserve">
+    <value>Vérifiez le montant dû en tenant compte du total, des paiements et de l’arrondi.</value>
+  </data>
+  <data name="ImportTitle" xml:space="preserve">
+    <value>Importer une facture</value>
+  </data>
   <data name="ImpDesc" xml:space="preserve">
-    <value>Copiez-collez le texte XML ici ou sélectionnez un fichier</value>
+    <value>XRechnung UBL ou ZUGFeRD EN 16931</value>
+  </data>
+  <data name="ImportPdfHint" xml:space="preserve">
+    <value>ZUGFeRD ou Factur-X avec facture XML intégrée</value>
+  </data>
+  <data name="ImportJsonHint" xml:space="preserve">
+    <value>Facture BeInX</value>
+  </data>
+  <data name="ImportFile" xml:space="preserve">
+    <value>Choisir un fichier (5 Mio maximum)</value>
+  </data>
+  <data name="ImportPaste" xml:space="preserve">
+    <value>Ou collez du XML ou du JSON BeInX</value>
+  </data>
+  <data name="ImportUnsupported" xml:space="preserve">
+    <value>Choisissez un fichier XML, PDF ou JSON BeInX.</value>
+  </data>
+  <data name="ImportTooLarge" xml:space="preserve">
+    <value>Le fichier dépasse 5 Mio. Choisissez un fichier plus petit.</value>
+  </data>
+  <data name="ImportMissingXml" xml:space="preserve">
+    <value>Ce PDF ne contient pas de facture XML prise en charge. Choisissez le XML de la facture ou un PDF hybride avec XML intégré.</value>
+  </data>
+  <data name="ImportUnreadablePdf" xml:space="preserve">
+    <value>Impossible de lire ce PDF ou sa pièce jointe. Choisissez un PDF lisible ou le XML d’origine.</value>
+  </data>
+  <data name="ImportInvalidJson" xml:space="preserve">
+    <value>Facture illisible. Utilisez un fichier JSON exporté par BeInX.</value>
+  </data>
+  <data name="ImportInvalidXml" xml:space="preserve">
+    <value>XML de facture illisible. Choisissez XRechnung UBL ou ZUGFeRD EN 16931.</value>
+  </data>
+  <data name="ImportReady" xml:space="preserve">
+    <value>Prête à importer</value>
+  </data>
+  <data name="ImportBlocked" xml:space="preserve">
+    <value>Importation bloquée</value>
+  </data>
+  <data name="ImportReview" xml:space="preserve">
+    <value>Vérifiez les avertissements du PDF</value>
+  </data>
+  <data name="ImportCompared" xml:space="preserve">
+    <value>Toutes les valeurs vérifiées ont été trouvées dans le PDF.</value>
+  </data>
+  <data name="ImportNotFound" xml:space="preserve">
+    <value>Ces valeurs XML sont introuvables dans le texte du PDF. Vérifiez la facture d’origine.</value>
+  </data>
+  <data name="ImportUnavailable" xml:space="preserve">
+    <value>Comparaison du PDF indisponible</value>
+  </data>
+  <data name="ImportUnavailableHint" xml:space="preserve">
+    <value>BeInX a pu lire le XML mais pas le comparer au PDF. Vérifiez la facture avant l’importation.</value>
+  </data>
+  <data name="ImportConfirm" xml:space="preserve">
+    <value>J’ai vérifié les avertissements et j’accepte d’importer le XML.</value>
+  </data>
+  <data name="ImportConfirmUnavailable" xml:space="preserve">
+    <value>J’ai vérifié la facture et j’accepte d’importer le XML sans comparaison avec le PDF.</value>
+  </data>
+  <data name="ImportDetails" xml:space="preserve">
+    <value>Détails de validation</value>
+  </data>
+  <data name="ImportSellerVat" xml:space="preserve">
+    <value>Numéro de TVA du vendeur</value>
+  </data>
+  <data name="ImportPaymentReference" xml:space="preserve">
+    <value>Référence de paiement</value>
+  </data>
+  <data name="ImportVatAmount" xml:space="preserve">
+    <value>Montant de TVA</value>
+  </data>
+  <data name="ImportNoPreview" xml:space="preserve">
+    <value>Aperçu ZUGFeRD indisponible. Vous pouvez importer la facture d’origine.</value>
+  </data>
+  <data name="No invoice to import." xml:space="preserve">
+    <value>Aucune facture à importer.</value>
   </data>
   <data name="ValFailed" xml:space="preserve">
     <value>Échec de la validation. Vérifiez la structure, les champs et les règles métier ci-dessous.</value>

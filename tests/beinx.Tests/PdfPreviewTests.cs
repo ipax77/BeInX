@@ -127,6 +127,7 @@ public class PdfPreviewTests
         public ValueTask<byte[]> CreateInvoicePdfBytes(BlazorInvoiceDto invoice, string cultureName,
             InvoiceConversion? amounts, InvoiceOptions options) => throw new NotSupportedException();
         public ValueTask<string?> GetXmlString(byte[] pdfBytes) => throw new NotSupportedException();
+        public ValueTask<PdfInvoiceInspection> InspectInvoice(byte[] pdfBytes) => throw new NotSupportedException();
     }
 
     private sealed class FakeJS : IJSRuntime

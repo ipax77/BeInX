@@ -1,74 +1,152 @@
-﻿@using System.Xml.Serialization
-@using System.Text
-@using Microsoft.AspNetCore.Components.Forms
+﻿@using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.Extensions.Localization
-@using System.Text.Json
-@using Microsoft.Extensions.Logging
 @using beinx.loc
 @using beinx.shared
 @using beinx.shared.Interfaces
 @using pax.BBToast
 @using pax.XRechnung.NET
-@using pax.XRechnung.NET.XmlModels
 @inject IInvoiceService InvoiceService
 @inject IToastService ToastService
 @inject IStringLocalizer<InvoiceLoc> Loc
 @inject IPdfJsInterop PdfJsInterop
-@inject ILogger<InvoiceImportComponent> Logger
 
-<div class="container-fluid mt-3">
-    <div class="alert alert-dark d-flex align-items-start" style="max-width: 800px;">
-        <div class="fw-bold">
-            @Loc["ImpDesc"]
+<div class="container py-3 pb-5" style="max-width: 960px">
+    <h1 class="h3 mb-3">@Loc["ImportTitle"]</h1>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label for="invoice-file" class="form-label fw-semibold">@Loc["ImportFile"]</label>
+            <InputFile @key="filePickerKey" id="invoice-file" class="form-control" OnChange="LoadFile"
+                       accept=".json,.xml,.pdf" aria-describedby="invoice-formats" disabled="@isSaving" />
+            <dl class="small mt-3 mb-0 d-grid gap-1" style="grid-template-columns: 3.25rem 1fr" id="invoice-formats">
+                <dt>XML</dt><dd class="mb-0 text-body-secondary">@Loc["ImpDesc"]</dd>
+                <dt>PDF</dt><dd class="mb-0 text-body-secondary">@Loc["ImportPdfHint"]</dd>
+                <dt>JSON</dt><dd class="mb-0 text-body-secondary">@Loc["ImportJsonHint"]</dd>
+            </dl>
         </div>
-        <div class="ms-3">
-            <InputFile @ref="inputFile" class="form-control" OnChange="LoadFile" accept=".json,.xml,.pdf" />
+        <div class="col-md-6">
+            <label for="invoice-text" class="form-label fw-semibold">@Loc["ImportPaste"]</label>
+            <textarea id="invoice-text" class="form-control font-monospace" rows="4" spellcheck="false"
+                      disabled="@isSaving" @bind="xmlTextInput" @bind:event="oninput" @bind:after="EditText"></textarea>
         </div>
+    </div>
+    <div class="d-flex align-items-center gap-3 mt-2">
+        <button type="button" class="btn btn-outline-secondary btn-sm" @onclick="Reset" disabled="@isSaving">@Loc["Reset"]</button>
         @if (isLoading)
         {
-            <div class="spinner-border ms-2" role="status">
-                <span class="visually-hidden">Loading...</span>
-            </div>
+            <span role="status"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>@Loc["Validating XML…"]</span>
         }
-        else
-        {
-            <div class="ms-2">
-                <button type="button" class="btn btn-outline-secondary" @onclick="Reset">@Loc["Reset"]</button>
-            </div>
-        }
-    </div>
-    <div>
-        <textarea class="form-control" rows="12" @bind="xmlTextInput" @bind:after="ValidateText"></textarea>
     </div>
 
     @if (pendingXml != null)
     {
-        <div class="alert alert-info mt-3">
-            <p>@Loc["ChooseSource"]</p>
-            @foreach (var target in candidates)
-            {
-                <button type="button" class="btn btn-outline-primary me-2" @onclick="() => SelectSource(target)">
-                    ZUGFeRD @target.Version EN16931
-                </button>
-            }
+        <div class="alert alert-info mt-3" role="group" aria-labelledby="source-hint">
+            <p class="mb-2" id="source-hint">@Loc["ChooseSource"]</p>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var target in candidates)
+                {
+                    <button type="button" class="btn btn-outline-primary @(target == selectedSource ? "active" : "")"
+                            aria-pressed="@(target == selectedSource ? "true" : "false")" disabled="@isSaving"
+                            @onclick="() => SelectSource(target)">ZUGFeRD @target.Version EN16931</button>
+                }
+            </div>
         </div>
     }
-    @if (importResult != null && !string.IsNullOrEmpty(importResult.Message))
-    {
-        <div class="alert alert-info mt-3">@Loc[importResult.Message] @importResult.Details</div>
-    }
+
+    <div aria-live="polite">
+        @if (importResult != null)
+        {
+            var unavailable = inspection?.Comparison == PdfComparison.Unavailable;
+            var tone = !IsEligible ? "danger" : NeedsReview ? "warning" : "success";
+            var title = !IsEligible ? "ImportBlocked" : unavailable ? "ImportUnavailable" : NeedsReview ? "ImportReview" : "ImportReady";
+            <section @key="importResult" class="border rounded mt-3 text-break" aria-labelledby="import-status">
+                <div class="alert alert-@tone border-0 rounded-bottom-0 mb-0">
+                    <h2 id="import-status" class="h5 mb-1">@Loc[title]</h2>
+                    @if (!IsEligible)
+                    {
+                        <div>@Loc[importResult.Message]</div>
+                    }
+                    else
+                    {
+                        <div>@Loc["The invoice is valid."]</div>
+                    }
+                    @if (inspection is { Comparison: PdfComparison.Completed, Findings.Count: > 0 })
+                    {
+                        <p class="mt-2 mb-1">@Loc["ImportNotFound"]</p>
+                        <ul class="mb-0" id="pdf-findings">
+                            @foreach (var finding in inspection.Findings)
+                            {
+                                <li>@FindingLabel(finding) <strong class="ms-1"><bdi>@finding.Value</bdi></strong></li>
+                            }
+                        </ul>
+                    }
+                    else if (IsEligible && inspection != null)
+                    {
+                        <div>@Loc[unavailable ? "ImportUnavailableHint" : "ImportCompared"]</div>
+                    }
+                </div>
+                <div class="px-3">
+                    @if (importResult.SchemaResult is { } validation && validation.Validations.Count > 0)
+                    {
+                        <ul class="mt-3 mb-0 ps-3">
+                            @foreach (var entry in validation.Validations.OrderBy(v => v.Severity)
+                                .Select(v => (v.Severity, Text: ValidationSummary(v))).Distinct())
+                            {
+                                var error = entry.Severity == System.Xml.Schema.XmlSeverityType.Error;
+                                <li class="mb-1">
+                                    <strong class="@(error ? "text-danger-emphasis" : "text-warning-emphasis")">@Loc[error ? "Error" : "Warning"]</strong>
+                                    @entry.Text
+                                </li>
+                            }
+                        </ul>
+                    }
+                    @if (importResult.SchemaResult != null || importResult.Details.Length > 0)
+                    {
+                        <details class="py-3" id="import-details">
+                            <summary class="text-primary-emphasis">@Loc["ImportDetails"]</summary>
+                            @if (importResult.Details.Length > 0)
+                            {
+                                <p class="mt-2">@importResult.Details</p>
+                            }
+                            @if (inspection?.Findings.Count > 0)
+                            {
+                                @foreach (var finding in inspection.Findings)
+                                {
+                                    <div><code>@finding.BusinessTerm</code> @finding.Name <bdi>@finding.Value</bdi></div>
+                                }
+                            }
+                            @if (importResult.SchemaResult != null)
+                            {
+                                <div class="mt-3">
+                                    <ValidationResultComponent Result="importResult.SchemaResult" ShowWarnings="true" />
+                                </div>
+                            }
+                        </details>
+                    }
+                </div>
+                @if (IsEligible)
+                {
+                    <div class="p-3 border-top d-flex align-items-center flex-wrap gap-3">
+                        @if (NeedsReview)
+                        {
+                            <div class="form-check mb-0 flex-grow-1">
+                                <input id="confirm-pdf" type="checkbox" class="form-check-input" @bind="Confirmed" disabled="@isSaving" />
+                                <label for="confirm-pdf" class="form-check-label">@Loc[unavailable ? "ImportConfirmUnavailable" : "ImportConfirm"]</label>
+                            </div>
+                        }
+                        <button type="button" class="btn btn-warning px-4" @onclick="Import" disabled="@(!CanImport)">@Loc["Import"]</button>
+                    </div>
+                }
+            </section>
+        }
+    </div>
 
     @if (importResult?.XmlInvoice != null)
     {
-        <div class="btn-group mt-2 mb-3">
-            <button type="button" class="btn btn-outline-warning" @onclick="Import" disabled="@(isLoading || importResult.InvoiceDto == null || importResult.SchemaResult?.IsValid != true)">@Loc["Import"]</button>
-        </div>
-
         @if (string.IsNullOrEmpty(importResult.ZXmlText))
         {
-            <p class="alert alert-warning">@Loc["ConversionUnavailable"]</p>
+            <p class="alert alert-info mt-3">@Loc["ImportNoPreview"]</p>
         }
-        <h3 class="mt-2 mb-2">@Loc["Result"]</h3>
+        <h3 class="h5 mt-4 mb-2">@Loc["Result"]</h3>
         <!-- Tabs for results -->
         <ul class="nav nav-tabs" role="tablist">
             <li class="nav-item" role="presentation">
@@ -98,12 +176,6 @@
             <div class="tab-pane fade" id="zugferd-content" role="tabpanel">
                 <pre class="bgchart p-3 border rounded" style="max-height: 500px; overflow-y: auto;"><code>@importResult.ZXmlText</code></pre>
             </div>
-        </div>
-    }
-    @if (importResult?.SchemaResult != null)
-    {
-        <div class="mb-5 mt-3">
-            <ValidationResultComponent Result="importResult.SchemaResult" ShowWarnings="true" />
         </div>
     }
 </div>

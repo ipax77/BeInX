@@ -364,8 +364,95 @@
   <data name="LineImpDesc" xml:space="preserve">
     <value>Fügen Sie Ihre Zeiterfassungsdaten im folgenden tabulatorgetrennten Format (TSV) ein. Jede Zeile sollte enthalten:</value>
   </data>
+  <data name="UBL-CR-520" xml:space="preserve">
+    <value>Entfernen Sie die Startzeit aus dem Leistungszeitraum der Position. Behalten Sie das Datum bei.</value>
+  </data>
+  <data name="UBL-CR-521" xml:space="preserve">
+    <value>Entfernen Sie die Endzeit aus dem Leistungszeitraum der Position. Behalten Sie das Datum bei.</value>
+  </data>
+  <data name="BR-CO-16" xml:space="preserve">
+    <value>Prüfen Sie den Zahlbetrag anhand von Rechnungsbetrag, Zahlungen und Rundung.</value>
+  </data>
+  <data name="ImportTitle" xml:space="preserve">
+    <value>Rechnung importieren</value>
+  </data>
   <data name="ImpDesc" xml:space="preserve">
-    <value>Kopieren Sie den XML-Text hierher oder wählen Sie eine Datei aus</value>
+    <value>XRechnung UBL oder ZUGFeRD EN 16931</value>
+  </data>
+  <data name="ImportPdfHint" xml:space="preserve">
+    <value>ZUGFeRD oder Factur-X mit eingebetteter Rechnungs-XML</value>
+  </data>
+  <data name="ImportJsonHint" xml:space="preserve">
+    <value>BeInX-Rechnung</value>
+  </data>
+  <data name="ImportFile" xml:space="preserve">
+    <value>Datei auswählen (bis 5 MiB)</value>
+  </data>
+  <data name="ImportPaste" xml:space="preserve">
+    <value>Oder XML oder BeInX-JSON einfügen</value>
+  </data>
+  <data name="ImportUnsupported" xml:space="preserve">
+    <value>Wählen Sie eine XML-, PDF- oder BeInX-JSON-Datei.</value>
+  </data>
+  <data name="ImportTooLarge" xml:space="preserve">
+    <value>Diese Datei ist größer als 5 MiB. Wählen Sie eine kleinere Datei.</value>
+  </data>
+  <data name="ImportMissingXml" xml:space="preserve">
+    <value>Diese PDF enthält keine unterstützte Rechnungs-XML. Wählen Sie die Rechnungs-XML oder eine hybride PDF mit eingebetteter XML.</value>
+  </data>
+  <data name="ImportUnreadablePdf" xml:space="preserve">
+    <value>Die PDF oder ihr Anhang ist nicht lesbar. Wählen Sie eine lesbare PDF oder die Original-XML.</value>
+  </data>
+  <data name="ImportInvalidJson" xml:space="preserve">
+    <value>Rechnung nicht lesbar. Verwenden Sie einen JSON-Export aus BeInX.</value>
+  </data>
+  <data name="ImportInvalidXml" xml:space="preserve">
+    <value>Rechnungs-XML nicht lesbar. Wählen Sie XRechnung UBL oder ZUGFeRD EN 16931.</value>
+  </data>
+  <data name="ImportReady" xml:space="preserve">
+    <value>Bereit zum Import</value>
+  </data>
+  <data name="ImportBlocked" xml:space="preserve">
+    <value>Import gesperrt</value>
+  </data>
+  <data name="ImportReview" xml:space="preserve">
+    <value>PDF-Warnungen prüfen</value>
+  </data>
+  <data name="ImportCompared" xml:space="preserve">
+    <value>Alle geprüften Werte wurden im PDF-Text gefunden.</value>
+  </data>
+  <data name="ImportNotFound" xml:space="preserve">
+    <value>Diese XML-Werte wurden im PDF-Text nicht gefunden. Prüfen Sie die Originalrechnung.</value>
+  </data>
+  <data name="ImportUnavailable" xml:space="preserve">
+    <value>PDF-Vergleich nicht möglich</value>
+  </data>
+  <data name="ImportUnavailableHint" xml:space="preserve">
+    <value>BeInX konnte die XML lesen, aber nicht mit dieser PDF vergleichen. Prüfen Sie die Rechnung vor dem Import.</value>
+  </data>
+  <data name="ImportConfirm" xml:space="preserve">
+    <value>Ich habe die Warnungen geprüft und möchte die XML importieren.</value>
+  </data>
+  <data name="ImportConfirmUnavailable" xml:space="preserve">
+    <value>Ich habe die Rechnung geprüft und möchte die XML ohne PDF-Vergleich importieren.</value>
+  </data>
+  <data name="ImportDetails" xml:space="preserve">
+    <value>Prüfdetails</value>
+  </data>
+  <data name="ImportSellerVat" xml:space="preserve">
+    <value>USt-IdNr. des Verkäufers</value>
+  </data>
+  <data name="ImportPaymentReference" xml:space="preserve">
+    <value>Zahlungsreferenz</value>
+  </data>
+  <data name="ImportVatAmount" xml:space="preserve">
+    <value>Umsatzsteuerbetrag</value>
+  </data>
+  <data name="ImportNoPreview" xml:space="preserve">
+    <value>Keine ZUGFeRD-Vorschau verfügbar. Der Import der Originalrechnung ist weiterhin möglich.</value>
+  </data>
+  <data name="No invoice to import." xml:space="preserve">
+    <value>Keine Rechnung zum Importieren.</value>
   </data>
   <data name="ValFailed" xml:space="preserve">
     <value>Rechnungsprüfung fehlgeschlagen. Struktur, Felder und Geschäftsregeln unten prüfen.</value>

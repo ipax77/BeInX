@@ -1,6 +1,6 @@
 # beinx.pdf
 
-This .NET 10 Razor class library uses [miPDFlib 1.9.2](https://www.nuget.org/packages/miPDFlib/1.9.2)
+This .NET 10 Razor class library uses [miPDFlib 1.11.0](https://www.nuget.org/packages/miPDFlib/1.11.0)
 for invoice preview, PDF export and XML extraction. Only Blob
 URL creation and revocation need JavaScript.
 
@@ -150,6 +150,15 @@ quantity.
 - Import checks the embedded file tree and catalog associated files, preferring
   `invoice.xml`, then `factur-x.xml`, then `zugferd-invoice.xml`. BeInX handles
   invoice validation and release selection after extraction.
+- `InspectInvoice` checks that the selected CII payload matches the bytes returned
+  by `FacturX.GetInvoiceXml` after UTF-8 decoding and optional BOM removal. It then
+  calls `FacturX.CheckConsistency` on the same document. Findings identify XML
+  values missing from searchable PDF text. The current sample layouts can flag the
+  buyer reference (BT-10), which is present in the XML but absent from the page.
+- If the checker selects another attachment, cannot read the selected XML or
+  encounters UBL, the comparison is unavailable. The [import screen](../../docs/zugferd-validation.md#reviewing-an-import)
+  requires confirmation for unavailable comparisons and findings. An absent
+  attachment or invalid invoice cannot be accepted by checking the box.
 
 For [browser tests](../../CONTRIBUTING.md#sqlite-and-browser-tests), serve the
 published `wwwroot` with SPA fallback. Set `BEINX_URL` to that localhost URL
