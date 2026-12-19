@@ -132,12 +132,13 @@ For the offline check, follow the [published PWA instructions](../../src/beinx.p
 
 ## Implementation verification
 
-The Release build and PWA publish succeeded with miPDFlib 1.11.0. All 176 BeInX tests passed with the UBL sample directory enabled. Both service worker tests and all 10 targeted Chromium cases passed. Browser testing focused on the invoice import flow, including offline export and reopen.
+The Release build and PWA publish succeeded with miPDFlib 1.11.0. All 188 BeInX tests passed with the UBL sample directory enabled. Both service worker tests and all 10 targeted Chromium cases passed. Browser testing focused on the invoice import flow, including offline export and reopen.
 
 | Fixture | Observed result |
 | --- | --- |
-| Classic, ZUGFeRD 2.3.3, English, buyer reference included in the note | The offline PDF check found all checked values and allowed import immediately. |
-| Minimal and Studio, ZUGFeRD 2.6, English | The offline check flagged the buyer reference (BT-10). Confirmation enabled Import. The default Classic sample also omits that reference from the visible page. |
+| Classic (ZUGFeRD 2.3.3), Minimal and Studio (ZUGFeRD 2.6), English | The preview and exported PDF showed the buyer reference without adding it to the invoice note. All three offline imports were ready without confirmation. |
+| Classic, Minimal and Studio, 110-character buyer reference (BT-10) | The entire reference wrapped within the page margins. miPDFlib reported no findings. |
+| Classic, Minimal and Studio, empty buyer reference | The layouts omitted the label and preserved the original spacing. The hybrid files passed the consistency check. |
 | Blank PDF page with valid CII and payment reference REF-9342 | The warning survived switching releases. Replacing the attachment with legacy invoice.xml required fresh confirmation for an unavailable check. The saved invoice retained release 2.3.3, €119.00 and REF-9342. |
 | UBL named factur-x.xml | The checker can return zero findings without checking UBL. BeInX checks the CII root before comparison and reports this case as unavailable. |
 | Ordinary PDF on a 375 px screen | English, German, Spanish and French showed a blocking explanation without horizontal overflow. |

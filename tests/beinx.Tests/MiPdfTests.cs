@@ -388,9 +388,10 @@ public sealed class MiPdfTests
     [DataRow("Guten Tag Frau Müller,\nhier sind die vereinbarten Leistungen.")]
     [DataRow("")]
     [DataRow("   ")]
-    public void LetterLayoutUsesOnlyTheInvoiceNoteAsIntroduction(string note)
+    public void LetterLayoutUsesOnlyTheInvoiceNoteAsIntroductionWhenBuyerReferenceIsEmpty(string note)
     {
         var invoice = Fixtures.SampleInvoice.Create();
+        invoice.BuyerParty.BuyerReference = "";
         invoice.Note = note;
         using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "de", InvoiceLayout.Classic));
         var text = pdf.ExtractText().ReplaceLineEndings("\n");
@@ -497,9 +498,8 @@ public sealed class MiPdfTests
         var inspection = await renderer.InspectInvoice(bytes);
         Assert.AreEqual(xml, inspection.Xml);
         Assert.AreEqual(PdfComparison.Completed, inspection.Comparison);
-        // The current layouts omit the buyer reference from the visible invoice.
-        Assert.AreEqual("BT-10", inspection.Findings.Single().BusinessTerm);
-        Assert.AreEqual(invoice.BuyerParty.BuyerReference, inspection.Findings.Single().Value);
+        Assert.IsEmpty(inspection.Findings, string.Join(", ", inspection.Findings));
+        Assert.IsFalse(inspection.RequiresConfirmation);
         using var pdf = PdfDocument.Open(bytes);
         StringAssert.Contains(pdf.ExtractText(), heading);
         StringAssert.Contains(pdf.ExtractText(), "Per QR-Code bezahlen");
@@ -513,17 +513,81 @@ public sealed class MiPdfTests
     }
 
     [TestMethod]
-    public async Task AllKeyValuesVisibleNeedsNoConfirmation()
+    [DataRow("de", "Käuferreferenz")]
+    [DataRow("en", "Buyer reference")]
+    [DataRow("es", "Referencia del comprador")]
+    [DataRow("fr", "Référence de l’acheteur")]
+    public void BuyerReferenceIsLocalizedAndSeparateFromThePaymentReference(string locale, string label)
+    {
+        var invoice = Fixtures.SampleInvoice.CreateForQr();
+        invoice.BuyerParty.BuyerReference = "BUYER-100";
+        invoice.PaymentMeans.PaymentId = "PAY-200";
+        foreach (var layout in Enum.GetValues<InvoiceLayout>())
+        {
+            using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, locale, layout, showPaymentQrCode: true));
+            var text = pdf.ExtractText();
+            StringAssert.Contains(text, layout == InvoiceLayout.Studio ? label.ToUpperInvariant() : label);
+            Assert.AreEqual(2, text.Split("BUYER-100").Length);
+            StringAssert.Contains(text, "PAY-200");
+            if (layout == InvoiceLayout.Classic)
+                Assert.IsTrue(text.IndexOf("BUYER-100", StringComparison.Ordinal) < text.IndexOf(invoice.Note!, StringComparison.Ordinal));
+        }
+    }
+
+    [TestMethod]
+    [DataRow(InvoiceLayout.Classic)]
+    [DataRow(InvoiceLayout.Minimal)]
+    [DataRow(InvoiceLayout.Studio)]
+    public void BlankBuyerReferenceOmitsLabelAndSpacing(InvoiceLayout layout)
+    {
+        var invoice = Fixtures.SampleInvoice.Create();
+        byte[] Content(string value)
+        {
+            invoice.BuyerParty.BuyerReference = value;
+            using var pdf = PdfDocument.Open(InvoicePdf.Render(invoice, "en", layout));
+            Assert.DoesNotContain("BUYER REFERENCE", pdf.ExtractText().ToUpperInvariant());
+            return pdf.GetPage(1).GetContentBytes();
+        }
+        CollectionAssert.AreEqual(Content(""), Content("   "));
+    }
+
+    [TestMethod]
+    [DataRow(InvoiceLayout.Classic)]
+    [DataRow(InvoiceLayout.Minimal)]
+    [DataRow(InvoiceLayout.Studio)]
+    public async Task HybridWithoutBuyerReferenceNeedsNoConfirmation(InvoiceLayout layout)
     {
         var invoice = ZugferdTests.GetInvoiceAnnDto();
-        invoice.Note = $"Buyer reference {invoice.BuyerParty.BuyerReference}";
+        invoice.BuyerParty.BuyerReference = "";
+        var xml = ZugferdMapper.MapToZugferd(invoice);
+        Assert.DoesNotContain("BuyerReference", xml);
+        await using var renderer = Renderer();
+        var bytes = await renderer.CreateInvoicePdfA3Bytes(invoice, "en", DocumentId, xml, layout: layout);
+        var inspection = await renderer.InspectInvoice(bytes);
+        Assert.AreEqual(PdfComparison.Completed, inspection.Comparison);
+        Assert.IsFalse(inspection.RequiresConfirmation, string.Join(", ", inspection.Findings));
+    }
+
+    [TestMethod]
+    [DataRow(InvoiceLayout.Classic)]
+    [DataRow(InvoiceLayout.Minimal)]
+    [DataRow(InvoiceLayout.Studio)]
+    public async Task LongBuyerReferenceWrapsWithoutTruncationOrConsistencyWarnings(InvoiceLayout layout)
+    {
+        var invoice = ZugferdTests.GetInvoiceAnnDto();
+        invoice.BuyerParty.BuyerReference = new string('W', 110);
         var xml = ZugferdMapper.MapToZugferd(invoice);
         await using var renderer = Renderer();
-        var bytes = await renderer.CreateInvoicePdfA3Bytes(invoice, "de", DocumentId, xml);
-        var result = await renderer.InspectInvoice(bytes);
-        Assert.AreEqual(PdfComparison.Completed, result.Comparison);
-        Assert.IsEmpty(result.Findings, string.Join(", ", result.Findings));
-        Assert.IsFalse(result.RequiresConfirmation);
+        var bytes = await renderer.CreateInvoicePdfA3Bytes(invoice, "en", DocumentId, xml, layout: layout);
+        var inspection = await renderer.InspectInvoice(bytes);
+        Assert.AreEqual(PdfComparison.Completed, inspection.Comparison);
+        Assert.IsEmpty(inspection.Findings, string.Join(", ", inspection.Findings));
+        using var pdf = PdfDocument.Open(bytes);
+        var words = PdfTextExtractor.ExtractWords(pdf.GetPage(1)).Where(w => w.Text.All(c => c == 'W')).ToArray();
+        Assert.AreEqual(invoice.BuyerParty.BuyerReference, string.Concat(words.Select(w => w.Text)));
+        Assert.IsGreaterThan(1, words.Length);
+        Assert.IsTrue(words.All(w => w.Bounds.Left >= 40 && w.Bounds.Right <= 555));
+        StringAssert.Contains(pdf.ExtractText(), invoice.Note!);
     }
 
     [TestMethod]

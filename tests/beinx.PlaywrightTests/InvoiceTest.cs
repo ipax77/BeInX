@@ -155,17 +155,13 @@ public sealed class InvoiceTest : BeInXPageTest
         StringAssert.Contains(unpaid, "DE71 1102 2033 0123 4567 89");
         StringAssert.Contains(unpaid, "BHBLDEHHXXX");
         StringAssert.Contains(unpaid, "Pay by QR code");
-        if (layout == "Classic")
-        {
-            // Make every checked value visible in one of the exported fixtures.
-            await Page.FillAsync("#bg1", "Buyer reference 04011000-12345-34");
-            await Page.Locator("#bg1").BlurAsync();
-        }
+        StringAssert.Contains(unpaid, "04011000-12345-34");
         var download = await Page.RunAndWaitForDownloadAsync(() => Button("Export").ClickAsync(), new() { Timeout = 60000 });
         Assert.EndsWith(".pdf", download.SuggestedFilename);
         var pdf = await File.ReadAllBytesAsync((await download.PathAsync())!);
         using var exportedPdf = PdfDocument.Open(pdf);
         StringAssert.Contains(exportedPdf.ExtractText(), heading);
+        StringAssert.Contains(exportedPdf.ExtractText(), "04011000-12345-34");
         if (layout == "Studio") Assert.DoesNotContain("Page 1/", exportedPdf.ExtractText());
         StringAssert.Contains(exportedPdf.ExtractText(), "Pay by QR code");
         if (Environment.GetEnvironmentVariable("BEINX_PDF_OUTPUT") is { Length: > 0 } directory)
@@ -177,17 +173,8 @@ public sealed class InvoiceTest : BeInXPageTest
         });
         await Expect(Button("Import")).ToHaveCountAsync(0);
         await Button($"ZUGFeRD {label} EN16931").ClickAsync();
-        if (layout == "Classic")
-        {
-            await Expect(Page.Locator("#import-status")).ToHaveTextAsync("Ready to import", new() { Timeout = 45000 });
-            await Expect(Page.Locator("#confirm-pdf")).ToHaveCountAsync(0);
-        }
-        else
-        {
-            await Expect(Page.Locator("#pdf-findings")).ToContainTextAsync("04011000-12345-34", new() { Timeout = 45000 });
-            await Expect(Button("Import")).ToBeDisabledAsync();
-            await Page.Locator("#confirm-pdf").CheckAsync();
-        }
+        await Expect(Page.Locator("#import-status")).ToHaveTextAsync("Ready to import", new() { Timeout = 45000 });
+        await Expect(Page.Locator("#confirm-pdf")).ToHaveCountAsync(0);
         await Expect(Button("Import")).ToBeEnabledAsync(new() { Timeout = 45000 });
         await Expect(Page.Locator("#json-content")).ToContainTextAsync($"zugferd-{label}");
         await Expect(Page.Locator("#zugferd-tab")).ToBeEnabledAsync();

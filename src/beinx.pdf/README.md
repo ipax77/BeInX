@@ -8,6 +8,13 @@ Choose **Settings → Export Options → PDF layout** and save to change
 the layout for previews and exports. New installations and existing
 settings without a layout use Classic.
 
+All three layouts show the buyer reference (BT-10) when supplied. Classic
+and Minimal place it below the invoice number. Studio places it below the
+invoice date. If the reference is too wide for Studio's date column, it
+gets a full-width row below the address so PDF readers can extract the
+entire value. Blank values take no space. The payment reference (BT-83)
+remains separate.
+
 In the seller form, use **PDF subtitle (optional)** for a service description
 such as *IT Dienstleistungen*. It appears below the seller's name in all
 three layouts. If a distinct trading name is present, the legal name follows
@@ -153,8 +160,8 @@ quantity.
 - `InspectInvoice` checks that the selected CII payload matches the bytes returned
   by `FacturX.GetInvoiceXml` after UTF-8 decoding and optional BOM removal. It then
   calls `FacturX.CheckConsistency` on the same document. Findings identify XML
-  values missing from searchable PDF text. The current sample layouts can flag the
-  buyer reference (BT-10), which is present in the XML but absent from the page.
+  values missing from searchable PDF text. An older PDF can flag the buyer
+  reference if the XML includes it and the visible page omits it.
 - If the checker selects another attachment, cannot read the selected XML or
   encounters UBL, the comparison is unavailable. The [import screen](../../docs/zugferd-validation.md#reviewing-an-import)
   requires confirmation for unavailable comparisons and findings. An absent

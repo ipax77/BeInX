@@ -29,11 +29,16 @@ internal sealed partial class InvoiceDocument
         LetterAddresses(layout, logo);
         var title = Text(labels.Invoice, 23, medium.Value).SetColor(Ink)
             .Add("  " + Printable(invoice.Id, medium.Value), medium.Value, 16, Accent);
-        var heading = new Table(64, 36) { BorderWidth = 0, CellPadding = 0, SpacingAfter = SectionGap };
+        var reference = BuyerReferenceLine(medium.Value, after: 14);
+        var heading = new Table(64, 36)
+        {
+            BorderWidth = 0, CellPadding = 0, SpacingAfter = reference == null ? SectionGap : 4
+        };
         heading.AddCell(title);
         heading.AddCell(new Cell { VerticalAlignment = VerticalAlignment.Middle }
             .Add(Text(labels.LetterDate(invoice.IssueDate), 10.5, right: true).SetColor(Muted)));
         layout.Add(heading);
+        if (reference != null) layout.Add(reference);
         if (!string.IsNullOrWhiteSpace(invoice.Note)) layout.Add(Text(invoice.Note, 10.5, after: SectionGap));
         var amountWidth = Items(layout);
         LetterSummary(layout, amountWidth);
