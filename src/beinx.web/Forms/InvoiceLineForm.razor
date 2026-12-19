@@ -31,7 +31,8 @@
                         <button type="button" class="btn btn-sm btn-outline-warning" @onclick="CalculateQuantity">@Loc["Calculate"]</button>
                     }
                 </label>
-                <DraftNumber class="form-control" id="bt129" aria-describedby="bt129desc" min="0" step=".01" placeholder="0.00"
+                <DraftNumber class="form-control" id="bt129" aria-describedby="bt129desc" DecimalPlaces="2"
+                             placeholder='@decimal.Zero.ToString("F2")' ParsingErrorMessage='@Loc["InvalidLineNumber"]'
                              @bind-Value="Line.Quantity" @bind-InvalidText="Pending.InvalidQuantity" />
                 <small id="bt129desc" class="@descClass">@Loc["BT-129"].WithSpecId()</small>
                 <div>
@@ -53,7 +54,8 @@
         <SpecGroup Description='@Loc["BG-29"]'>
             <div class="mb-3">
                 <label for="bt146" class="form-label">@Loc["Unit Price"] · @Loc["LineNet"] <b>@Line.NetAmount</b></label>
-                <DraftNumber class="form-control" id="bt146" aria-describedby="bt146desc" min="0" step=".01" placeholder="0.00"
+                <DraftNumber class="form-control" id="bt146" aria-describedby="bt146desc" DecimalPlaces="2"
+                             placeholder='@decimal.Zero.ToString("F2")' ParsingErrorMessage='@Loc["InvalidLineNumber"]'
                              @bind-Value="Line.UnitPrice" @bind-InvalidText="Pending.InvalidUnitPrice" />
                 <small id="bt146desc" class="@descClass">@Loc["BT-146"].WithSpecId()</small>
                 <div>

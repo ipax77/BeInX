@@ -1264,6 +1264,15 @@
   <data name="Tax Scheme" xml:space="preserve">
     <value>Steuersystem</value>
   </data>
+  <data name="InvalidLineNumber" xml:space="preserve">
+    <value>Geben Sie eine Zahl ab 0 mit bis zu zwei Nachkommastellen ein.</value>
+  </data>
+  <data name="InvalidAmountFilter" xml:space="preserve">
+    <value>Geben Sie einen Betrag mit bis zu zwei Nachkommastellen ein.</value>
+  </data>
+  <data name="InvalidVatRate" xml:space="preserve">
+    <value>Geben Sie einen Steuersatz von 0 bis 100 ein, z. B. 7,5.</value>
+  </data>
   <data name="TaxRate" xml:space="preserve">
     <value>Steuersatz (%)</value>
   </data>

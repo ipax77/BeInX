@@ -115,7 +115,8 @@
                 </div>
                 <div class="mb-3">
                     <label for="tax" class="form-label">@Loc["TaxRate"]</label>
-                    <DraftNumber min="0" step="any" max="100" class="form-control" id="tax" aria-describedby="taxdesc"
+                    <DraftNumber Maximum="100" class="form-control" id="tax" aria-describedby="taxdesc"
+                                 ParsingErrorMessage='@Loc["InvalidVatRate"]'
                                  @bind-Value="Invoice.GlobalTax" @bind-InvalidText="Draft.InvalidTax" />
                     <small id="taxdesc" class="@descClass">@Loc["BT-152"].WithSpecId()</small>
                     <div>

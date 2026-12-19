@@ -1264,6 +1264,15 @@
   <data name="Tax Scheme" xml:space="preserve">
     <value>Régime fiscal</value>
   </data>
+  <data name="InvalidLineNumber" xml:space="preserve">
+    <value>Saisissez un nombre positif ou nul avec deux décimales au maximum.</value>
+  </data>
+  <data name="InvalidAmountFilter" xml:space="preserve">
+    <value>Saisissez un montant avec deux décimales au maximum.</value>
+  </data>
+  <data name="InvalidVatRate" xml:space="preserve">
+    <value>Saisissez un taux de TVA de 0 à 100, par exemple 7,5.</value>
+  </data>
   <data name="TaxRate" xml:space="preserve">
     <value>Taux de TVA (%)</value>
   </data>

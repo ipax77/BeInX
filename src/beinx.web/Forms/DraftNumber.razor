@@ -1,13 +1,36 @@
+@using System.Diagnostics.CodeAnalysis
+@using System.Globalization
 @using Microsoft.AspNetCore.Components.Forms
 @inherits InputNumber<decimal>
 
-<input type="number" @attributes="AdditionalAttributes" class="@CssClass" @bind="Typed" @bind:event="oninput" />
+@* A native number input can discard a comma before Blazor receives the typed value. *@
+<input type="text" inputmode="decimal" @attributes="AdditionalAttributes" class="@CssClass"
+       @bind="Typed" @bind:event="oninput" @onblur="CommitDisplay" />
 
 @code {
     [Parameter] public string? InvalidText { get; set; }
     [Parameter] public EventCallback<string?> InvalidTextChanged { get; set; }
 
+    [Parameter] public decimal? Maximum { get; set; }
+    [Parameter] public int? DecimalPlaces { get; set; }
+
     private string? invalid;
+    private string? raw;
+
+    // Preserve the typed separator until blur, then display the app's separator.
+    private void CommitDisplay() => raw = null;
+
+    protected override string FormatValueAsString(decimal value) =>
+        value.ToString(decimal.IsInteger(value) ? "F1" : null, CultureInfo.CurrentCulture);
+
+    protected override bool TryParseValueFromString(string? value, out decimal result,
+        [NotNullWhen(false)] out string? validationErrorMessage)
+    {
+        var valid = DecimalInput.TryParse(value, out result, DecimalPlaces)
+            && result >= 0 && (Maximum == null || result <= Maximum);
+        validationErrorMessage = valid ? null : ParsingErrorMessage;
+        return valid;
+    }
 
     protected override void OnParametersSet()
     {
@@ -20,9 +43,10 @@
 
     private string? Typed
     {
-        get => CurrentValueAsString;
+        get => raw ?? CurrentValueAsString;
         set => DraftInput.Apply(EditContext, () =>
         {
+            raw = value;
             var valid = TryParseValueFromString(value, out var number, out _);
             var text = valid ? null : value ?? "";
             var corrected = invalid != null && valid && number == Value;

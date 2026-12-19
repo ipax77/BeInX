@@ -401,6 +401,9 @@ Buyer Reference;Buyer reference;Käuferreferenz;Referencia del comprador;Référ
 Payment Code;Payment code;Zahlungsart;Código de pago;Code de paiement
 Tax Category;VAT category;Steuerkategorie;Categoría de IVA;Catégorie de TVA
 Tax Scheme;Tax scheme;Steuersystem;Régimen fiscal;Régime fiscal
+InvalidLineNumber;Enter a nonnegative number with up to two decimal places.;Geben Sie eine Zahl ab 0 mit bis zu zwei Nachkommastellen ein.;Introduzca un número igual o mayor que cero con un máximo de dos decimales.;Saisissez un nombre positif ou nul avec deux décimales au maximum.
+InvalidAmountFilter;Enter an amount with up to two decimal places.;Geben Sie einen Betrag mit bis zu zwei Nachkommastellen ein.;Introduzca un importe con un máximo de dos decimales.;Saisissez un montant avec deux décimales au maximum.
+InvalidVatRate;Enter a VAT rate from 0 to 100, for example 7.5.;Geben Sie einen Steuersatz von 0 bis 100 ein, z. B. 7,5.;Introduzca un tipo de IVA de 0 a 100, por ejemplo 7,5.;Saisissez un taux de TVA de 0 à 100, par exemple 7,5.
 TaxRate;VAT rate (%);Steuersatz (%);Tipo de IVA (%);Taux de TVA (%)
 InvoiceId;Invoice number;Rechnungsnummer;Número de factura;Numéro de facture
 InvoiceType;Invoice type;Rechnungstyp;Tipo de factura;Type de facture

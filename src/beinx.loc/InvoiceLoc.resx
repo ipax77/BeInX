@@ -1264,6 +1264,15 @@
   <data name="Tax Scheme" xml:space="preserve">
     <value>Tax scheme</value>
   </data>
+  <data name="InvalidLineNumber" xml:space="preserve">
+    <value>Enter a nonnegative number with up to two decimal places.</value>
+  </data>
+  <data name="InvalidAmountFilter" xml:space="preserve">
+    <value>Enter an amount with up to two decimal places.</value>
+  </data>
+  <data name="InvalidVatRate" xml:space="preserve">
+    <value>Enter a VAT rate from 0 to 100, for example 7.5.</value>
+  </data>
   <data name="TaxRate" xml:space="preserve">
     <value>VAT rate (%)</value>
   </data>

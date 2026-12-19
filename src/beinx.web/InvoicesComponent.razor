@@ -51,7 +51,7 @@
 						   @bind="filterSearch" @bind:event="oninput" @onkeydown="SearchKey" />
 				</div>
 				<div class="col-md-2 d-flex align-items-end">
-					<button class="btn btn-primary w-100 me-2" @onclick="ApplyFilters">
+					<button class="btn btn-primary w-100 me-2" disabled="@InvalidAmounts" @onclick="ApplyFilters">
 						@Loc["Apply Filters"]
 					</button>
 					<button class="btn btn-outline-secondary w-100" @onclick="ResetFilters">
@@ -69,10 +69,20 @@
 						<input type="date" class="form-control" @bind="advanced.To" />
 					</label>
 					<label class="col-12 col-sm-6 col-md-4 col-lg-3 col-xxl">@Loc["Minimum"]
-						<input type="number" step="0.01" class="form-control" @bind="advanced.Minimum" />
+						<input type="text" inputmode="decimal" class="form-control" aria-invalid="@(minimum.Invalid ? "true" : null)"
+						       @bind="minimum.Text" @bind:event="oninput" @onblur="minimum.CommitDisplay" />
+						@if (minimum.Invalid)
+						{
+							<small class="text-danger" role="alert">@Loc["InvalidAmountFilter"]</small>
+						}
 					</label>
 					<label class="col-12 col-sm-6 col-md-4 col-lg-3 col-xxl">@Loc["Maximum"]
-						<input type="number" step="0.01" class="form-control" @bind="advanced.Maximum" />
+						<input type="text" inputmode="decimal" class="form-control" aria-invalid="@(maximum.Invalid ? "true" : null)"
+						       @bind="maximum.Text" @bind:event="oninput" @onblur="maximum.CommitDisplay" />
+						@if (maximum.Invalid)
+						{
+							<small class="text-danger" role="alert">@Loc["InvalidAmountFilter"]</small>
+						}
 					</label>
 					<label class="col-12 col-sm-6 col-md-4 col-lg-3 col-xxl">@Loc["Currency"]
 						<input type="text" maxlength="3" placeholder="EUR" class="form-control" @bind="advanced.Currency" />
@@ -276,6 +286,38 @@
 
 	// Filter fields
 	private InvoicesRequest advanced = new();
+	private AmountFilter minimum = new();
+	private AmountFilter maximum = new();
+	private bool InvalidAmounts => minimum.Invalid || maximum.Invalid;
+
+	private sealed class AmountFilter
+	{
+		private string? raw;
+		public decimal? Value { get; private set; }
+		public bool Invalid { get; private set; }
+
+		public string? Text
+		{
+			get => raw ?? Value?.ToString("F2");
+			set
+			{
+				raw = value;
+				Invalid = false;
+				if (string.IsNullOrWhiteSpace(value)) Value = null;
+				// Invoice queries store amounts as signed 64-bit cents.
+				else if (DecimalInput.TryParse(value, out var amount, 2)
+					&& amount >= long.MinValue / 100m && amount <= long.MaxValue / 100m)
+					Value = amount;
+				else Invalid = true;
+			}
+		}
+
+		public void CommitDisplay()
+		{
+			if (!Invalid) raw = null;
+		}
+	}
+
 	private int? filterYear;
 	private string filterPaidStatus = "";
 	private string origin = "";
@@ -299,7 +341,7 @@
 		{
 			Year = filterYear,
 			From = advanced.From, To = advanced.To,
-			Minimum = advanced.Minimum, Maximum = advanced.Maximum, Currency = advanced.Currency,
+			Minimum = minimum.Value, Maximum = maximum.Value, Currency = advanced.Currency,
 			IsImported = bool.TryParse(origin, out var imported) ? imported : null,
 			IsFinalized = bool.TryParse(finalized, out var isFinalized) ? isFinalized : null,
 			IsPaid = filterPaidStatus switch
@@ -345,6 +387,7 @@
 
 	private async Task ApplyFilters()
 	{
+		if (InvalidAmounts) return;
 		currentPage = 1; // Reset to first page when applying filters
 		await LoadDataAsync();
 	}
@@ -429,6 +472,8 @@
 	private async Task ResetFilters()
 	{
 		advanced = new();
+		minimum = new();
+		maximum = new();
 		origin = finalized = "";
 		filterYear = null;
 		filterPaidStatus = "";
