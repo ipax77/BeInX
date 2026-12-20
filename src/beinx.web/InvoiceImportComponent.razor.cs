@@ -1,6 +1,5 @@
 ﻿using beinx.shared;
 using Microsoft.AspNetCore.Components.Forms;
-using Microsoft.Extensions.Logging;
 using pax.XRechnung.NET;
 using pax.XRechnung.NET.XmlModels;
 using System.Text;
@@ -22,142 +21,128 @@ public partial class InvoiceImportComponent
         public BlazorInvoiceDto? InvoiceDto { get; set; }
     }
 
+    private const int FileLimit = 5 * 1024 * 1024;
     private string xmlTextInput = string.Empty;
     private InvoiceImportResult? importResult;
-    private InputFile? inputFile;
-
-    private bool isLoading = false;
+    private PdfInvoiceInspection? inspection;
     private string? pendingXml;
     private InvoiceTarget[] candidates = [];
+    private InvoiceTarget? selectedSource;
+    private int inputVersion;
+    private int filePickerKey;
+    private bool isLoading;
+    private bool isSaving;
+    private bool Confirmed { get; set; }
+    private bool NeedsReview => inspection?.RequiresConfirmation == true;
+    private bool IsEligible => importResult is { InvoiceDto: not null, SchemaResult.IsValid: true }
+        && (pendingXml == null || selectedSource != null);
+    private bool CanImport => !isLoading && !isSaving && IsEligible && (!NeedsReview || Confirmed);
 
     private void ClearResult()
     {
+        inputVersion++;
+        isLoading = false;
+        ClearValidation();
+    }
+
+    private void ClearValidation()
+    {
         importResult = null;
         pendingXml = null;
+        selectedSource = null;
         candidates = [];
+        inspection = null;
+        Confirmed = false;
     }
 
     private void Reset()
     {
         xmlTextInput = string.Empty;
+        filePickerKey++;
         ClearResult();
-        isLoading = false;
     }
 
-    private async Task LoadFile(InputFileChangeEventArgs e)
+    private Task LoadFile(InputFileChangeEventArgs e)
     {
         ClearResult();
+        xmlTextInput = string.Empty;
+        var file = e.File;
+        var extension = Path.GetExtension(file.Name).ToLowerInvariant();
+        if (extension is not (".json" or ".xml" or ".pdf") || file.Size > FileLimit)
+        {
+            importResult = new() { Message = file.Size > FileLimit ? "ImportTooLarge" : "ImportUnsupported" };
+            return Task.CompletedTask;
+        }
+
+        return ProcessInput(extension, file);
+    }
+
+    private async Task EditText()
+    {
+        filePickerKey++;
+        ClearResult();
+        if (string.IsNullOrWhiteSpace(xmlTextInput)) return;
+        var version = inputVersion;
+        await Task.Delay(300);
+        if (version == inputVersion)
+            await ProcessInput(xmlTextInput.TrimStart().StartsWith('{') ? ".json" : ".xml", null);
+    }
+
+    private async Task ProcessInput(string extension, IBrowserFile? file)
+    {
+        var version = inputVersion;
         isLoading = true;
-        await InvokeAsync(StateHasChanged);
         try
         {
-            var file = e.File;
-            if (file is null)
+            var text = xmlTextInput;
+            if (file != null)
             {
-                ToastService.ShowError(Loc["No file selected."]);
-                return;
+                await using var input = file.OpenReadStream(FileLimit);
+                using var stream = new MemoryStream();
+                await input.CopyToAsync(stream);
+                if (version != inputVersion) return;
+                if (extension == ".pdf")
+                {
+                    var result = await PdfJsInterop.InspectInvoice(stream.ToArray());
+                    if (version == inputVersion) await ValidatePdf(result);
+                    return;
+                }
+                text = Encoding.UTF8.GetString(stream.GetBuffer(), 0, (int)stream.Length).TrimStart('\uFEFF');
             }
 
-            // Determine file type
-            var fileName = file.Name.ToLowerInvariant();
-            using var stream = new MemoryStream();
-            await file.OpenReadStream(maxAllowedSize: 5 * 1024 * 1024).CopyToAsync(stream);
-            stream.Position = 0;
-
-            if (fileName.EndsWith(".json"))
-            {
-                stream.Position = 0;
-                var dto = await JsonSerializer.DeserializeAsync<BlazorInvoiceDto>(stream, InvoiceJson.Options);
-                await ValidateJson(dto);
-            }
-            else if (fileName.EndsWith(".xml"))
-            {
-                var xml = Encoding.UTF8.GetString(stream.ToArray());
-                await ValidateXml(xml);
-            }
-            else if (fileName.EndsWith(".pdf"))
-            {
-                var pdfBytes = stream.ToArray();
-                var extractedXml = await PdfJsInterop.GetXmlString(pdfBytes);
-                await ValidateXml(extractedXml);
-            }
+            if (extension == ".json")
+                await ValidateJson(JsonSerializer.Deserialize<BlazorInvoiceDto>(text, InvoiceJson.Options));
             else
-            {
-                ToastService.ShowError("Unsupported file type. Please choose .xml or .pdf.");
-            }
+                await ValidateXml(text);
         }
         catch (Exception ex)
         {
-            ToastService.ShowError("Failed to load file: " + ex.Message);
+            if (version != inputVersion) return;
+            var message = extension switch
+            {
+                ".pdf" => "ImportUnreadablePdf",
+                ".json" => "ImportInvalidJson",
+                _ => "ImportInvalidXml"
+            };
+            importResult = new() { Message = message, Details = ex.Message };
         }
         finally
         {
-            isLoading = false;
-            await InvokeAsync(StateHasChanged);
+            if (version == inputVersion) isLoading = false;
         }
     }
 
-    private async Task ValidateText()
+    private Task ValidatePdf(PdfInvoiceInspection result) => ReadInvoice(result.Xml, result);
+
+    private Task ValidateXml(string? xml) => ReadInvoice(xml, null);
+
+    private Task ReadInvoice(string? xml, PdfInvoiceInspection? pdf)
     {
-        ClearResult();
-        if (string.IsNullOrEmpty(xmlTextInput))
-        {
-            return;
-        }
-        isLoading = true;
-        await InvokeAsync(StateHasChanged);
-        try
-        {
-            if (xmlTextInput.StartsWith('{'))
-            {
-                var dto = JsonSerializer.Deserialize<BlazorInvoiceDto>(xmlTextInput, InvoiceJson.Options);
-                await ValidateJson(dto);
-            }
-            else
-            {
-                await ValidateXml(xmlTextInput);
-            }
-        }
-        catch (Exception ex)
-        {
-            ToastService.ShowError("Failed to load file: " + ex.Message);
-        }
-        finally
-        {
-            isLoading = false;
-            await InvokeAsync(StateHasChanged);
-        }
-    }
-
-    private async Task ValidateJson(BlazorInvoiceDto? dto)
-    {
-        if (dto is null)
-        {
-            importResult = new InvoiceImportResult { Message = "Failed reading json data." };
-            return;
-        }
-
-        var xmlInvoice = dto.Source == null ? new BlazorInvoiceMapper().ToXml(dto) : dto.Snapshot().ForUbl();
-        var result = await XmlInvoiceValidator.ValidateSchematron(xmlInvoice);
-        if (!SetValidationResult(result)) return;
-
-        if (dto.Source == null)
-        {
-            // Restore local display fields after the XML round trip.
-            var validated = new BlazorInvoiceMapper().FromXml(xmlInvoice);
-            validated.SellerParty.PdfSubtitle = dto.SellerParty.PdfSubtitle;
-            validated.PaymentMeans.BankName = dto.PaymentMeans.BankName;
-            dto = validated;
-        }
-        CompleteValidation(dto);
-    }
-
-    private Task ValidateXml(string? xml)
-    {
-        ClearResult();
+        ClearValidation();
+        inspection = pdf;
         if (string.IsNullOrWhiteSpace(xml))
         {
-            importResult = new() { Message = "Failed getting xml data" };
+            importResult = new() { Message = pdf == null ? "ImportInvalidXml" : "ImportMissingXml" };
             return Task.CompletedTask;
         }
         var read = InvoiceReader.ReadModel(xml);
@@ -174,10 +159,38 @@ public partial class InvoiceImportComponent
         return Task.CompletedTask;
     }
 
+    private async Task ValidateJson(BlazorInvoiceDto? dto)
+    {
+        if (dto is null)
+        {
+            importResult = new InvoiceImportResult { Message = "ImportInvalidJson" };
+            return;
+        }
+
+        var xmlInvoice = dto.Source == null ? new BlazorInvoiceMapper().ToXml(dto) : dto.Snapshot().ForUbl();
+        var version = inputVersion;
+        var result = await XmlInvoiceValidator.ValidateSchematron(xmlInvoice);
+        if (version != inputVersion || !SetValidationResult(result)) return;
+
+        if (dto.Source == null)
+        {
+            // Restore local display fields after the XML round trip.
+            var validated = new BlazorInvoiceMapper().FromXml(xmlInvoice);
+            validated.SellerParty.PdfSubtitle = dto.SellerParty.PdfSubtitle;
+            validated.PaymentMeans.BankName = dto.PaymentMeans.BankName;
+            dto = validated;
+        }
+        CompleteValidation(dto);
+    }
+
     private Task SelectSource(InvoiceTarget target)
     {
-        if (pendingXml is { } xml && candidates.Contains(target))
+        if (!isSaving && pendingXml is { } xml && candidates.Contains(target))
+        {
+            Confirmed = false;
+            selectedSource = target;
             AcceptSource(xml, InvoiceReader.ReadModel(xml, target));
+        }
         return Task.CompletedTask;
     }
 
@@ -186,7 +199,7 @@ public partial class InvoiceImportComponent
         importResult = null;
         if (read.Validation == null)
         {
-            importResult = new() { Message = "Unknown xml format." };
+            importResult = new() { Message = "ImportInvalidXml", Details = string.Join(" ", read.Diagnostics.Select(d => d.Message)) };
             return;
         }
         if (!SetValidationResult(read.Validation)) return;
@@ -202,7 +215,7 @@ public partial class InvoiceImportComponent
         }
         catch (Exception ex) when (ex is NotSupportedException or InvalidOperationException or ArgumentException)
         {
-            importResult = new() { SchemaResult = read.Validation, Message = "ConversionUnavailable" };
+            importResult = new() { SchemaResult = read.Validation, Message = "ConversionUnavailable", Details = ex.Message };
         }
     }
 
@@ -212,7 +225,6 @@ public partial class InvoiceImportComponent
         if (!result.IsValid)
         {
             importResult.Message = "ValFailed";
-            ToastService.ShowError(Loc[importResult.Message]);
             return false;
         }
         return true;
@@ -225,7 +237,6 @@ public partial class InvoiceImportComponent
         importResult.XmlText = XmlInvoiceWriter.Serialize(importResult.XmlInvoice);
         importResult.JsonText = JsonSerializer.Serialize(dto, new JsonSerializerOptions(InvoiceJson.Options) { WriteIndented = true });
         importResult.InvoiceDto = dto;
-        importResult.Message = "XML parsed and validated successfully.";
         // An unavailable alternate preview must not block a valid UBL import.
         if (InvoiceConversion.TryGet(dto, model, false, out _) &&
             dto.SellerParty.HasEndpoint() && dto.BuyerParty.HasEndpoint())
@@ -235,22 +246,59 @@ public partial class InvoiceImportComponent
         }
     }
 
+    private string ValidationSummary(ValidationMessage entry)
+    {
+        if (entry.Code is { Length: > 0 } code && Loc[code] is { ResourceNotFound: false } localized)
+            return localized.Value;
+
+        // Keep the full rule identifier and path in the expandable details.
+        var text = entry.Message.Trim();
+        var end = text.IndexOf(']');
+        if (text.StartsWith('[') && end > 0 && end < text.Length - 1)
+            text = text[(end + 1)..].TrimStart(' ', '-');
+        return text;
+    }
+
+    private string FindingLabel(PdfInvoiceFinding finding) => finding.BusinessTerm switch
+    {
+        "BT-1" => Loc["InvoiceId"],
+        "BT-2" => Loc["Issue Date"],
+        "BT-9" => Loc["Due Date"],
+        "BT-10" => Loc["Buyer Reference"],
+        "BT-27" => Loc["Seller"],
+        "BT-44" => Loc["Buyer"],
+        "BT-31" => Loc["ImportSellerVat"],
+        "BT-32" => Loc["LocalTax"],
+        "BT-83" => Loc["ImportPaymentReference"],
+        "BT-84" => "IBAN",
+        "BT-86" => "BIC",
+        "BT-109" => Loc["Amount (tax exclusive)"],
+        "BT-110" => Loc["ImportVatAmount"],
+        "BT-112" => Loc["Amount (tax inclusive)"],
+        "BT-115" => Loc["AmountDue"],
+        _ => finding.Name
+    };
+
     private async Task Import()
     {
-        if (importResult?.InvoiceDto == null || importResult.SchemaResult?.IsValid != true)
+        if (!CanImport)
         {
-            ToastService.ShowError("No invoice to import.");
+            ToastService.ShowError(Loc["No invoice to import."]);
             return;
         }
 
-        var result = await InvoiceService.ImportInvoice(importResult.InvoiceDto);
-        if (!string.IsNullOrEmpty(result.Error))
+        isSaving = true;
+        try
         {
-            ToastService.ShowError(result.Error);
+            var result = await InvoiceService.ImportInvoice(importResult!.InvoiceDto!);
+            if (!string.IsNullOrEmpty(result.Error))
+                ToastService.ShowError(result.Error);
+            else
+                ToastService.ShowSuccess(Loc["Invoice saved successfully."]);
         }
-        else
+        finally
         {
-            ToastService.ShowSuccess(Loc["Invoice saved successfully."]);
+            isSaving = false;
         }
     }
 }

@@ -16,50 +16,12 @@
             <label for="invoiceReference" class="form-label">@Loc["Buyer Reference"]</label>
             <DraftText class="form-control" id="invoiceReference" aria-describedby="invoiceReferenceDesc" @bind-Value="Invoice.BuyerParty.BuyerReference" />
             <ValidationMessage For="@(() => Invoice.BuyerParty.BuyerReference)" />
-            <small id="invoiceReferenceDesc" class="@descClass">@Loc["BT-10"]</small>
+            <small id="invoiceReferenceDesc" class="@descClass">@Loc["BT-10"].WithSpecId()</small>
         </div>
-        <fieldset disabled="@Invoice.HasDeclaredAmounts()">
-            <div class="mb-3">
-                <label for="gtax" class="form-label">@Loc["Tax Category"]</label>
-                <div class="input-group">
-                    <DraftText class="form-control" id="gtax" aria-describedby="gtaxdesc" @bind-Value="Invoice.GlobalTaxCategory" />
-                    <button type="button" class="btn btn-sm btn-outline-light ms-1" @onclick="@(() => RequestCodeList(nameof(Invoice.GlobalTaxCategory), "UNTDID_5305"))">@Loc["Pick"]</button>
-                </div>
-                <small id="gtaxdesc" class="@descClass">
-                    @Loc["BT-118-global"] - UNTDID 5305
-                </small>
-                <div>
-                    <ValidationMessage For="@(() => Invoice.GlobalTaxCategory)" />
-                </div>
-            </div>
-            <div class="mb-3">
-                <label for="taxscheme" class="form-label">@Loc["Tax Scheme"]</label>
-                <DraftText class="form-control" id="taxscheme" aria-describedby="taxschemedesc" @bind-Value="Invoice.GlobalTaxScheme" />
-                <small id="taxschemedesc" class="@descClass">@Loc["GlobalTaxScheme"]</small>
-                <div>
-                    <ValidationMessage For="@(() => Invoice.GlobalTaxScheme)" />
-                </div>
-            </div>
-            <div class="mb-3">
-                <label for="tax" class="form-label">@Loc["TaxRate"]</label>
-                <DraftNumber min="0" step="any" max="100" class="form-control" id="tax" aria-describedby="taxdesc"
-                             @bind-Value="Invoice.GlobalTax" @bind-InvalidText="Draft.InvalidTax" />
-                <small id="taxdesc" class="@descClass">@Loc["GlobalTax"]</small>
-                <div>
-                    <ValidationMessage For="@(() => Invoice.GlobalTax)" />
-                </div>
-            </div>
-            @if (Invoice.GlobalTaxCategory == "E" && !Invoice.HasDeclaredAmounts())
-            {
-                <label for="bt120" class="form-label">@Loc["ExemptionReason"]</label>
-                <DraftText id="bt120" class="form-control mb-3" @bind-Value="Invoice.ExemptionReason" />
-                <ValidationMessage For="@(() => Invoice.ExemptionReason)" />
-            }
-        </fieldset>
         <div class="mb-3">
             <label for="bt1" class="form-label">@Loc["InvoiceId"]</label>
             <DraftText class="form-control" id="bt1" aria-describedby="bt1desc" @bind-Value="Invoice.Id" />
-            <small id="bt1desc" class="@descClass">@Loc["BT-1"]</small>
+            <small id="bt1desc" class="@descClass">@Loc["BT-1"].WithSpecId()</small>
             <div>
                 <ValidationMessage For="@(() => Invoice.Id)" />
             </div>
@@ -67,7 +29,7 @@
         <div class="mb-3">
             <label for="bt2" class="form-label">@Loc["Issue Date"]</label>
             <InputDate class="form-control" id="bt2" aria-describedby="bt2desc" @bind-Value="Invoice.IssueDate" />
-            <small id="bt2desc" class="@descClass">@Loc["BT-2"]</small>
+            <small id="bt2desc" class="@descClass">@Loc["BT-2"].WithSpecId()</small>
             <div>
                 <ValidationMessage For="@(() => Invoice.IssueDate)" />
             </div>
@@ -75,7 +37,7 @@
         <div class="mb-3">
             <label for="bt9" class="form-label">@Loc["Due Date"]</label>
             <InputDate class="form-control" id="bt9" aria-describedby="bt9desc" @bind-Value="Invoice.DueDate" />
-            <small id="bt9desc" class="@descClass">@Loc["BT-9"]</small>
+            <small id="bt9desc" class="@descClass">@Loc["BT-9"].WithSpecId()</small>
             <div>
                 <ValidationMessage For="@(() => Invoice.DueDate)" />
             </div>
@@ -88,21 +50,13 @@
                     <button type="button" class="btn btn-sm btn-outline-light ms-1" @onclick="@(() => RequestCodeList(nameof(Invoice.InvoiceTypeCode), "UNTDID_1001"))">@Loc["Pick"]</button>
                 </div>
                 <small id="bt3desc" class="@descClass">
-                    @Loc["BT-3"] - UNTDID 1001
+                    @Loc["BT-3"].WithSpecId() - UNTDID 1001
                 </small>
                 <div>
                     <ValidationMessage For="@(() => Invoice.InvoiceTypeCode)" />
                 </div>
             </div>
         </fieldset>
-        <div class="mb-3">
-            <label for="bg1" class="form-label">@Loc["Note"]</label>
-            <DraftTextArea class="form-control" id="bg1" aria-describedby="bg1desc" @bind-Value="Invoice.Note" />
-            <small id="bg1desc" class="@descClass">@Loc["BG-1"]</small>
-            <div>
-                <ValidationMessage For="@(() => Invoice.Note)" />
-            </div>
-        </div>
         <fieldset disabled="@Invoice.HasDeclaredAmounts()">
             <div class="mb-3">
                 <label for="bt5" class="form-label">@Loc["Currency"]</label>
@@ -111,7 +65,7 @@
                     <button type="button" class="btn btn-sm btn-outline-light ms-1" @onclick="@(() => RequestCodeList(nameof(Invoice.DocumentCurrencyCode), "Currency_Codes"))">@Loc["Pick"]</button>
                 </div>
                 <small id="bt5desc" class="@descClass">
-                    @Loc["BT-5"]
+                    @Loc["BT-5"].WithSpecId()
                 </small>
                 <div>
                     <ValidationMessage For="@(() => Invoice.DocumentCurrencyCode)" />
@@ -121,11 +75,67 @@
         <div class="mb-3">
             <label for="bt20" class="form-label">@Loc["Terms"]</label>
             <DraftTextArea class="form-control" id="bt20" aria-describedby="bt20desc" @bind-Value="Invoice.PaymentTermsNote" />
-            <small id="bt20desc" class="@descClass">@Loc["BT-20"]</small>
+            <small id="bt20desc" class="@descClass">@Loc["BT-20"].WithSpecId()</small>
             <div>
                 <ValidationMessage For="@(() => Invoice.PaymentTermsNote)" />
             </div>
         </div>
+        <SpecGroup Description='@Loc["BG-1"]'>
+            <div class="mb-3">
+                <label for="bg1" class="form-label">@Loc["Note"]</label>
+                <DraftTextArea class="form-control" id="bg1" aria-describedby="bg1desc" @bind-Value="Invoice.Note" />
+                <small id="bg1desc" class="@descClass">@Loc["BT-22"].WithSpecId()</small>
+                <div>
+                    <ValidationMessage For="@(() => Invoice.Note)" />
+                </div>
+            </div>
+        </SpecGroup>
+        <fieldset disabled="@Invoice.HasDeclaredAmounts()">
+            <SpecGroup Description='@Loc["BG-30"]'>
+                <div class="mb-3">
+                    <label for="gtax" class="form-label">@Loc["Tax Category"]</label>
+                    <div class="input-group">
+                        <DraftText class="form-control" id="gtax" aria-describedby="gtaxdesc" @bind-Value="Invoice.GlobalTaxCategory" />
+                        <button type="button" class="btn btn-sm btn-outline-light ms-1" @onclick="@(() => RequestCodeList(nameof(Invoice.GlobalTaxCategory), "UNTDID_5305"))">@Loc["Pick"]</button>
+                    </div>
+                    <small id="gtaxdesc" class="@descClass">
+                        @Loc["BT-151"].WithSpecId() - UNTDID 5305
+                    </small>
+                    <div>
+                        <ValidationMessage For="@(() => Invoice.GlobalTaxCategory)" />
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="taxscheme" class="form-label">@Loc["Tax Scheme"]</label>
+                    <DraftText class="form-control" id="taxscheme" aria-describedby="taxschemedesc" @bind-Value="Invoice.GlobalTaxScheme" />
+                    <small id="taxschemedesc" class="@descClass">@Loc["GlobalTaxScheme"]</small>
+                    <div>
+                        <ValidationMessage For="@(() => Invoice.GlobalTaxScheme)" />
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="tax" class="form-label">@Loc["TaxRate"]</label>
+                    <DraftNumber Maximum="100" class="form-control" id="tax" aria-describedby="taxdesc"
+                                 ParsingErrorMessage='@Loc["InvalidVatRate"]'
+                                 @bind-Value="Invoice.GlobalTax" @bind-InvalidText="Draft.InvalidTax" />
+                    <small id="taxdesc" class="@descClass">@Loc["BT-152"].WithSpecId()</small>
+                    <div>
+                        <ValidationMessage For="@(() => Invoice.GlobalTax)" />
+                    </div>
+                </div>
+            </SpecGroup>
+            @if (Invoice.GlobalTaxCategory == "E" && !Invoice.HasDeclaredAmounts())
+            {
+                <SpecGroup Description='@Loc["BG-23"]'>
+                    <div class="mb-3">
+                        <label for="bt120" class="form-label">@Loc["ExemptionReason"]</label>
+                        <DraftText id="bt120" class="form-control" aria-describedby="bt120desc" @bind-Value="Invoice.ExemptionReason" />
+                        <small id="bt120desc" class="@descClass">@Loc["BT-120"].WithSpecId()</small>
+                        <ValidationMessage For="@(() => Invoice.ExemptionReason)" />
+                    </div>
+                </SpecGroup>
+            }
+        </fieldset>
     </EditForm>
 </div>
 

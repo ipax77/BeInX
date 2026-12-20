@@ -20,6 +20,16 @@ The two EN16931 releases use different local bundles (Factur-X 1.07.3 and 1.10.0
 - Hybrid PDFs carry the exact exported UTF-8 CII as `factur-x.xml` with an Alternative relationship and Factur-X EN 16931 XMP metadata. Older attachment names remain readable. Validate PDF/A-3b separately with veraPDF.
 - The first finalization records the XML bytes and their SHA-1 hash. For new hybrid PDFs these are the embedded CII bytes. For XML, ZIP and plain PDF these are UBL bytes after optional PDF embedding. Re-export preserves existing archives, including older UBL archives for hybrid PDFs.
 
+## Reviewing an import
+
+Choose a file up to 5 MiB or paste XML or BeInX JSON. Supported XML includes XRechnung UBL and ZUGFeRD EN 16931. A PDF must contain a supported invoice attachment. A scan or ordinary PDF without invoice XML cannot supply invoice data.
+
+The summary shows whether BeInX can import the invoice. Expand **Validation details** for the original messages, rule identifiers and XML paths. A valid invoice can still use fields that BeInX cannot edit. An unavailable ZUGFeRD preview alone does not block importing UBL.
+
+For hybrid PDFs, BeInX compares the selected XML with searchable PDF text locally. Review any values the checker could not find, including the amount due and payment details. Formatting and missing text can cause warnings. A value found elsewhere on the page can pass the check, so a clean result cannot guarantee that the two versions agree.
+
+If there are warnings or the comparison is unavailable, check the original invoice and confirm before importing the XML. Changing the file or source version clears confirmation. Invalid XML stays blocked. Standalone XML and JSON do not need PDF confirmation.
+
 ## Preserving imported UBL
 
 The UBL mapper carries fields beyond the editor’s controls. Examples include preceding invoice references (BG-3, optional BT-26), parties and delivery (BG-10–15), additional payment instructions, cards and direct debit (BG-16–19), external documents (BG-24), line classifications (BT-158) and attributes (BG-32). BeInX does not offer authoring controls or guarantee cross-format conversion for these fields. Payment means text (BT-82) and remittance information (BT-83) have different meanings. Invoice and line object identifiers (BT-18 and BT-128) are separate from embedded supporting documents (BT-125).

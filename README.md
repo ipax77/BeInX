@@ -40,6 +40,7 @@ See the [storage and recovery guide](docs/storage-and-recovery.md) for draft rec
 * New invoices support **one VAT category** and **credit transfer** (30 or 58). Enter the account identifier and use the account name field for the account holder. Review older entries previously labelled “Bank Name”.
 * For exempt invoices choose category `E`, enter 0% and supply the exemption reason. The existing `S` and 0% combination retains the German small-business default. Incomplete invoices can be recovered through autosave. Saving checks the date, parties, lines and amounts.
 * **Settings → Export Options** defaults to ZUGFeRD 2.3.3 EN16931. Select 2.6 to use its rules for ZUGFeRD PDF export, editor preview and validation. When importing XML or PDF, choose the sender’s release if prompted. Both versions use the same XML identifier.
+* **Import** accepts XRechnung UBL, ZUGFeRD EN 16931, BeInX JSON and PDFs with embedded invoice XML. [Review the validation summary](docs/zugferd-validation.md#reviewing-an-import) and confirm any PDF warnings before importing.
 * Imported XML is retained inside invoice JSON and backups to preserve fields outside the editor. These files can contain the original values and attachments even after edits. Share the intended export instead of the working JSON.
 * PDF output is designed for **time-based services** in EUR with one hourly rate (HUR). BeInX disables unsupported PDF and ZUGFeRD conversions, including multiple VAT groups, adjustments, prepayments and rounding. Select XML in Settings to export supported UBL data without a PDF.
 * When an invoice includes declared totals, the editor locks its lines, type, currency and tax settings. You can change the buyer reference or first note and keep the declared breakdown, other notes and balance. Copying keeps the parties, VAT defaults and a single selected bank transfer account. The new draft starts without references or lines. You can preview an empty EUR draft with zero totals. Check the account, enter a new buyer reference and add lines before exporting.
@@ -96,7 +97,19 @@ and the app’s sample use an EPC example account for scanning only.
 
 # Change Log
 
-<details open="open"><summary>v0.7.1</summary>
+<details open="open"><summary>v0.7.2</summary>
+
+>- [Review validation results](docs/zugferd-validation.md#reviewing-an-import) before importing an invoice. Expand **Validation details** to see messages, rule IDs and XML paths.
+>- Check values from embedded invoice XML against searchable PDF text locally. If the comparison raises warnings or is unavailable, review the PDF and confirm before importing.
+>- Show the buyer reference (BT-10) in all three PDF layouts.
+>- Show business term (BT) and group (BG) IDs in field descriptions and section headings.
+>- Search the address scheme list when entering a buyer’s or seller’s electronic address.
+>- Accept a comma or a period as the decimal separator for VAT rates, quantities, prices and invoice amount filters.
+>- Update miPDFlib to v1.11.0.
+
+</details>
+
+<details><summary>v0.7.1</summary>
 
 >- Choose **Classic** (default), **Minimal** or **Studio** in Settings. Preview each PDF layout, toggle page numbers and customize Studio’s banner color and wave pattern.
 >- Add an optional seller subtitle and bank name to invoice PDFs. Enter the bank name separately from the account holder.

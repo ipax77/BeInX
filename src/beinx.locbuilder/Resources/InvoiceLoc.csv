@@ -20,7 +20,7 @@ BT-42;Telephone number of the contact person or contact point. ;Telefonnummer de
 BT-43;An email address of the contact person or contact point. ;Eine E-Mail-Adresse des Ansprechpartners oder der Kontaktstelle.;Una dirección de correo electrónico de la persona de contacto o del punto de contacto. ;Une adresse e-mail de la personne de contact ou du point de contact. 
 BT-81;The expected or used means of payment expressed as a code.;Das als Code ausgedrückte erwartete oder genutzte Zahlungsmittel.;El medio de pago esperado o utilizado expresado como un código.;Le moyen de paiement prévu ou utilisé, exprimé sous forme de code.
 BT-118;VAT category in the tax breakdown (BG-23).;Umsatzsteuerkategorie der Steueraufschlüsselung (BG-23).;Categoría de IVA en el desglose fiscal (BG-23).;Catégorie de TVA dans la ventilation fiscale (BG-23).
-BT-118-global;Default VAT category for new lines (BT-151). Imported line categories take priority.;Standardkategorie für neue Positionen (BT-151). Importierte Positionskategorien haben Vorrang.;Categoría de IVA predeterminada para líneas nuevas (BT-151). Prevalecen las categorías importadas.;Catégorie de TVA par défaut des nouvelles lignes (BT-151). Les catégories importées sont prioritaires.
+BT-151;Default VAT category for new lines. Imported line categories take priority.;Standardkategorie für neue Positionen. Importierte Positionskategorien haben Vorrang.;Categoría de IVA predeterminada para líneas nuevas. Prevalecen las categorías importadas.;Catégorie de TVA par défaut des nouvelles lignes. Les catégories importées sont prioritaires.
 BT-119;VAT rate in the tax breakdown (BG-23).;Steuersatz in der Steueraufschlüsselung (BG-23).;Tipo de IVA en el desglose fiscal (BG-23).;Taux de TVA dans la ventilation fiscale (BG-23).
 BT-127;A text note containing unstructured information relevant to the invoice line item.;Ein Textvermerk, der unstrukturierte Informationen enthält, die für die Rechnungsposition maßgeblich sind.;Una nota de texto que contiene información no estructurada relevante para la línea de factura.;Une note textuelle contenant des informations non structurées pertinentes pour la ligne de facture.
 BT-128;An identifier provided by the seller for an item to which the invoice line refers.;Eine vom Verkäufer angegebene Kennung für ein Objekt, auf das sich die Rechnungsposition bezieht.;Un identificador proporcionado por el vendedor para un objeto al que se refiere la línea de factura.;Un identifiant fourni par le vendeur pour un objet auquel se réfère la ligne de facture.
@@ -39,10 +39,26 @@ BT-156;Buyer's identifier for the item. (Optional);Käufer-Kennung des Postens. 
 BT-157;Standard identifier for the item. (Optional);Standard-Kennung des Postens. (Optional);Identificador estándar del artículo. (Opcional);Identifiant standard de l'article. (Optionnel)
 BT-160;"The name of the item's property, such as ""Color.""";"Der Name der Eigenschaft des Postens, wie z. B. ""Farbe"".";"El nombre de la propiedad del artículo, como ""Color.""";"Le nom de la propriété de l'article, comme ""Couleur."""
 BT-161;"The value of the item's property, such as ""red.""";"Der Wert der Eigenschaft des Postens, wie z. B. ""rot"".";"El valor de la propiedad del artículo, como ""rojo.""";"La valeur de la propriété de l'article, comme ""rouge."""
-BG-1;First invoice note with optional subject (BT-21) and text (BT-22). Additional notes are preserved.;Erste Rechnungsnotiz mit optionalem Betreff (BT-21) und Text (BT-22). Weitere Notizen bleiben erhalten.;Primera nota con asunto opcional (BT-21) y texto (BT-22). Se conservan las demás notas.;Première note avec objet facultatif (BT-21) et texte (BT-22). Les autres notes sont conservées.
+BG-1;Invoice note;Rechnungsnotiz;Nota de factura;Note de facture
+BG-4;Seller;Verkäufer;Vendedor;Vendeur
+BG-5;Seller postal address;Postanschrift des Verkäufers;Dirección postal del vendedor;Adresse postale du vendeur
+BG-6;Seller contact;Verkäuferkontakt;Contacto del vendedor;Contact du vendeur
+BG-7;Buyer;Käufer;Comprador;Acheteur
+BG-8;Buyer postal address;Postanschrift des Käufers;Dirección postal del comprador;Adresse postale de l’acheteur
+BG-9;Buyer contact;Käuferkontakt;Contacto del comprador;Contact de l’acheteur
+BG-16;Payment instructions;Zahlungsanweisungen;Instrucciones de pago;Instructions de paiement
+BG-17;Credit transfer;Überweisung;Transferencia bancaria;Virement bancaire
+BG-23;VAT breakdown;Umsatzsteueraufschlüsselung;Desglose del IVA;Ventilation de la TVA
+BG-25;Invoice line;Rechnungsposition;Línea de factura;Ligne de facture
+BG-26;Invoice line period;Leistungszeitraum der Position;Período de la línea de factura;Période de la ligne de facture
+BG-29;Price details;Preisangaben;Detalles del precio;Détail du prix
+BG-30;VAT defaults for new lines;Umsatzsteuervorgaben für neue Positionen;IVA predeterminado para nuevas líneas;TVA par défaut des nouvelles lignes
+BG-31;Item information;Artikelinformationen;Información del artículo;Informations sur l’article
+BT-120;Explain why this sale is exempt from VAT.;Geben Sie den Grund für die Umsatzsteuerbefreiung an.;Indique el motivo de la exención del IVA.;Indiquez le motif de l’exonération de TVA.
+BT-22;First invoice note with optional subject (BT-21) and text. Additional notes are preserved.;Erste Rechnungsnotiz mit optionalem Betreff (BT-21) und Text. Weitere Notizen bleiben erhalten.;Primera nota con asunto opcional (BT-21) y texto. Se conservan las demás notas.;Première note avec objet facultatif (BT-21) et texte. Les autres notes sont conservées.
 GlobalTaxScheme;Default tax scheme for new lines, usually VAT.;Standardsteuersystem für neue Positionen, üblicherweise VAT.;Esquema fiscal predeterminado para líneas nuevas, normalmente VAT.;Régime fiscal par défaut des nouvelles lignes, généralement VAT.
-GlobalTax;Default VAT rate for new lines (BT-152). UBL applies the small business shortcut only to new invoices with category S at 0%.;Standardsteuersatz für neue Positionen (BT-152). UBL nutzt die Kleinunternehmerregel nur bei neuen Rechnungen mit Kategorie S und 0 %.;Tipo de IVA predeterminado para líneas nuevas (BT-152). UBL aplica la simplificación para pequeñas empresas solo a facturas nuevas de categoría S al 0 %.;Taux de TVA par défaut des nouvelles lignes (BT-152). UBL applique le régime des petites entreprises uniquement aux nouvelles factures de catégorie S à 0 %.
-LID;Auto generated ID;Automatisch generierte ID;ID generada automáticamente;ID généré automatiquement
+BT-152;Default VAT rate for new lines. UBL applies the small business shortcut only to new invoices with category S at 0%.;Standardsteuersatz für neue Positionen. UBL nutzt die Kleinunternehmerregel nur bei neuen Rechnungen mit Kategorie S und 0 %.;Tipo de IVA predeterminado para líneas nuevas. UBL aplica la simplificación para pequeñas empresas solo a facturas nuevas de categoría S al 0 %.;Taux de TVA par défaut des nouvelles lignes. UBL applique le régime des petites entreprises uniquement aux nouvelles factures de catégorie S à 0 %.
+BT-126;Auto generated ID;Automatisch generierte ID;ID generada automáticamente;ID généré automatiquement
 Dashboard;Dashboard;Dashboard;Panel de control;Tableau de bord
 Invoice;Invoice;Rechnung;Factura;Facture
 Invoices;Invoices;Rechnungen;Facturas;Factures
@@ -101,7 +117,36 @@ Edit;Edit;Bearbeiten;Editar;Modifier
 Remove;Remove;Entfernen;Eliminar;Supprimer
 Validation;Validation;Validierung;Validación;Validation
 LineImpDesc;Paste your time tracking data in the following tab-separated format (TSV). Each line should include:;Fügen Sie Ihre Zeiterfassungsdaten im folgenden tabulatorgetrennten Format (TSV) ein. Jede Zeile sollte enthalten:;Pegue sus datos de seguimiento de tiempo en el siguiente formato separado por tabulaciones (TSV). Cada línea debe incluir:;Collez vos données de suivi du temps au format suivant, séparé par des tabulations (TSV). Chaque ligne doit inclure :
-ImpDesc;Copy Paste the xml text here or select file;Kopieren Sie den XML-Text hierher oder wählen Sie eine Datei aus;Copie y pegue el texto XML aquí o seleccione un archivo;Copiez-collez le texte XML ici ou sélectionnez un fichier
+UBL-CR-520;Remove the start time from the invoice line period. Keep the date.;Entfernen Sie die Startzeit aus dem Leistungszeitraum der Position. Behalten Sie das Datum bei.;Quite la hora de inicio del período de la línea. Conserve la fecha.;Retirez l’heure de début de la période de la ligne. Conservez la date.
+UBL-CR-521;Remove the end time from the invoice line period. Keep the date.;Entfernen Sie die Endzeit aus dem Leistungszeitraum der Position. Behalten Sie das Datum bei.;Quite la hora de fin del período de la línea. Conserve la fecha.;Retirez l’heure de fin de la période de la ligne. Conservez la date.
+BR-CO-16;Check the amount due against the invoice total, payments and rounding.;Prüfen Sie den Zahlbetrag anhand von Rechnungsbetrag, Zahlungen und Rundung.;Revise el importe pendiente según el total, los pagos y el redondeo.;Vérifiez le montant dû en tenant compte du total, des paiements et de l’arrondi.
+ImportTitle;Import invoice;Rechnung importieren;Importar factura;Importer une facture
+ImpDesc;XRechnung UBL or ZUGFeRD EN 16931;XRechnung UBL oder ZUGFeRD EN 16931;XRechnung UBL o ZUGFeRD EN 16931;XRechnung UBL ou ZUGFeRD EN 16931
+ImportPdfHint;ZUGFeRD or Factur-X with embedded invoice XML;ZUGFeRD oder Factur-X mit eingebetteter Rechnungs-XML;ZUGFeRD o Factur-X con XML de factura incrustado;ZUGFeRD ou Factur-X avec facture XML intégrée
+ImportJsonHint;BeInX invoice;BeInX-Rechnung;Factura de BeInX;Facture BeInX
+ImportFile;Choose a file (up to 5 MiB);Datei auswählen (bis 5 MiB);Seleccionar archivo (hasta 5 MiB);Choisir un fichier (5 Mio maximum)
+ImportPaste;Or paste XML or BeInX JSON;Oder XML oder BeInX-JSON einfügen;O pegue XML o JSON de BeInX;Ou collez du XML ou du JSON BeInX
+ImportUnsupported;Choose an XML, PDF or BeInX JSON file.;Wählen Sie eine XML-, PDF- oder BeInX-JSON-Datei.;Seleccione un archivo XML, PDF o JSON de BeInX.;Choisissez un fichier XML, PDF ou JSON BeInX.
+ImportTooLarge;This file exceeds 5 MiB. Choose a smaller file.;Diese Datei ist größer als 5 MiB. Wählen Sie eine kleinere Datei.;El archivo supera los 5 MiB. Elija uno más pequeño.;Le fichier dépasse 5 Mio. Choisissez un fichier plus petit.
+ImportMissingXml;This PDF has no supported invoice XML. Choose the invoice XML or a hybrid PDF with embedded XML.;Diese PDF enthält keine unterstützte Rechnungs-XML. Wählen Sie die Rechnungs-XML oder eine hybride PDF mit eingebetteter XML.;El PDF no contiene un XML de factura compatible. Elija el XML de la factura o un PDF híbrido con XML incrustado.;Ce PDF ne contient pas de facture XML prise en charge. Choisissez le XML de la facture ou un PDF hybride avec XML intégré.
+ImportUnreadablePdf;Unable to read this PDF or its attachment. Choose a readable PDF or the original XML.;Die PDF oder ihr Anhang ist nicht lesbar. Wählen Sie eine lesbare PDF oder die Original-XML.;No se pudo leer el PDF o su adjunto. Elija un PDF legible o el XML original.;Impossible de lire ce PDF ou sa pièce jointe. Choisissez un PDF lisible ou le XML d’origine.
+ImportInvalidJson;Unable to read this invoice. Use JSON exported by BeInX.;Rechnung nicht lesbar. Verwenden Sie einen JSON-Export aus BeInX.;No se pudo leer la factura. Use un JSON exportado por BeInX.;Facture illisible. Utilisez un fichier JSON exporté par BeInX.
+ImportInvalidXml;Unable to read this invoice XML. Choose XRechnung UBL or ZUGFeRD EN 16931.;Rechnungs-XML nicht lesbar. Wählen Sie XRechnung UBL oder ZUGFeRD EN 16931.;No se pudo leer el XML. Elija XRechnung UBL o ZUGFeRD EN 16931.;XML de facture illisible. Choisissez XRechnung UBL ou ZUGFeRD EN 16931.
+ImportReady;Ready to import;Bereit zum Import;Lista para importar;Prête à importer
+ImportBlocked;Import blocked;Import gesperrt;Importación bloqueada;Importation bloquée
+ImportReview;Review PDF warnings;PDF-Warnungen prüfen;Revise las advertencias del PDF;Vérifiez les avertissements du PDF
+ImportCompared;The PDF check found all the values it looked for.;Alle geprüften Werte wurden im PDF-Text gefunden.;Se encontraron todos los valores comprobados en el PDF.;Toutes les valeurs vérifiées ont été trouvées dans le PDF.
+ImportNotFound;We could not find these XML values in the PDF text. Check the original invoice.;Diese XML-Werte wurden im PDF-Text nicht gefunden. Prüfen Sie die Originalrechnung.;No se encontraron estos valores XML en el texto del PDF. Revise la factura original.;Ces valeurs XML sont introuvables dans le texte du PDF. Vérifiez la facture d’origine.
+ImportUnavailable;PDF comparison unavailable;PDF-Vergleich nicht möglich;Comparación de PDF no disponible;Comparaison du PDF indisponible
+ImportUnavailableHint;BeInX could read the XML but could not compare it with this PDF. Review the invoice before importing.;BeInX konnte die XML lesen, aber nicht mit dieser PDF vergleichen. Prüfen Sie die Rechnung vor dem Import.;BeInX pudo leer el XML, pero no compararlo con el PDF. Revise la factura antes de importarla.;BeInX a pu lire le XML mais pas le comparer au PDF. Vérifiez la facture avant l’importation.
+ImportConfirm;I reviewed the warnings and agree to import the XML.;Ich habe die Warnungen geprüft und möchte die XML importieren.;He revisado las advertencias y acepto importar el XML.;J’ai vérifié les avertissements et j’accepte d’importer le XML.
+ImportConfirmUnavailable;I reviewed the invoice and agree to import the XML without a PDF comparison.;Ich habe die Rechnung geprüft und möchte die XML ohne PDF-Vergleich importieren.;He revisado la factura y acepto importar el XML sin compararlo con el PDF.;J’ai vérifié la facture et j’accepte d’importer le XML sans comparaison avec le PDF.
+ImportDetails;Validation details;Prüfdetails;Detalles de validación;Détails de validation
+ImportSellerVat;Seller VAT ID;USt-IdNr. des Verkäufers;NIF-IVA del vendedor;Numéro de TVA du vendeur
+ImportPaymentReference;Payment reference;Zahlungsreferenz;Referencia de pago;Référence de paiement
+ImportVatAmount;VAT amount;Umsatzsteuerbetrag;Importe del IVA;Montant de TVA
+ImportNoPreview;ZUGFeRD preview unavailable. You can still import the original invoice.;Keine ZUGFeRD-Vorschau verfügbar. Der Import der Originalrechnung ist weiterhin möglich.;Vista previa de ZUGFeRD no disponible. Puede importar la factura original.;Aperçu ZUGFeRD indisponible. Vous pouvez importer la facture d’origine.
+No invoice to import.;No invoice to import.;Keine Rechnung zum Importieren.;No hay factura para importar.;Aucune facture à importer.
 ValFailed;Invoice validation failed. Check the structure, fields and business rules below.;Rechnungsprüfung fehlgeschlagen. Struktur, Felder und Geschäftsregeln unten prüfen.;Error de validación. Revise la estructura, los campos y las reglas de negocio.;Échec de la validation. Vérifiez la structure, les champs et les règles métier ci-dessous.
 ParseFailed;Failed to parse XML.;XML konnte nicht geparst werden.;No se pudo analizar el XML.;Échec de l’analyse du XML.
 Delete;Delete;Löschen;Eliminar;Supprimer
@@ -133,7 +178,7 @@ Embed PDF;Embed PDF;PDF einbetten;In PDF einbetten;Intégrer le PDF
 EmbedPDF;Embed invoice as PDF in the XML document.;Rechnung als PDF im XML-Dokument einbetten.;Incluir la factura como PDF en el documento XML.;Intégrer la facture en PDF dans le document XML.
 Validate XML;Validate XML;XML validieren;Validar XML;Valider XML
 ValidateXML;Validate locally before export. ZUGFeRD 2.6 always requires local validation.;Vor Export lokal prüfen. ZUGFeRD 2.6 wird immer lokal geprüft.;Validar localmente antes de exportar. ZUGFeRD 2.6 siempre se valida localmente.;Valider localement avant l’export. ZUGFeRD 2.6 est toujours validé localement.
-ExemptionReason;VAT exemption reason (BT-120);Grund der Steuerbefreiung (BT-120);Motivo de exención del IVA (BT-120);Motif d’exonération de TVA (BT-120)
+ExemptionReason;VAT exemption reason;Grund der Steuerbefreiung;Motivo de exención del IVA;Motif d’exonération de TVA
 PdfLayout;PDF layout;PDF-Layout;Diseño del PDF;Mise en page du PDF
 PdfLayoutPreview;Preview selected layout;Ausgewähltes Layout ansehen;Vista previa del diseño seleccionado;Aperçu de la mise en page sélectionnée
 PdfMinimal;Minimal – Time columns;Minimal – Zeitspalten;Minimal – Columnas de horas;Minimal – Horaires en colonnes
@@ -356,6 +401,9 @@ Buyer Reference;Buyer reference;Käuferreferenz;Referencia del comprador;Référ
 Payment Code;Payment code;Zahlungsart;Código de pago;Code de paiement
 Tax Category;VAT category;Steuerkategorie;Categoría de IVA;Catégorie de TVA
 Tax Scheme;Tax scheme;Steuersystem;Régimen fiscal;Régime fiscal
+InvalidLineNumber;Enter a nonnegative number with up to two decimal places.;Geben Sie eine Zahl ab 0 mit bis zu zwei Nachkommastellen ein.;Introduzca un número igual o mayor que cero con un máximo de dos decimales.;Saisissez un nombre positif ou nul avec deux décimales au maximum.
+InvalidAmountFilter;Enter an amount with up to two decimal places.;Geben Sie einen Betrag mit bis zu zwei Nachkommastellen ein.;Introduzca un importe con un máximo de dos decimales.;Saisissez un montant avec deux décimales au maximum.
+InvalidVatRate;Enter a VAT rate from 0 to 100, for example 7.5.;Geben Sie einen Steuersatz von 0 bis 100 ein, z. B. 7,5.;Introduzca un tipo de IVA de 0 a 100, por ejemplo 7,5.;Saisissez un taux de TVA de 0 à 100, par exemple 7,5.
 TaxRate;VAT rate (%);Steuersatz (%);Tipo de IVA (%);Taux de TVA (%)
 InvoiceId;Invoice number;Rechnungsnummer;Número de factura;Numéro de facture
 InvoiceType;Invoice type;Rechnungstyp;Tipo de factura;Type de facture

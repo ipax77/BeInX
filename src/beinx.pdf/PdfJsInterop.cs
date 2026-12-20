@@ -48,6 +48,9 @@ public sealed class PdfJsInterop(IJSRuntime jsRuntime, NavigationManager nav) : 
 
     public ValueTask<string?> GetXmlString(byte[] pdfBytes) => ValueTask.FromResult(InvoiceAttachment.Read(pdfBytes));
 
+    public ValueTask<PdfInvoiceInspection> InspectInvoice(byte[] pdfBytes) =>
+        ValueTask.FromResult(InvoiceAttachment.Inspect(pdfBytes));
+
     public async ValueTask DisposeAsync()
     {
         if (preview.IsValueCreated) await (await preview.Value).DisposeAsync();

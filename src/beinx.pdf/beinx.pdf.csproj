@@ -9,7 +9,7 @@
     <SupportedPlatform Include="browser" />
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.*" />
     <ProjectReference Include="../beinx.shared/beinx.shared.csproj" />
-    <PackageReference Condition="'$(MiPdfProject)' == ''" Include="miPDFlib" Version="[1.9.0-wasm.1]" />
+    <PackageReference Condition="'$(MiPdfProject)' == ''" Include="miPDFlib" Version="[1.11.0]" />
     <ProjectReference Condition="'$(MiPdfProject)' != ''" Include="$(MiPdfProject)" />
   </ItemGroup>
 

@@ -121,8 +121,8 @@
   <data name="BT-118" xml:space="preserve">
     <value>Catégorie de TVA dans la ventilation fiscale (BG-23).</value>
   </data>
-  <data name="BT-118-global" xml:space="preserve">
-    <value>Catégorie de TVA par défaut des nouvelles lignes (BT-151). Les catégories importées sont prioritaires.</value>
+  <data name="BT-151" xml:space="preserve">
+    <value>Catégorie de TVA par défaut des nouvelles lignes. Les catégories importées sont prioritaires.</value>
   </data>
   <data name="BT-119" xml:space="preserve">
     <value>Taux de TVA dans la ventilation fiscale (BG-23).</value>
@@ -179,15 +179,63 @@
     <value>La valeur de la propriété de l'article, comme "rouge."</value>
   </data>
   <data name="BG-1" xml:space="preserve">
-    <value>Première note avec objet facultatif (BT-21) et texte (BT-22). Les autres notes sont conservées.</value>
+    <value>Note de facture</value>
+  </data>
+  <data name="BG-4" xml:space="preserve">
+    <value>Vendeur</value>
+  </data>
+  <data name="BG-5" xml:space="preserve">
+    <value>Adresse postale du vendeur</value>
+  </data>
+  <data name="BG-6" xml:space="preserve">
+    <value>Contact du vendeur</value>
+  </data>
+  <data name="BG-7" xml:space="preserve">
+    <value>Acheteur</value>
+  </data>
+  <data name="BG-8" xml:space="preserve">
+    <value>Adresse postale de l’acheteur</value>
+  </data>
+  <data name="BG-9" xml:space="preserve">
+    <value>Contact de l’acheteur</value>
+  </data>
+  <data name="BG-16" xml:space="preserve">
+    <value>Instructions de paiement</value>
+  </data>
+  <data name="BG-17" xml:space="preserve">
+    <value>Virement bancaire</value>
+  </data>
+  <data name="BG-23" xml:space="preserve">
+    <value>Ventilation de la TVA</value>
+  </data>
+  <data name="BG-25" xml:space="preserve">
+    <value>Ligne de facture</value>
+  </data>
+  <data name="BG-26" xml:space="preserve">
+    <value>Période de la ligne de facture</value>
+  </data>
+  <data name="BG-29" xml:space="preserve">
+    <value>Détail du prix</value>
+  </data>
+  <data name="BG-30" xml:space="preserve">
+    <value>TVA par défaut des nouvelles lignes</value>
+  </data>
+  <data name="BG-31" xml:space="preserve">
+    <value>Informations sur l’article</value>
+  </data>
+  <data name="BT-120" xml:space="preserve">
+    <value>Indiquez le motif de l’exonération de TVA.</value>
+  </data>
+  <data name="BT-22" xml:space="preserve">
+    <value>Première note avec objet facultatif (BT-21) et texte. Les autres notes sont conservées.</value>
   </data>
   <data name="GlobalTaxScheme" xml:space="preserve">
     <value>Régime fiscal par défaut des nouvelles lignes, généralement VAT.</value>
   </data>
-  <data name="GlobalTax" xml:space="preserve">
-    <value>Taux de TVA par défaut des nouvelles lignes (BT-152). UBL applique le régime des petites entreprises uniquement aux nouvelles factures de catégorie S à 0 %.</value>
+  <data name="BT-152" xml:space="preserve">
+    <value>Taux de TVA par défaut des nouvelles lignes. UBL applique le régime des petites entreprises uniquement aux nouvelles factures de catégorie S à 0 %.</value>
   </data>
-  <data name="LID" xml:space="preserve">
+  <data name="BT-126" xml:space="preserve">
     <value>ID généré automatiquement</value>
   </data>
   <data name="Dashboard" xml:space="preserve">
@@ -364,8 +412,95 @@
   <data name="LineImpDesc" xml:space="preserve">
     <value>Collez vos données de suivi du temps au format suivant, séparé par des tabulations (TSV). Chaque ligne doit inclure :</value>
   </data>
+  <data name="UBL-CR-520" xml:space="preserve">
+    <value>Retirez l’heure de début de la période de la ligne. Conservez la date.</value>
+  </data>
+  <data name="UBL-CR-521" xml:space="preserve">
+    <value>Retirez l’heure de fin de la période de la ligne. Conservez la date.</value>
+  </data>
+  <data name="BR-CO-16" xml:space="preserve">
+    <value>Vérifiez le montant dû en tenant compte du total, des paiements et de l’arrondi.</value>
+  </data>
+  <data name="ImportTitle" xml:space="preserve">
+    <value>Importer une facture</value>
+  </data>
   <data name="ImpDesc" xml:space="preserve">
-    <value>Copiez-collez le texte XML ici ou sélectionnez un fichier</value>
+    <value>XRechnung UBL ou ZUGFeRD EN 16931</value>
+  </data>
+  <data name="ImportPdfHint" xml:space="preserve">
+    <value>ZUGFeRD ou Factur-X avec facture XML intégrée</value>
+  </data>
+  <data name="ImportJsonHint" xml:space="preserve">
+    <value>Facture BeInX</value>
+  </data>
+  <data name="ImportFile" xml:space="preserve">
+    <value>Choisir un fichier (5 Mio maximum)</value>
+  </data>
+  <data name="ImportPaste" xml:space="preserve">
+    <value>Ou collez du XML ou du JSON BeInX</value>
+  </data>
+  <data name="ImportUnsupported" xml:space="preserve">
+    <value>Choisissez un fichier XML, PDF ou JSON BeInX.</value>
+  </data>
+  <data name="ImportTooLarge" xml:space="preserve">
+    <value>Le fichier dépasse 5 Mio. Choisissez un fichier plus petit.</value>
+  </data>
+  <data name="ImportMissingXml" xml:space="preserve">
+    <value>Ce PDF ne contient pas de facture XML prise en charge. Choisissez le XML de la facture ou un PDF hybride avec XML intégré.</value>
+  </data>
+  <data name="ImportUnreadablePdf" xml:space="preserve">
+    <value>Impossible de lire ce PDF ou sa pièce jointe. Choisissez un PDF lisible ou le XML d’origine.</value>
+  </data>
+  <data name="ImportInvalidJson" xml:space="preserve">
+    <value>Facture illisible. Utilisez un fichier JSON exporté par BeInX.</value>
+  </data>
+  <data name="ImportInvalidXml" xml:space="preserve">
+    <value>XML de facture illisible. Choisissez XRechnung UBL ou ZUGFeRD EN 16931.</value>
+  </data>
+  <data name="ImportReady" xml:space="preserve">
+    <value>Prête à importer</value>
+  </data>
+  <data name="ImportBlocked" xml:space="preserve">
+    <value>Importation bloquée</value>
+  </data>
+  <data name="ImportReview" xml:space="preserve">
+    <value>Vérifiez les avertissements du PDF</value>
+  </data>
+  <data name="ImportCompared" xml:space="preserve">
+    <value>Toutes les valeurs vérifiées ont été trouvées dans le PDF.</value>
+  </data>
+  <data name="ImportNotFound" xml:space="preserve">
+    <value>Ces valeurs XML sont introuvables dans le texte du PDF. Vérifiez la facture d’origine.</value>
+  </data>
+  <data name="ImportUnavailable" xml:space="preserve">
+    <value>Comparaison du PDF indisponible</value>
+  </data>
+  <data name="ImportUnavailableHint" xml:space="preserve">
+    <value>BeInX a pu lire le XML mais pas le comparer au PDF. Vérifiez la facture avant l’importation.</value>
+  </data>
+  <data name="ImportConfirm" xml:space="preserve">
+    <value>J’ai vérifié les avertissements et j’accepte d’importer le XML.</value>
+  </data>
+  <data name="ImportConfirmUnavailable" xml:space="preserve">
+    <value>J’ai vérifié la facture et j’accepte d’importer le XML sans comparaison avec le PDF.</value>
+  </data>
+  <data name="ImportDetails" xml:space="preserve">
+    <value>Détails de validation</value>
+  </data>
+  <data name="ImportSellerVat" xml:space="preserve">
+    <value>Numéro de TVA du vendeur</value>
+  </data>
+  <data name="ImportPaymentReference" xml:space="preserve">
+    <value>Référence de paiement</value>
+  </data>
+  <data name="ImportVatAmount" xml:space="preserve">
+    <value>Montant de TVA</value>
+  </data>
+  <data name="ImportNoPreview" xml:space="preserve">
+    <value>Aperçu ZUGFeRD indisponible. Vous pouvez importer la facture d’origine.</value>
+  </data>
+  <data name="No invoice to import." xml:space="preserve">
+    <value>Aucune facture à importer.</value>
   </data>
   <data name="ValFailed" xml:space="preserve">
     <value>Échec de la validation. Vérifiez la structure, les champs et les règles métier ci-dessous.</value>
@@ -461,7 +596,7 @@
     <value>Valider localement avant l’export. ZUGFeRD 2.6 est toujours validé localement.</value>
   </data>
   <data name="ExemptionReason" xml:space="preserve">
-    <value>Motif d’exonération de TVA (BT-120)</value>
+    <value>Motif d’exonération de TVA</value>
   </data>
   <data name="PdfLayout" xml:space="preserve">
     <value>Mise en page du PDF</value>
@@ -1128,6 +1263,15 @@
   </data>
   <data name="Tax Scheme" xml:space="preserve">
     <value>Régime fiscal</value>
+  </data>
+  <data name="InvalidLineNumber" xml:space="preserve">
+    <value>Saisissez un nombre positif ou nul avec deux décimales au maximum.</value>
+  </data>
+  <data name="InvalidAmountFilter" xml:space="preserve">
+    <value>Saisissez un montant avec deux décimales au maximum.</value>
+  </data>
+  <data name="InvalidVatRate" xml:space="preserve">
+    <value>Saisissez un taux de TVA de 0 à 100, par exemple 7,5.</value>
   </data>
   <data name="TaxRate" xml:space="preserve">
     <value>Taux de TVA (%)</value>

@@ -14,6 +14,7 @@ internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string c
 {
     private const double Margin = 50;
     private readonly InvoiceLabels labels = InvoiceLabels.For(culture);
+    private readonly string? buyerReference = invoice.BuyerParty.BuyerReference?.Trim();
     private readonly string sellerName = invoice.SellerParty.DisplayName().Trim();
     private readonly string[] sellerDetails = SellerDetails(invoice.SellerParty);
 
@@ -106,6 +107,11 @@ internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string c
         page.Canvas.DrawText(text, font, size, x, y, color, right ? TextAlignment.Right : TextAlignment.Left);
     }
 
+    private Paragraph? BuyerReferenceLine(PdfFont valueFont, double after) =>
+        string.IsNullOrEmpty(buyerReference) ? null :
+            Text(labels.BuyerReference + "   ", 10, after: after).SetColor(Muted)
+                .Add(Printable(buyerReference, valueFont), valueFont, 10, Ink);
+
     private void RenderMinimal(PdfDocument pdf, PdfImage? logo)
     {
         using var layout = new LayoutDocument(pdf, PageSize.A4, new Thickness(Margin, 136, Margin, 122));
@@ -115,7 +121,9 @@ internal sealed partial class InvoiceDocument(BlazorInvoiceDto invoice, string c
         layout.Add(Text(labels.Invoice, 16, bold, after: 6));
         foreach (var note in new[] { invoice.Note, amounts.Exemption })
             if (!string.IsNullOrWhiteSpace(note)) layout.Add(Text(note, after: 8));
-        layout.Add(Text($"{labels.Number}: {invoice.Id}", 12, bold, after: 12));
+        var reference = BuyerReferenceLine(bold, after: 10);
+        layout.Add(Text($"{labels.Number}: {invoice.Id}", 12, bold, after: reference == null ? 12 : 4));
+        if (reference != null) layout.Add(reference);
         Lines(layout);
         Summary(layout);
     }

@@ -21,16 +21,35 @@ internal sealed partial class InvoiceDocument
         // Reserve the large banner only on the first page.
         layout.Add(new Spacer(177));
         var buyer = invoice.BuyerParty;
-        var details = new Table(60, 40) { BorderWidth = 0, CellPadding = 0, SpacingAfter = 21 };
+        const double metadataPercent = 40;
+        var details = new Table(100 - metadataPercent, metadataPercent)
+        {
+            BorderWidth = 0, CellPadding = 0, SpacingAfter = 21
+        };
         var recipient = new Cell { Padding = new Thickness(0, 0, 12, 0) }
             .Add(Text(labels.BillTo.ToUpperInvariant(), 8.5, bold, after: 7).SetColor(heading))
             .Add(Text(buyer.RegistrationName, 12, bold, after: 3).SetColor(Ink));
         foreach (var line in new[] { buyer.AdditionalStreetName, buyer.StreetName, $"{buyer.PostCode} {buyer.City}" })
             if (!string.IsNullOrWhiteSpace(line)) recipient.Add(Text(line, 10.5, after: 2).SetColor(Ink));
         details.AddCell(recipient);
-        details.AddCell(new Cell()
+        var metadata = new Cell()
             .Add(Text(labels.Date.ToUpperInvariant(), 8.5, bold, right: true, after: 7).SetColor(heading))
-            .Add(Text(labels.LetterDate(invoice.IssueDate), 11, bold, right: true).SetColor(Ink)));
+            .Add(Text(labels.LetterDate(invoice.IssueDate), 11, bold, right: true).SetColor(Ink));
+        Cell? fullWidthReference = null;
+        if (!string.IsNullOrEmpty(buyerReference))
+        {
+            // Text extraction reads across columns. Keep wrapped references clear of the address.
+            const double size = 10.5;
+            var value = Printable(buyerReference, medium.Value);
+            var available = layout.ContentArea.Width * metadataPercent / 100;
+            if (value.Contains('\n') || medium.Value.GetTextWidth(value, size) > available)
+                fullWidthReference = new Cell(2);
+            (fullWidthReference ?? metadata).Add(new Spacer(12))
+                .Add(Text(labels.BuyerReference.ToUpperInvariant(), 8.5, bold, right: true, after: 5).SetColor(heading))
+                .Add(Text(value, size, medium.Value, right: true).SetColor(Ink));
+        }
+        details.AddCell(metadata);
+        if (fullWidthReference != null) details.AddCell(fullWidthReference);
         layout.Add(details);
         if (!string.IsNullOrWhiteSpace(invoice.Note)) layout.Add(Text(invoice.Note, 10.5, after: 18).SetColor(Ink));
         Items(layout);

@@ -490,5 +490,3 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
-
-!LocalPackages/*.nupkg

@@ -182,7 +182,13 @@ public sealed class MapTests
             var entries = XDocument.Load(Path.Combine(src, $"beinx.loc/InvoiceLoc{suffix}.resx"))
                 .Descendants("data").ToDictionary(e => e.Attribute("name")!.Value, e => e.Element("value")?.Value);
             foreach (var key in keys)
-                Assert.IsFalse(string.IsNullOrWhiteSpace(entries.GetValueOrDefault(key)), $"{key} in {suffix}");
+            {
+                var value = entries.GetValueOrDefault(key);
+                Assert.IsFalse(string.IsNullOrWhiteSpace(value), $"{key} in {suffix}");
+                // The formatter adds the field's own ID. References to other terms are intentional.
+                if (Regex.IsMatch(key, @"^B[TG]-\d+$"))
+                    Assert.IsFalse(Regex.IsMatch(value, $@"\b{key}\b"), $"Duplicate {key} in {suffix}");
+            }
         }
     }
 }

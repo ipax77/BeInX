@@ -1,12 +1,19 @@
 # beinx.pdf
 
-This .NET 10 Razor class library uses the local WebAssembly fork of
-miPDFlib for invoice preview, PDF export and XML extraction. Only Blob
+This .NET 10 Razor class library uses [miPDFlib 1.11.0](https://www.nuget.org/packages/miPDFlib/1.11.0)
+for invoice preview, PDF export and XML extraction. Only Blob
 URL creation and revocation need JavaScript.
 
 Choose **Settings → Export Options → PDF layout** and save to change
 the layout for previews and exports. New installations and existing
 settings without a layout use Classic.
+
+All three layouts show the buyer reference (BT-10) when supplied. Classic
+and Minimal place it below the invoice number. Studio places it below the
+invoice date. If the reference is too wide for Studio's date column, it
+gets a full-width row below the address so PDF readers can extract the
+entire value. Blank values take no space. The payment reference (BT-83)
+remains separate.
 
 In the seller form, use **PDF subtitle (optional)** for a service description
 such as *IT Dienstleistungen*. It appears below the seller's name in all
@@ -15,11 +22,8 @@ the subtitle. The subtitle stays out of the structured invoice XML.
 
 ## Run locally
 
-[NuGet.Config](../../NuGet.Config) restores `miPDFlib` version `1.9.0-wasm.1`
-from [LocalPackages](../../LocalPackages/). This build includes the fork's
-browser checksum changes. No separate miPDFlib checkout is required.
-
-To develop against the fork's source, pass
+The official miPDFlib package supports embedded file checksums in Blazor WebAssembly.
+To test a local miPDFlib checkout, pass
 `-p:MiPdfProject=/absolute/path/to/MiPdf.csproj`.
 
 From the BeInX repository root, run the app with
@@ -153,6 +157,15 @@ quantity.
 - Import checks the embedded file tree and catalog associated files, preferring
   `invoice.xml`, then `factur-x.xml`, then `zugferd-invoice.xml`. BeInX handles
   invoice validation and release selection after extraction.
+- `InspectInvoice` checks that the selected CII payload matches the bytes returned
+  by `FacturX.GetInvoiceXml` after UTF-8 decoding and optional BOM removal. It then
+  calls `FacturX.CheckConsistency` on the same document. Findings identify XML
+  values missing from searchable PDF text. An older PDF can flag the buyer
+  reference if the XML includes it and the visible page omits it.
+- If the checker selects another attachment, cannot read the selected XML or
+  encounters UBL, the comparison is unavailable. The [import screen](../../docs/zugferd-validation.md#reviewing-an-import)
+  requires confirmation for unavailable comparisons and findings. An absent
+  attachment or invalid invoice cannot be accepted by checking the box.
 
 For [browser tests](../../CONTRIBUTING.md#sqlite-and-browser-tests), serve the
 published `wwwroot` with SPA fallback. Set `BEINX_URL` to that localhost URL

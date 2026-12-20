@@ -75,6 +75,47 @@ public sealed class InvoiceTest : BeInXPageTest
         await Expect(Page.Locator("#bt130desc")).ToBeVisibleAsync();
         await Expect(Page.Locator("#bt130desc")).ToContainTextAsync(help);
         await Expect(Page.Locator("#bt130")).ToHaveAttributeAsync("aria-describedby", "bt130desc");
+        await Expect(Page.Locator("#bt130desc")).ToContainTextAsync("(BT-130) - UN/ECE");
+        await Expect(Page.Locator("#liddesc")).ToContainTextAsync("(BT-126)");
+        await Expect(Page.Locator("#bg1desc")).ToContainTextAsync("(BT-21)");
+        await Expect(Page.Locator("#bg1desc")).ToContainTextAsync("(BT-22)");
+        await Expect(Page.Locator("#gtaxdesc")).ToContainTextAsync("(BT-151) - UNTDID 5305");
+        await Expect(Page.Locator("#taxdesc")).ToContainTextAsync("(BT-152)");
+        await Expect(Page.Locator("#taxschemedesc")).Not.ToContainTextAsync("BT-");
+        await Expect(Page.Locator("legend")).ToContainTextAsync(new[] { "(BG-1)", "(BG-30)", "(BG-25)", "(BG-29)", "(BG-26)", "(BG-31)" });
+    }
+
+    [TestMethod]
+    public async Task ExemptionHasItsOwnDescriptionAndGroup()
+    {
+        await Page.GotoAsync(AppUrl + "invoice");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Create Sample Invoice" }).ClickAsync();
+        await Page.FillAsync("#gtax", "E");
+        var breakdown = Page.GetByRole(AriaRole.Group, new() { Name = "VAT breakdown (BG-23)" });
+        await Expect(breakdown.Locator("#bt120")).ToHaveAttributeAsync("aria-describedby", "bt120desc");
+        await Expect(breakdown.Locator("#bt120desc")).ToContainTextAsync("(BT-120)");
+        await Expect(breakdown.Locator("label")).Not.ToContainTextAsync("BT-");
+        await Page.FillAsync("#gtax", "S");
+        await Expect(breakdown).ToHaveCountAsync(0);
+    }
+
+    [TestMethod]
+    public async Task HidingDescriptionsKeepsFieldsInTheEditorAndDialog()
+    {
+        await Page.GotoAsync(AppUrl + "config");
+        await Page.Locator("#desc").UncheckAsync();
+        await Page.Locator("button[type=submit]").ClickAsync();
+        await Expect(Page.GetByText("Settings have been saved successfully.")).ToBeVisibleAsync();
+        await Page.GotoAsync(AppUrl + "invoice");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Create Sample Invoice" }).ClickAsync();
+        await Expect(Page.Locator("#gtax")).ToBeVisibleAsync();
+        await Expect(Page.Locator("#gtaxdesc")).ToBeHiddenAsync();
+        await Expect(Page.Locator("form legend")).ToHaveCountAsync(0);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Edit Seller" }).ClickAsync();
+        var seller = Page.Locator("#sellerSelectModal");
+        await Expect(seller.Locator("#bt41")).ToBeVisibleAsync();
+        await Expect(seller.Locator("#bt41desc")).ToBeHiddenAsync();
+        await Expect(seller.Locator("legend")).ToHaveCountAsync(0);
     }
 
     [TestMethod]
@@ -155,11 +196,13 @@ public sealed class InvoiceTest : BeInXPageTest
         StringAssert.Contains(unpaid, "DE71 1102 2033 0123 4567 89");
         StringAssert.Contains(unpaid, "BHBLDEHHXXX");
         StringAssert.Contains(unpaid, "Pay by QR code");
+        StringAssert.Contains(unpaid, "04011000-12345-34");
         var download = await Page.RunAndWaitForDownloadAsync(() => Button("Export").ClickAsync(), new() { Timeout = 60000 });
         Assert.EndsWith(".pdf", download.SuggestedFilename);
         var pdf = await File.ReadAllBytesAsync((await download.PathAsync())!);
         using var exportedPdf = PdfDocument.Open(pdf);
         StringAssert.Contains(exportedPdf.ExtractText(), heading);
+        StringAssert.Contains(exportedPdf.ExtractText(), "04011000-12345-34");
         if (layout == "Studio") Assert.DoesNotContain("Page 1/", exportedPdf.ExtractText());
         StringAssert.Contains(exportedPdf.ExtractText(), "Pay by QR code");
         if (Environment.GetEnvironmentVariable("BEINX_PDF_OUTPUT") is { Length: > 0 } directory)
@@ -171,6 +214,8 @@ public sealed class InvoiceTest : BeInXPageTest
         });
         await Expect(Button("Import")).ToHaveCountAsync(0);
         await Button($"ZUGFeRD {label} EN16931").ClickAsync();
+        await Expect(Page.Locator("#import-status")).ToHaveTextAsync("Ready to import", new() { Timeout = 45000 });
+        await Expect(Page.Locator("#confirm-pdf")).ToHaveCountAsync(0);
         await Expect(Button("Import")).ToBeEnabledAsync(new() { Timeout = 45000 });
         await Expect(Page.Locator("#json-content")).ToContainTextAsync($"zugferd-{label}");
         await Expect(Page.Locator("#zugferd-tab")).ToBeEnabledAsync();
@@ -183,6 +228,152 @@ public sealed class InvoiceTest : BeInXPageTest
         var paid = await PreviewText();
         StringAssert.Contains(paid, heading);
         Assert.DoesNotContain("Pay by QR code", paid);
+    }
+
+    [TestMethod]
+    public async Task ReviewHybridBeforeSavingAndReopenOriginalValues()
+    {
+        ILocator Button(string name) => Page.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
+        await Page.GotoAsync(AppUrl + "invoice");
+        await Button("Create Sample Invoice").ClickAsync();
+        await Page.Locator("button[aria-controls=xmlText]").ClickAsync();
+        await Button("ZUGFeRD 2.3.3 XML").ClickAsync();
+        var xml = XDocument.Parse(await Page.Locator("#xmlText textarea").InputValueAsync());
+        var document = xml.Descendants().Single(e => e.Name.LocalName == "ExchangedDocument");
+        document.Elements().Single(e => e.Name.LocalName == "ID").Value = "HYBRID-REVIEW";
+        var settlement = xml.Descendants().Single(e => e.Name.LocalName == "ApplicableHeaderTradeSettlement");
+        var ram = settlement.Name.Namespace;
+        settlement.Element(ram + "PaymentReference")?.Remove();
+        settlement.Element(ram + "InvoiceCurrencyCode")!.AddBeforeSelf(new XElement(ram + "PaymentReference", "REF-9342"));
+
+        await Page.GotoAsync(AppUrl + "import");
+        var confirm = Page.Locator("#confirm-pdf");
+        var import = Button("Import");
+        async Task Upload(string attachment)
+        {
+            using var pdf = PdfDocument.Create();
+            pdf.AddPage();
+            pdf.AddAttachment(attachment, System.Text.Encoding.UTF8.GetBytes(xml.ToString()));
+            await Page.Locator("#invoice-file").SetInputFilesAsync(new FilePayload
+            {
+                Name = attachment + ".pdf", MimeType = "application/pdf", Buffer = pdf.ToArray()
+            });
+            await Button("ZUGFeRD 2.3.3 EN16931").ClickAsync();
+            await Expect(confirm).Not.ToBeCheckedAsync();
+            await Expect(import).ToBeDisabledAsync();
+        }
+
+        await Upload("factur-x.xml");
+        await Expect(Page.Locator("#pdf-findings")).ToContainTextAsync("REF-9342");
+        await Expect(Page.Locator("#import-details code").First).ToBeHiddenAsync();
+        await confirm.CheckAsync();
+        await Page.Locator("#import-details summary").PressAsync("Enter");
+        await Expect(Page.Locator("#import-details")).ToContainTextAsync("BT-83");
+        await Expect(confirm).ToBeCheckedAsync();
+        await Expect(import).ToBeEnabledAsync();
+        await Button("ZUGFeRD 2.6 EN16931").ClickAsync();
+        await Expect(confirm).Not.ToBeCheckedAsync();
+        await Expect(Page.Locator("#pdf-findings")).ToContainTextAsync("REF-9342");
+        await confirm.CheckAsync();
+        await Upload("invoice.xml");
+        await Expect(Page.Locator("#import-status")).ToHaveTextAsync("PDF comparison unavailable");
+        await confirm.CheckAsync();
+        await confirm.UncheckAsync();
+        await Expect(import).ToBeDisabledAsync();
+        await confirm.CheckAsync();
+        await import.ClickAsync();
+        await Expect(Page.GetByText("Invoice saved successfully.")).ToBeVisibleAsync();
+        await Page.GotoAsync(AppUrl + "invoices");
+        var row = Page.GetByRole(AriaRole.Row).Filter(new() { HasText = "HYBRID-REVIEW" });
+        await Expect(row).ToContainTextAsync("119.00 EUR");
+        await row.GetByRole(AriaRole.Button, new() { Name = "Edit", Exact = true }).ClickAsync();
+        await Page.Locator("button[aria-controls=chatgpt]").ClickAsync();
+        using var dto = System.Text.Json.JsonDocument.Parse(await Page.Locator("#chatgpt textarea").InputValueAsync());
+        Assert.AreEqual("zugferd-2.3.3", dto.RootElement.GetProperty("Source").GetProperty("Format").GetString());
+        await Page.Locator("button[aria-controls=xmlText]").ClickAsync();
+        var saved = XDocument.Parse(await Page.Locator("#xmlText textarea").InputValueAsync());
+        Assert.AreEqual("REF-9342", saved.Descendants().Single(e => e.Name.LocalName == "PaymentID").Value);
+        Assert.AreEqual(119m, (decimal)saved.Descendants().Single(e => e.Name.LocalName == "PayableAmount"));
+    }
+
+    [TestMethod]
+    [DataRow("en", "Import blocked", "XML or BeInX JSON")]
+    [DataRow("de", "Import gesperrt", "XML oder BeInX-JSON")]
+    [DataRow("es", "Importación bloqueada", "XML o JSON de BeInX")]
+    [DataRow("fr", "Importation bloquée", "XML ou du JSON BeInX")]
+    public async Task ImportExplainsUnsupportedPdfOnMobile(string culture, string blocked, string paste)
+    {
+        await Page.SetViewportSizeAsync(375, 812);
+        await Page.AddInitScriptAsync($"localStorage.setItem('BlazorCulture', '{culture}')");
+        await Page.GotoAsync(AppUrl + "import");
+        await Expect(Page.Locator("#invoice-formats")).ToContainTextAsync("Factur-X");
+        await Expect(Page.Locator("label[for=invoice-text]")).ToContainTextAsync(paste);
+        using var pdf = PdfDocument.Create();
+        pdf.AddPage();
+        await Page.Locator("#invoice-file").SetInputFilesAsync(new FilePayload
+        {
+            Name = "ordinary.pdf", MimeType = "application/pdf", Buffer = pdf.ToArray()
+        });
+        await Expect(Page.Locator("#import-status")).ToHaveTextAsync(blocked);
+        await Expect(Page.Locator("section[aria-labelledby=import-status]")).ToContainTextAsync("XML");
+        await Expect(Page.Locator("#confirm-pdf")).ToHaveCountAsync(0);
+        Assert.IsTrue(await Page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= innerWidth"));
+    }
+
+    [TestMethod]
+    public async Task ReplacingInputDiscardsPreviousApprovalAndExplainsFileErrors()
+    {
+        await Page.GotoAsync(AppUrl + "invoice");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Create Sample Invoice" }).ClickAsync();
+        await Page.Locator("button[aria-controls=xmlText]").ClickAsync();
+        var xml = await Page.Locator("#xmlText textarea").InputValueAsync();
+        await Page.GotoAsync(AppUrl + "import");
+        var input = Page.Locator("#invoice-text");
+        var status = Page.Locator("#import-status");
+        var picker = Page.Locator("#invoice-file");
+        var import = Page.GetByRole(AriaRole.Button, new() { Name = "Import", Exact = true });
+        var confirm = Page.Locator("#confirm-pdf");
+        Task Upload(string name, byte[] bytes) => picker.SetInputFilesAsync(new FilePayload
+        {
+            Name = name, Buffer = bytes, MimeType = "application/octet-stream"
+        });
+
+        using var pdf = PdfDocument.Create();
+        pdf.AddPage();
+        pdf.AddAttachment("invoice.xml", System.Text.Encoding.UTF8.GetBytes(xml));
+        await Upload("legacy.pdf", pdf.ToArray());
+        await Expect(status).ToHaveTextAsync("PDF comparison unavailable");
+        await confirm.CheckAsync();
+        await Expect(import).ToBeEnabledAsync();
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Reset", Exact = true }).ClickAsync();
+        await Expect(status).ToHaveCountAsync(0);
+        await Expect(picker).ToHaveValueAsync("");
+        await Upload("legacy.pdf", pdf.ToArray());
+        await Expect(confirm).Not.ToBeCheckedAsync();
+        await Expect(import).ToBeDisabledAsync();
+
+        await input.FillAsync(xml);
+        await Expect(status).ToHaveTextAsync("Ready to import");
+        await Expect(confirm).ToHaveCountAsync(0);
+        var json = await Page.Locator("#json-content").TextContentAsync();
+        await Upload("invoice.JSON", System.Text.Encoding.UTF8.GetBytes(json!));
+        await Expect(input).ToHaveValueAsync("");
+        await Expect(import).ToBeEnabledAsync();
+        await Expect(confirm).ToHaveCountAsync(0);
+
+        await Upload("corrupt.pdf", "not a pdf"u8.ToArray());
+        await Expect(status).ToHaveTextAsync("Import blocked");
+        await Expect(Page.GetByText("Unable to read this PDF", new() { Exact = false })).ToBeVisibleAsync();
+        await Expect(import).ToHaveCountAsync(0);
+        await Upload("text.txt", "invoice"u8.ToArray());
+        await Expect(Page.GetByText("Choose an XML, PDF or BeInX JSON file.")).ToBeVisibleAsync();
+        await Upload("large.pdf", new byte[5 * 1024 * 1024 + 1]);
+        await Expect(Page.GetByText("This file exceeds 5 MiB.")).ToBeVisibleAsync();
+        await input.FillAsync(json!);
+        await Expect(status).ToHaveTextAsync("Ready to import");
+        await input.FillAsync("<unknown/>");
+        await Expect(status).ToHaveTextAsync("Import blocked");
+        await Expect(import).ToHaveCountAsync(0);
     }
 
     [TestMethod]
@@ -233,6 +424,12 @@ public sealed class InvoiceTest : BeInXPageTest
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Select or Create Seller", RegexOptions.IgnoreCase) }).ClickAsync();
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Add New Seller", RegexOptions.IgnoreCase) }).ClickAsync();
 
+        var contact = Page.GetByRole(AriaRole.Group, new() { Name = "Seller contact (BG-6)" });
+        await Expect(contact.Locator("small")).ToContainTextAsync(new[] { "(BT-41)", "(BT-42)", "(BT-43)" });
+        await Expect(Page.Locator("#bt34scheme")).ToHaveAttributeAsync("aria-describedby", "bt34desc");
+        await Expect(Page.Locator("#bt34desc")).ToContainTextAsync("(BT-34)");
+        await Expect(Page.Locator("#pdfSubtitleDesc")).Not.ToContainTextAsync("BT-");
+
         await Page.FillAsync("#bt28", "Test Seller");         // Name
         await Page.FillAsync("#bt27", "My Registration");     // Registration Name
         await Page.FillAsync("#bt35", "Main Street 1");       // Street Name
@@ -251,6 +448,10 @@ public sealed class InvoiceTest : BeInXPageTest
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Select or Create Buyer", RegexOptions.IgnoreCase) }).ClickAsync();
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Add New Buyer", RegexOptions.IgnoreCase) }).ClickAsync();
 
+        await Expect(Page.Locator("#bt49scheme")).ToHaveAttributeAsync("aria-describedby", "bt49desc");
+        await Expect(Page.Locator("#bt49desc")).ToContainTextAsync("(BT-49)");
+        await Expect(Page.Locator("#buyerSelectModal legend")).ToContainTextAsync(new[] { "(BG-7)", "(BG-8)", "(BG-9)" });
+
         await Page.FillAsync("#bt45", "Test Buyer");         // Name
         await Page.FillAsync("#bt44", "My Registration");     // Registration Name
         await Page.FillAsync("#bt50", "Main Street 1");       // Street Name
@@ -266,6 +467,10 @@ public sealed class InvoiceTest : BeInXPageTest
 
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Select or Create Payment Means", RegexOptions.IgnoreCase) }).ClickAsync();
         await Page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Add New Payment Means", RegexOptions.IgnoreCase) }).ClickAsync();
+
+        await Expect(Page.Locator("#paymentsSelectModal legend")).ToContainTextAsync(new[] { "(BG-16)", "(BG-17)" });
+        await Expect(Page.Locator("#ibandesc")).ToContainTextAsync("(BT-84)");
+        await Expect(Page.Locator("#bankNameDesc")).Not.ToContainTextAsync("BT-");
 
         await Page.FillAsync("#name", "Test Seller");
         await Page.FillAsync("#bankName", "Example Bank");

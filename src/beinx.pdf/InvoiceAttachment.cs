@@ -1,4 +1,6 @@
 using System.Text;
+using System.Xml;
+using beinx.shared;
 using MiPdf;
 using MiPdf.Invoicing;
 using MiPdf.Objects;
@@ -22,6 +24,47 @@ internal static class InvoiceAttachment
     internal static string? Read(byte[] bytes)
     {
         using var pdf = PdfDocument.Open(bytes);
+        return Read(pdf);
+    }
+
+    internal static PdfInvoiceInspection Inspect(byte[] bytes)
+    {
+        using var pdf = PdfDocument.Open(bytes);
+        var xml = Read(pdf);
+        if (string.IsNullOrWhiteSpace(xml))
+            return new(null, PdfComparison.MissingInvoice, []);
+
+        // FacturX may ignore catalog-only attachments or choose a different file.
+        // Never associate its findings with another invoice.
+        try
+        {
+            // A UBL attachment with a Factur-X filename can yield zero findings
+            // because the checker looks for CII elements only.
+            using var reader = XmlReader.Create(new StringReader(xml));
+            if (reader.IsStartElement("CrossIndustryInvoice", "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100")
+                && FacturX.GetInvoiceXml(pdf) is { } selected && Decode(selected) == xml)
+            {
+                var findings = FacturX.CheckConsistency(pdf)
+                    .Select(f => new PdfInvoiceFinding(f.BusinessTerm, f.Name, f.Value)).ToArray();
+                return new(xml, PdfComparison.Completed, findings);
+            }
+        }
+        catch (Exception ex) when (ex is PdfException or XmlException or ArgumentException or
+                                   InvalidOperationException or NotSupportedException or IOException or FormatException)
+        {
+            // Extraction succeeded. The original XML still has to pass BeInX validation.
+        }
+        return new(xml, PdfComparison.Unavailable, []);
+    }
+
+    private static string Decode(ReadOnlySpan<byte> data)
+    {
+        if (data.StartsWith(Encoding.UTF8.Preamble)) data = data[Encoding.UTF8.Preamble.Length..];
+        return Utf8.GetString(data);
+    }
+
+    private static string? Read(PdfDocument pdf)
+    {
         var files = pdf.Attachments.Select(a => (Name: (string?)a.Name, Spec: a.FileSpec)).ToList();
         // Older producers sometimes only supply catalog /AF, without an EmbeddedFiles tree.
         if (pdf.Catalog.GetArray(PdfName.Get("AF")) is { } associated)
@@ -38,9 +81,7 @@ internal static class InvoiceAttachment
                 var embedded = spec.GetDictionary(PdfName.Get("EF"));
                 var stream = embedded?.GetStream(UnicodeFile) ?? embedded?.GetStream(PdfName.F);
                 if (stream == null) continue;
-                var data = stream.GetBytes().AsSpan();
-                if (data.StartsWith(Encoding.UTF8.Preamble)) data = data[Encoding.UTF8.Preamble.Length..];
-                return Utf8.GetString(data);
+                return Decode(stream.GetBytes());
             }
         }
         return null;

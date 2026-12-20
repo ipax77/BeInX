@@ -13,73 +13,115 @@
 <div>
 	<EditForm EditContext="partyEditContext" FormName="InvoicePartyForm" OnValidSubmit="HandleValidSubmit" OnInvalidSubmit="@(e => JSRuntime.InvokeVoidAsync("scrollToFirstError"))">
 		<DataAnnotationsValidator />
-		<div class="mb-3">
-			<label for="bt28" class="form-label">@Loc["TradingName"]</label>
-			<DraftText class="form-control" id="bt28" aria-describedby="bt28desc" @bind-Value="Party.Name" />
-			<small id="bt28desc" class="@descClass">@Loc["BT-28"]</small>
-			<div>
-				<ValidationMessage For="@(() => Party.Name)" />
+		<SpecGroup Description='@Loc["BG-4"]'>
+			<div class="mb-3">
+				<label for="bt28" class="form-label">@Loc["TradingName"]</label>
+				<DraftText class="form-control" id="bt28" aria-describedby="bt28desc" @bind-Value="Party.Name" />
+				<small id="bt28desc" class="@descClass">@Loc["BT-28"].WithSpecId()</small>
+				<div>
+					<ValidationMessage For="@(() => Party.Name)" />
+				</div>
 			</div>
-		</div>
-		<div class="mb-3">
-			<label for="bt27" class="form-label">@Loc["LegalName"]</label>
-			<DraftText class="form-control" id="bt27" aria-describedby="bt27desc" @bind-Value="Party.RegistrationName" />
-			<small id="bt27desc" class="@descClass">@Loc["BT-27"]</small>
-			<div>
-				<ValidationMessage For="@(() => Party.RegistrationName)" />
+			<div class="mb-3">
+				<label for="bt27" class="form-label">@Loc["LegalName"]</label>
+				<DraftText class="form-control" id="bt27" aria-describedby="bt27desc" @bind-Value="Party.RegistrationName" />
+				<small id="bt27desc" class="@descClass">@Loc["BT-27"].WithSpecId()</small>
+				<div>
+					<ValidationMessage For="@(() => Party.RegistrationName)" />
+				</div>
 			</div>
-		</div>
-		<div class="mb-3">
-			<label for="bt35" class="form-label">@Loc["Street Name"]</label>
-			<DraftText class="form-control" id="bt35" aria-describedby="bt35desc" @bind-Value="Party.StreetName" />
-			<small id="bt35desc" class="@descClass">@Loc["BT-35"]</small>
-			<div>
-				<ValidationMessage For="@(() => Party.StreetName)" />
+			<div class="mb-3">
+				<label for="bt31" class="form-label">@Loc["VatId"]</label>
+				<DraftText class="form-control" id="bt31" aria-describedby="bt31desc" aria-placeholder="DE123456789" @bind-Value="Party.TaxId" />
+				<small id="bt31desc" class="@descClass">@Loc["BT-31"].WithSpecId()</small>
+				<div>
+					<ValidationMessage For="@(() => Party.TaxId)" />
+				</div>
 			</div>
-		</div>
-		<div class="mb-3">
-			<label for="bt38" class="form-label">@Loc["Postal Zone"]</label>
-			<DraftText class="form-control" id="bt38" aria-describedby="bt38desc" @bind-Value="Party.PostCode" />
-			<small id="bt38desc" class="@descClass">@Loc["BT-38"]</small>
-			<div>
-				<ValidationMessage For="@(() => Party.PostCode)" />
+			<div class="mb-3">
+				<label for="bt32" class="form-label">@Loc["LocalTax"]</label>
+				<DraftText class="form-control" id="bt32" aria-describedby="bt32desc" aria-placeholder="000/0000/0000/0" @bind-Value="LocalTaxNumber" />
+				<small id="bt32desc" class="@descClass">@Loc["BT-32"].WithSpecId()</small>
+				<div>
+					<ValidationMessage For="@(() => LocalTaxNumber)" />
+				</div>
 			</div>
-		</div>
-		<div class="mb-3">
-			<label for="bt37" class="form-label">@Loc["City Name"]</label>
-			<DraftText class="form-control" id="bt37" aria-describedby="bt37desc" @bind-Value="Party.City" />
-			<small id="bt37desc" class="@descClass">@Loc["BT-37"]</small>
-			<div>
-				<ValidationMessage For="@(() => Party.City)" />
+			<div class="mb-3">
+				<label for="bt30" class="form-label">@Loc["LegalId"]</label>
+				<DraftText class="form-control" id="bt30" aria-describedby="bt30desc" @bind-Value="Party.CompanyId" />
+				<small id="bt30desc" class="@descClass">@Loc["BT-30"].WithSpecId()</small>
 			</div>
-		</div>
-		<div class="mb-3">
-			<label for="bt40" class="form-label">@Loc["Country"]</label>
-			<div class="input-group">
-				<DraftText class="form-control" id="bt40" aria-describedby="bt40desc" @bind-Value="Party.CountryCode" />
-				<button type="button" class="btn btn-sm btn-outline-light ms-1" @onclick="@(() => RequestCodeList(nameof(PartyBaseDto.CountryCode), "Country_Codes"))">@Loc["Pick"]</button>
+			<ElectronicAddressFields Id="bt34" Party="Party" Description='@Loc["BT-34"]'
+			                         OnCodeListRequested="OnCodeListRequested" />
+			@if (submitted && !Party.HasEndpoint())
+			{
+				<p class="text-danger" role="alert">@Loc["InvalidEndpoint"]</p>
+			}
+		</SpecGroup>
+		<SpecGroup Description='@Loc["BG-5"]'>
+			<div class="mb-3">
+				<label for="bt35" class="form-label">@Loc["Street Name"]</label>
+				<DraftText class="form-control" id="bt35" aria-describedby="bt35desc" @bind-Value="Party.StreetName" />
+				<small id="bt35desc" class="@descClass">@Loc["BT-35"].WithSpecId()</small>
+				<div>
+					<ValidationMessage For="@(() => Party.StreetName)" />
+				</div>
 			</div>
-			<small id="bt40desc" class="@descClass">@Loc["BT-40"] - ISO 3166</small>
-			<div>
-				<ValidationMessage For="@(() => Party.CountryCode)" />
+			<div class="mb-3">
+				<label for="bt38" class="form-label">@Loc["Postal Zone"]</label>
+				<DraftText class="form-control" id="bt38" aria-describedby="bt38desc" @bind-Value="Party.PostCode" />
+				<small id="bt38desc" class="@descClass">@Loc["BT-38"].WithSpecId()</small>
+				<div>
+					<ValidationMessage For="@(() => Party.PostCode)" />
+				</div>
 			</div>
-		</div>
-		<div class="mb-3">
-			<label for="bt42" class="form-label">@Loc["Phone"]</label>
-			<DraftText class="form-control" id="bt42" aria-describedby="bt42desc" @bind-Value="Party.Telefone" />
-			<small id="bt42desc" class="@descClass">@Loc["BT-42"]</small>
-			<div>
-				<ValidationMessage For="@(() => Party.Telefone)" />
+			<div class="mb-3">
+				<label for="bt37" class="form-label">@Loc["City Name"]</label>
+				<DraftText class="form-control" id="bt37" aria-describedby="bt37desc" @bind-Value="Party.City" />
+				<small id="bt37desc" class="@descClass">@Loc["BT-37"].WithSpecId()</small>
+				<div>
+					<ValidationMessage For="@(() => Party.City)" />
+				</div>
 			</div>
-		</div>
-		<div class="mb-3">
-			<label for="bt43" class="form-label">@Loc["Email"]</label>
-			<DraftText class="form-control" id="bt43" aria-describedby="bt43desc" @bind-Value="Party.Email" />
-			<small id="bt43desc" class="@descClass">@Loc["BT-43"]</small>
-			<div>
-				<ValidationMessage For="@(() => Party.Email)" />
+			<div class="mb-3">
+				<label for="bt40" class="form-label">@Loc["Country"]</label>
+				<div class="input-group">
+					<DraftText class="form-control" id="bt40" aria-describedby="bt40desc" @bind-Value="Party.CountryCode" />
+					<button type="button" class="btn btn-sm btn-outline-light ms-1" @onclick="@(() => RequestCodeList(nameof(PartyBaseDto.CountryCode), "Country_Codes"))">@Loc["Pick"]</button>
+				</div>
+				<small id="bt40desc" class="@descClass">@Loc["BT-40"].WithSpecId() - ISO 3166</small>
+				<div>
+					<ValidationMessage For="@(() => Party.CountryCode)" />
+				</div>
 			</div>
-		</div>
+		</SpecGroup>
+		<SpecGroup Description='@Loc["BG-6"]'>
+			<div class="mb-3">
+				<label for="bt41" class="form-label">@Loc["ContactPoint"]</label>
+				<DraftText class="form-control" id="bt41" aria-describedby="bt41desc" @bind-Value="Party.ContactName" />
+				<small id="bt41desc" class="@descClass">@Loc["BT-41"].WithSpecId()</small>
+			</div>
+			<div class="mb-3">
+				<label for="bt42" class="form-label">@Loc["Phone"]</label>
+				<DraftText class="form-control" id="bt42" aria-describedby="bt42desc" @bind-Value="Party.Telefone" />
+				<small id="bt42desc" class="@descClass">@Loc["BT-42"].WithSpecId()</small>
+				<div>
+					<ValidationMessage For="@(() => Party.Telefone)" />
+				</div>
+			</div>
+			<div class="mb-3">
+				<label for="bt43" class="form-label">@Loc["Email"]</label>
+				<DraftText class="form-control" id="bt43" aria-describedby="bt43desc" @bind-Value="Party.Email" />
+				<small id="bt43desc" class="@descClass">@Loc["BT-43"].WithSpecId()</small>
+				<div>
+					<ValidationMessage For="@(() => Party.Email)" />
+				</div>
+			</div>
+			@if (submitted && string.IsNullOrWhiteSpace(Party.ContactName) && string.IsNullOrWhiteSpace(Party.Name))
+			{
+				<p class="text-danger" role="alert">@Loc["ContactRequired"]</p>
+			}
+		</SpecGroup>
 		<div class="mb-3">
 			<label for="btweb" class="form-label">@Loc["Website"]</label>
 			<DraftText class="form-control" id="btweb" @bind-Value="Party.Website" />
@@ -87,47 +129,6 @@
 				<ValidationMessage For="@(() => Party.Website)" />
 			</div>
 		</div>
-		<div class="mb-3">
-			<label for="bt31" class="form-label">@Loc["VatId"]</label>
-			<DraftText class="form-control" id="bt31" aria-describedby="bt31desc" aria-placeholder="DE123456789" @bind-Value="Party.TaxId" />
-			<small id="bt31desc" class="@descClass">@Loc["BT-31"]</small>
-			<div>
-				<ValidationMessage For="@(() => Party.TaxId)" />
-			</div>
-		</div>
-		<div class="mb-3">
-			<label for="bt32" class="form-label">@Loc["LocalTax"]</label>
-			<DraftText class="form-control" id="bt32" aria-describedby="bt32desc" aria-placeholder="000/0000/0000/0" @bind-Value="LocalTaxNumber" />
-			<small id="bt32desc" class="@descClass">@Loc["BT-32"]</small>
-			<div>
-				<ValidationMessage For="@(() => LocalTaxNumber)" />
-			</div>
-		</div>
-		<div class="mb-3">
-			<label for="bt30" class="form-label">@Loc["LegalId"]</label>
-			<DraftText class="form-control" id="bt30" aria-describedby="bt30desc" @bind-Value="Party.CompanyId" />
-			<small id="bt30desc" class="@descClass">@Loc["BT-30"]</small>
-		</div>
-		<div class="mb-3">
-			<label for="bt41" class="form-label">@Loc["ContactPoint"]</label>
-			<DraftText class="form-control" id="bt41" aria-describedby="bt41desc" @bind-Value="Party.ContactName" />
-			<small id="bt41desc" class="@descClass">@Loc["BT-41"]</small>
-		</div>
-		<div class="mb-3">
-			<label for="bt34" class="form-label">@Loc["Endpoint"]</label>
-			<DraftText class="form-control" id="bt34" aria-describedby="bt34desc" @bind-Value="Endpoint" />
-			<label for="bt34scheme" class="form-label">@Loc["EndpointScheme"]</label>
-			<DraftText class="form-control" id="bt34scheme" aria-describedby="bt34desc" @bind-Value="EndpointScheme" />
-			<small id="bt34desc" class="@descClass">@Loc["BT-34"]</small>
-		</div>
-		@if (submitted && !Party.HasEndpoint())
-		{
-			<p class="text-danger" role="alert">@Loc["InvalidEndpoint"]</p>
-		}
-		@if (submitted && string.IsNullOrWhiteSpace(Party.ContactName) && string.IsNullOrWhiteSpace(Party.Name))
-		{
-			<p class="text-danger" role="alert">@Loc["ContactRequired"]</p>
-		}
 		<hr />
 		<div class="mb-3">
 			<label for="pdfSubtitle" class="form-label">@Loc["PdfSubtitle"]</label>
@@ -157,25 +158,6 @@
 
 @code {
 	private bool submitted;
-	private string? Endpoint
-	{
-		get => Party.EndpointId?.Content;
-		set
-		{
-			if (string.IsNullOrWhiteSpace(value)) Party.EndpointId = null;
-			else (Party.EndpointId ??= new() { SchemeId = "EM" }).Content = value;
-		}
-	}
-
-	private string? EndpointScheme
-	{
-		get => Party.EndpointId?.SchemeId;
-		set
-		{
-			if (Party.EndpointId != null || !string.IsNullOrWhiteSpace(value))
-				(Party.EndpointId ??= new()).SchemeId = value;
-		}
-	}
 
 	private string? LocalTaxNumber
 	{

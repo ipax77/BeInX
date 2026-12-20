@@ -10,6 +10,7 @@ internal sealed class InvoiceLabels
     internal required string Invoice { get; init; }
     internal required string EmptyDraft { get; init; }
     internal required string Number { get; init; }
+    internal required string BuyerReference { get; init; }
     internal required string Date { get; init; }
     internal required string Page { get; init; }
 
@@ -64,6 +65,7 @@ internal sealed class InvoiceLabels
         Invoice = "Rechnung",
         EmptyDraft = "Entwurf · Noch keine Rechnungspositionen",
         Number = "Rechnungsnummer",
+        BuyerReference = "Käuferreferenz",
         Date = "Rechnungsdatum",
         Page = "Seite",
 
@@ -107,6 +109,7 @@ internal sealed class InvoiceLabels
         Invoice = "Facture",
         EmptyDraft = "Brouillon · Aucune ligne de facture",
         Number = "Numéro de facture",
+        BuyerReference = "Référence de l’acheteur",
         Date = "Date de facture",
         Page = "Page",
 
@@ -150,6 +153,7 @@ internal sealed class InvoiceLabels
         Invoice = "Factura",
         EmptyDraft = "Borrador · Sin líneas de factura",
         Number = "Número de factura",
+        BuyerReference = "Referencia del comprador",
         Date = "Fecha de factura",
         Page = "Página",
 
@@ -193,6 +197,7 @@ internal sealed class InvoiceLabels
         Invoice = "Invoice",
         EmptyDraft = "Draft · No invoice lines yet",
         Number = "Invoice number",
+        BuyerReference = "Buyer reference",
         Date = "Invoice date",
         Page = "Page",
 

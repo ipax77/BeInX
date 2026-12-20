@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BeInX · Invoice import proposal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#e8edf1;background:#212529;font:16px/1.5 "Helvetica Neue",Arial,sans-serif;color-scheme:dark}
+main,aside>div{max-width:860px;margin:auto;padding:22px}
+aside{background:#e8eef5;color:#213347;color-scheme:light}
+aside>div,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+aside>div{padding-block:14px;font-size:14px}
+aside span{margin-left:auto}
+select,button{font:inherit;border:1px solid #788491;border-radius:6px;padding:7px 14px;cursor:pointer;max-width:100%}
+h1,h2,p{margin:0 0 8px}h1{font-size:26px}h2{font-size:21px}
+small,.muted{color:#bcc5cd;font-size:14px}
+.row{margin:18px 0}.file{flex:1;background:#2b3035;padding:9px 14px;border:1px solid #515962;border-radius:6px;overflow-wrap:anywhere}
+button{color:#e1e6eb;background:transparent}button:hover:enabled{background:#424a52}
+#go{color:#ffd75a;border-color:#ffc107;min-width:110px}
+#go:enabled{background:#ffc107;color:#171b20}
+button:disabled{opacity:.48;cursor:default}
+section{border:1px solid #495057;border-radius:8px;margin:20px 0;overflow:hidden}
+header{padding:14px 18px;background:#133729;color:#91e6bb}
+.review header{background:#382e14;color:#ffda79}.stop header{background:#421f25;color:#ffa7b1}
+header h2{margin:0}
+article{padding:16px 18px 6px}
+article p{margin-bottom:10px}
+#confirm{border-top:1px solid #495057;padding:16px 18px;display:flex;align-items:flex-start;gap:10px;background:#292e33;cursor:pointer}
+input{accent-color:#ffc107;min-width:18px;height:18px;margin:3px 0}
+details{border-top:1px solid #495057;padding:14px 0}
+summary{cursor:pointer;color:#86b7fe}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#181b1e;padding:12px;border-radius:5px}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #64b5ff;outline-offset:3px}
+@media(max-width:600px){aside span{margin:0}main{padding:16px}.file{flex-basis:100%}}
+</style>
+<aside><div><label for="scenario"><b>Mockup · Example</b></label>
+<select id="scenario">
+<option value="review">PDF with warnings</option>
+<option value="legacy">Comparison unavailable</option>
+<option value="ok">No findings</option>
+<option value="invalid">Invalid XML</option>
+<option value="plain">PDF without XML</option>
+<option value="empty">Empty form</option>
+</select><span>Sample data only. No files are saved.</span></div></aside>
+<main>
+<h1>Import invoice</h1>
+<p>Choose XRechnung or ZUGFeRD XML, BeInX JSON, or a PDF with embedded invoice XML (ZUGFeRD or Factur-X).</p>
+<p class="muted">Maximum file size 5 MiB. You can also paste XML or JSON.</p>
+<div class="row"><div class="file" id="file"></div><button id="reset">Reset</button></div>
+<section id="result" aria-live="polite">
+<header><h2 id="decision"></h2></header>
+<article><p id="validation"></p><p id="comparison"></p>
+<details id="more"><summary>Validation details</summary><pre id="diagnostic"></pre></details>
+</article>
+<label id="confirm"><input type="checkbox" id="ack"><span id="statement"></span></label>
+</section>
+<div class="row"><button id="go" disabled>Import</button><span id="status" role="status"></span></div>
+<details id="preview"><summary>Preview invoice data</summary><pre>&lt;ram:DuePayableAmount&gt;109.00&lt;/ram:DuePayableAmount&gt;</pre><small>Illustrative XML excerpt</small></details>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const examples = {
+  review: ['INV-2038.pdf','review','Review two PDF warnings','XML is valid. BeInX can import this invoice.','We could not find the amount due (€109.00) or the payment reference (RF18 2038) in the PDF text. Check both against the original.','BT-115   Amount due       €109.00\nBT-83    Payment reference  RF18 2038'],
+  legacy: ['legacy-invoice.pdf','review','PDF comparison unavailable','XML is valid. BeInX can import this invoice.','BeInX found invoice.xml, but the PDF checker could not compare that attachment. Review the invoice before importing its XML.'],
+  ok: ['INV-2040.pdf','ok','Ready to import','XML is valid. BeInX can import this invoice.','The PDF check found all the values it looked for.'],
+  invalid: ['INV-2041.pdf','stop','Import blocked','XML validation failed. The invoice number is missing.','Ask the sender for a corrected invoice.','BR-02   Invoice number (BT-1) is required.'],
+  plain: ['scan.pdf','stop','Import blocked','No supported invoice XML was found in the PDF.','Choose the original invoice XML or a hybrid PDF with embedded invoice XML.'],
+  empty: ['Select an example above to simulate choosing a file.','empty']
+};
+const selector=el('scenario'), ack=el('ack'), go=el('go');
+function update(){
+  const state=examples[selector.value][1];
+  go.disabled=!(state==='ok'||(state==='review'&&ack.checked));
+  el('status').textContent=state==='review'&&go.disabled?'Confirmation required.':'';
+}
+function render(){
+  const [file,state,decision,validation,comparison,diagnostic]=examples[selector.value];
+  ack.checked=false;
+  el('file').textContent=file;
+  el('result').className=state;
+  el('result').hidden=state==='empty';
+  el('decision').textContent=decision||'';
+  el('validation').textContent=validation||'';
+  el('comparison').textContent=comparison||'';
+  el('more').hidden=!diagnostic;
+  el('diagnostic').textContent=diagnostic||'';
+  el('confirm').hidden=state!=='review';
+  el('statement').textContent=selector.value==='legacy'?'I reviewed the invoice and agree to import the XML without a PDF comparison.':'I reviewed the warnings and agree to import the XML.';
+  el('preview').hidden=state!=='review'&&state!=='ok';
+  el('preview').open=el('more').open=false;
+  update();
+}
+selector.onchange=render;
+ack.onchange=update;
+el('reset').onclick=()=>{selector.value='empty';render();selector.focus()};
+go.onclick=()=>{el('status').textContent='Simulated import complete. No data saved.';go.disabled=true;el('confirm').hidden=true};
+render();
+</script>
+</html>

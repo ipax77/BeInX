@@ -285,6 +285,7 @@ public sealed class ZugferdValidationTests
         }
         public ValueTask<string> CreateInvoicePdfA3(BlazorInvoiceDto invoice, string cultureName, string hexId, string xmlText, InvoiceOptions options) => throw new NotSupportedException();
         public ValueTask<string?> GetXmlString(byte[] pdfBytes) => throw new NotSupportedException();
+        public ValueTask<PdfInvoiceInspection> InspectInvoice(byte[] pdfBytes) => throw new NotSupportedException();
     }
 
     private sealed class Config(AppConfigDto config) : IConfigService

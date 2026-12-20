@@ -5,9 +5,10 @@ using System.Xml.Linq;
 using beinx.db.Services;
 using beinx.loc;
 using beinx.shared;
+using beinx.shared.Interfaces;
 using beinx.web;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.Localization;
-using Microsoft.Extensions.Logging.Abstractions;
 using pax.BBToast;
 using pax.XRechnung.NET;
 
@@ -16,6 +17,79 @@ namespace beinx.Tests;
 [TestClass]
 public sealed class InvoiceImportValidationTests
 {
+    [TestMethod]
+    [DataRow(ZugferdRelease.V233, PdfComparison.Completed)]
+    [DataRow(ZugferdRelease.V26, PdfComparison.Completed)]
+    [DataRow(ZugferdRelease.V233, PdfComparison.Unavailable)]
+    [DataRow(ZugferdRelease.V26, PdfComparison.Unavailable)]
+    public async Task ReviewFollowsTheSelectedSourceAndGuardsTheSaveHandler(ZugferdRelease release, PdfComparison comparison)
+    {
+        var component = CreateComponent();
+        var service = new RecordingService();
+        SetProperty(component, "InvoiceService", service);
+        var invoice = ZugferdTests.GetInvoiceAnnDto();
+        var xml = InvoiceWriter.Export(invoice.Snapshot(), release.Target()).Xml!;
+        var pdf = new PdfInvoiceInspection(xml, comparison, comparison == PdfComparison.Completed
+            ? [new("BT-10", "Buyer reference", invoice.BuyerParty.BuyerReference!)] : []);
+
+        await Invoke(component, "ValidatePdf", pdf);
+        await Invoke(component, "Import");
+        await Invoke(component, "SelectSource", release.Target());
+        await Invoke(component, "Import");
+        Assert.IsEmpty(service.Saved);
+        SetProperty(component, "Confirmed", true);
+        await Invoke(component, "Import");
+        var saved = service.Saved.Single();
+        Assert.AreEqual(xml, saved.Source!.Xml);
+        Assert.AreSame(release.Target(), saved.Source.Target);
+
+        // Changing the selected release or replacing the input invalidates confirmation.
+        await Invoke(component, "SelectSource", release.Target());
+        await Invoke(component, "Import");
+        SetProperty(component, "Confirmed", true);
+        await Invoke(component, "ValidatePdf", pdf);
+        await Invoke(component, "SelectSource", release.Target());
+        await Invoke(component, "Import");
+        Assert.HasCount(1, service.Saved);
+        await Invoke(component, "ValidatePdf", pdf with { Comparison = PdfComparison.Completed, Findings = [] });
+        await Invoke(component, "SelectSource", release.Target());
+        await Invoke(component, "Import");
+        Assert.HasCount(2, service.Saved);
+    }
+
+    [TestMethod]
+    public async Task EarlierFileCannotReenableImportAfterResetOrReplacement()
+    {
+        var component = CreateComponent();
+        var file = new DelayedFile(System.Text.Encoding.UTF8.GetBytes(CreateXml(false).ToString()));
+        var read = Invoke(component, "LoadFile", new InputFileChangeEventArgs([file]));
+        Assert.IsFalse(read.IsCompleted);
+        var replacement = new DelayedFile([]) { Name = "unsupported.txt" };
+        await Invoke(component, "LoadFile", new InputFileChangeEventArgs([replacement]));
+        file.Resume.SetResult();
+        await read;
+        Assert.AreEqual("ImportUnsupported", ResultProperty(component, "Message"));
+        await AssertImportBlocked(component);
+    }
+
+    [TestMethod]
+    public async Task ConfirmationCannotOverrideInvalidXmlOrMissingAttachment()
+    {
+        var component = CreateComponent();
+        var service = new RecordingService();
+        SetProperty(component, "InvoiceService", service);
+        var invalid = CreateXml(true);
+        invalid.Descendants().Single(e => e.Name.LocalName == "GrandTotalAmount").Value = "999.00";
+        await Invoke(component, "ValidatePdf", new PdfInvoiceInspection(invalid.ToString(), PdfComparison.Unavailable, []));
+        await Invoke(component, "SelectSource", InvoiceTargets.Zugferd.V233.En16931);
+        Assert.IsFalse(Validation(component).IsValid);
+        SetProperty(component, "Confirmed", true);
+        await Invoke(component, "Import");
+        await Invoke(component, "ValidatePdf", new PdfInvoiceInspection(null, PdfComparison.MissingInvoice, []));
+        await Invoke(component, "Import");
+        Assert.IsEmpty(service.Saved);
+    }
+
     [TestMethod]
     [DataRow("VAT")]
     [DataRow("VAT2")]
@@ -317,7 +391,6 @@ public sealed class InvoiceImportValidationTests
         SetProperty(component, "InvoiceService", new InvoiceService(null!, null!, null!, null!, null!, null!));
         SetProperty(component, "Loc", new Localizer());
         SetProperty(component, "ToastService", new ToastService());
-        SetProperty(component, "Logger", NullLogger<InvoiceImportComponent>.Instance);
         return component;
     }
 
@@ -343,6 +416,46 @@ public sealed class InvoiceImportValidationTests
         toast.OnShow += options => message = options.Message;
         await Invoke(component, "Import");
         Assert.AreEqual("No invoice to import.", message);
+    }
+
+    private sealed class DelayedFile(byte[] bytes) : IBrowserFile
+    {
+        public TaskCompletionSource Resume { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public string Name { get; init; } = "invoice.xml";
+        public DateTimeOffset LastModified => default;
+        public long Size => bytes.Length;
+        public string ContentType => "application/xml";
+        public Stream OpenReadStream(long maxAllowedSize, CancellationToken cancellationToken) =>
+            new DelayedStream(bytes, Resume.Task);
+
+        private sealed class DelayedStream(byte[] content, Task resume) : MemoryStream(content)
+        {
+            public override async Task CopyToAsync(Stream destination, int bufferSize, CancellationToken cancellationToken)
+            {
+                await resume;
+                await base.CopyToAsync(destination, bufferSize, cancellationToken);
+            }
+        }
+    }
+
+    private sealed class RecordingService : IInvoiceService
+    {
+        public List<BlazorInvoiceDto> Saved { get; } = [];
+        public Task<ImportResult> ImportInvoice(BlazorInvoiceDto dto)
+        {
+            Saved.Add(dto);
+            return Task.FromResult(new ImportResult(null, Saved.Count, null));
+        }
+
+        public Task<pax.XRechnung.NET.AnnotatedDtos.DocumentReferenceAnnotationDto?> AddReplaceOrDeletePdf(string? data, int id) => throw new NotSupportedException();
+        public Task<ExportResult> ExportInvoice(int id) => throw new NotSupportedException();
+        public Task<FinalizeResult> FinalizeInvoice(int id, pax.XRechnung.NET.XmlModels.XmlInvoice xml) => throw new NotSupportedException();
+        public Task<StatsResponse> GetStats(int year) => throw new NotSupportedException();
+        public BlazorInvoiceDto? GetDtoFromZugferdXmlString(string xml) => throw new NotSupportedException();
+        public BlazorInvoiceDto GetDtoFromZugferd(ZugferdReadResult result) => throw new NotSupportedException();
+        public string GetZugferdXmlString(BlazorInvoiceDto dto) => throw new NotSupportedException();
+        public string GetZugferdXmlString(BlazorInvoiceDto dto, ZugferdRelease release) => throw new NotSupportedException();
+        public Task<ImportResult> ImportSampleDto() => throw new NotSupportedException();
     }
 
     private sealed class Localizer : IStringLocalizer<InvoiceLoc>
