@@ -97,7 +97,19 @@ and the app’s sample use an EPC example account for scanning only.
 
 # Change Log
 
-<details open="open"><summary>v0.7.1</summary>
+<details open="open"><summary>v0.7.2</summary>
+
+>- [Review validation results](docs/zugferd-validation.md#reviewing-an-import) before importing an invoice. Expand **Validation details** to see messages, rule IDs and XML paths.
+>- Check values from embedded invoice XML against searchable PDF text locally. If the comparison raises warnings or is unavailable, review the PDF and confirm before importing.
+>- Show the buyer reference (BT-10) in all three PDF layouts.
+>- Show business term (BT) and group (BG) IDs in field descriptions and section headings.
+>- Search the address scheme list when entering a buyer’s or seller’s electronic address.
+>- Accept a comma or a period as the decimal separator for VAT rates, quantities, prices and invoice amount filters.
+>- Update miPDFlib to v1.11.0.
+
+</details>
+
+<details><summary>v0.7.1</summary>
 
 >- Choose **Classic** (default), **Minimal** or **Studio** in Settings. Preview each PDF layout, toggle page numbers and customize Studio’s banner color and wave pattern.
 >- Add an optional seller subtitle and bank name to invoice PDFs. Enter the bank name separately from the account holder.
